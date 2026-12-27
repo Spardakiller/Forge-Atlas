@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.0] - 2026-12-27
+- Quest areas: the game's solid blue area over a quest becomes a thin outline with a faint wash inside, in the quest's difficulty colour for your level (red, orange, yellow, green, grey).
+- Quest icons: a ring in the same difficulty colour round each quest icon on the map.
+- Forge quest popup: point at a quest icon for its name, level, difficulty in words, and a progress bar for each objective.
+- Settings and Layers menu switches for each; outline thickness choice; `/fatlas areas | rings | popup | edge N`; `/fatlas status` reports what the quest code found.
+
 ## [1.3.0] - 2026-12-27
 - Flight planner: click one flight master, then another, for the route along the real flight lines with its stops, cost and time (exact where Forge UI has timed the flight, "about" otherwise).
 - The arrow: right-click a flight master, dungeon or dock for an on-screen arrow with the distance; "Nearest flight" on the map's bar points it at the closest learned flight master. Movable, position remembered.

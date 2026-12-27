@@ -35,6 +35,12 @@ local function build()
   page:Toggle("Dungeon and raid entrances", get("dungeons"), set("dungeons"), "With each one's level range.")
   page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
   page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
+  page:Section("Quests")
+  page:Toggle("Quest areas as coloured outlines", get("questAreas"), set("questAreas"), "A thin outline in the quest's difficulty colour in place of the game's solid blue area, so the map stays readable underneath.")
+  page:Toggle("Difficulty rings on quest icons", get("questRings"), set("questRings"), "Red, orange, yellow, green or grey for your level: the same colours as the quest log.")
+  page:Toggle("Forge quest popup", get("questCard"), set("questCard"), "Point at a quest icon for its name, level, how hard it is for you and a progress bar for each objective.")
+  page:Choice("Outline thickness", { { 0.25, "Fine" }, { 0.4, "Normal" }, { 0.6, "Bold" } },
+    function() return ns.db.questEdge end, function(v) ns.Set("questEdge", v) end)
   page:Section("Getting there")
   page:Note("Flight planner: on the map, click one flight master and then another for the route, its stops, cost and time. Arrow: right-click a flight master, dungeon or dock and an arrow on your screen points the way. Drag the arrow to move it; right-click it to put it away.")
   page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again, right-click to remove it.")
@@ -67,7 +73,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")
@@ -91,6 +97,18 @@ SlashCmdList.FORGEATLAS = function(msg)
         .. ", suit your level " .. tostring(z.suit) .. ", outlines " .. tostring(z.outlines) .. ", soft glows " .. tostring(z.soft))
       print("  outline sample (file / atlas): " .. tostring(z.sample) .. (z.why and ("; note: " .. z.why) or ""))
     end
+    local q = ns.QuestReport and ns.QuestReport()
+    if q then
+      local kinds = {}
+      for k in pairs(q.kinds) do kinds[#kinds + 1] = k end
+      print("  quests: area-drawers restyled " .. q.blobs .. " (kinds seen: " .. (#kinds > 0 and table.concat(kinds, ", ") or "none") .. "), areas drawn " .. q.draws
+        .. ", quest icons found " .. q.pins .. ", last quest " .. tostring(q.lastQuest) .. " level " .. tostring(q.lastLevel) .. " " .. tostring(q.lastBand)
+        .. (q.err and ("; error: " .. q.err) or ""))
+    end
+  elseif cmd == "edge" then
+    local pct = tonumber((msg or ""):match("(%d+)"))
+    if pct then ns.Set("questEdge", math.max(5, math.min(150, pct)) / 100) end
+    ns.Say("quest outline thickness " .. math.floor((ns.db.questEdge or 0.4) * 100 + 0.5) .. "  (/fatlas edge 5 to 150; point at a quest icon again to see it)")
   elseif cmd == "nearest" then ns.GuideNearestFlight()
   elseif cmd == "arrow" then ns.GuideTo(nil); ns.Say("arrow put away.")
   elseif cmd == "clear" then ns.ClearPlan()
@@ -101,6 +119,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     ns.Say("commands:")
     print("  /fatlas   open the map        /fatlas settings")
     print("  /fatlas reveal | tint | coords | flights | dungeons | boats | fishing | card   switch one on or off")
+    print("  /fatlas areas | rings | popup   quest outlines, icon rings and the quest popup on or off        /fatlas edge 40   outline thickness")
     print("  /fatlas size 120   the map's size, 50 to 200 (per cent)")
     print("  /fatlas nearest   arrow to the nearest flight master        /fatlas arrow   put the arrow away        /fatlas clear   clear the flight plan")
     print("  /fatlas forget   re-learn your flight masters        /fatlas whatsnew        /fatlas version")

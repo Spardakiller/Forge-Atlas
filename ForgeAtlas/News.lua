@@ -3,6 +3,11 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.4.0", items = {
+    { tag = "NEW", title = "Quest areas you can see through", text = "The solid blue area over a quest is now a thin outline with a faint wash inside, so roads, lakes and place names stay readable." },
+    { tag = "NEW", title = "Difficulty colours", text = "The outline, and a ring round each quest icon, take the quest's colour for your level: red, orange, yellow, green or grey, as in the quest log." },
+    { tag = "NEW", title = "Forge quest popup", text = "Point at a quest icon for its name, level, how hard it is for you, and a progress bar for each objective. Each part has its own switch in settings." },
+  } },
   { version = "1.3.0", items = {
     { tag = "NEW", title = "Flight planner", text = "Click one flight master, then another. The route is drawn along the real flight lines, and the bar shows its stops, cost and time: exact where Forge UI has timed the flight, \"about\" where it hasn't yet." },
     { tag = "NEW", title = "The arrow", text = "Right-click a flight master, dungeon or dock and an arrow on your screen points the way, with the distance. The Nearest flight button on the map points it at the closest flight master you've learned. Drag it to move it; right-click to put it away." },

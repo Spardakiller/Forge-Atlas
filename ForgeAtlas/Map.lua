@@ -329,6 +329,8 @@ local function layersMenu(anchor)
     { text = "Highlights for your level: " .. (ns.db.levelGlow and "on" or "off"), fn = flip("levelGlow") },
     { text = "Profession books and quests: " .. onOff("books"), fn = flip("books") },
     { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click the map)", fn = flip("markersOn") },
+    { text = "Quest areas as coloured outlines: " .. (ns.db.questAreas and "on" or "off"), fn = flip("questAreas") },
+    { text = "Forge quest popup: " .. (ns.db.questCard and "on" or "off"), fn = flip("questCard") },
     { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
   })
   if not m then return end
@@ -520,6 +522,7 @@ function ns.Apply(key)
   if key == nil or key == "scale" then ns.ApplyScale() end
   if ns.HideGameFlights then ns.HideGameFlights() end
   if ns.RefreshReveal then ns.RefreshReveal() end
+  if ns.RefreshQuests then ns.RefreshQuests() end
   ns.Redraw()
   if ns.RefreshOptions then ns.RefreshOptions() end
 end

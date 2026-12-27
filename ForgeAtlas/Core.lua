@@ -9,6 +9,7 @@
 --   Plan.lua     the flight planner (click two flight masters) and the arrow that points the way
 --   Markers.lua  your own markers (Alt + click the map), which the arrow can lead you to
 --   Zones.lua    a glow on the zones that suit your level
+--   Quests.lua   quest areas as outlines in difficulty colours, rings on quest icons, the quest popup
 --   Map.lua      the Forge frame round the map, and the bar along the bottom: your coordinates,
 --                the cursor's, the zone's levels and how many flight masters you've learned
 -- This file: settings, what's remembered for each character, and the helpers the others share.
@@ -47,9 +48,13 @@ local DEFAULTS = {
   cardCorner = "BOTTOMLEFT",
   cardBeside = true,    -- on the windowed map, dock the card beside the window when there's room
   scale = 1,            -- the windowed map's size (1 = the game's own)
+  questAreas = true,    -- quest areas as outlines in the quest's difficulty colour (not blue blobs)
+  questRings = true,    -- a ring in that colour round each quest icon
+  questCard = true,     -- the Forge quest popup
+  questEdge = 0.4,      -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}
@@ -100,5 +105,6 @@ f:SetScript("OnEvent", function(self, event, name)
     if ns.StartPins then ns.StartPins() end
     if ns.StartMap then ns.StartMap() end
     if ns.StartMarkers then ns.StartMarkers() end
+    if ns.StartQuests then ns.StartQuests() end
   end
 end)
