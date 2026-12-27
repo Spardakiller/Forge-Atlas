@@ -159,18 +159,19 @@ local function paintBar()
   for _, b in ipairs({ bar.layers, bar.nearest, bar.clear }) do if b and b.paint then b:paint() end end
 end
 
--- your fishing skill (with a pole's or lure's bonus), or nothing if you haven't learned it
-local FISHING_LINE = 356
-function ns.FishingSkill()
+-- your skill in a profession (with any bonus from gear), or nothing if you haven't learned it.
+-- Skill lines: Fishing 356, Mining 186, Herbalism 182, Cooking 185, First Aid 129.
+function ns.Skill(line)
   if C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID then
-    local ok, info = pcall(C_SkillInfo.GetSkillLineInfoByID, FISHING_LINE)
+    local ok, info = pcall(C_SkillInfo.GetSkillLineInfoByID, line)
     if ok and type(info) == "table" and info.rank and not ns.IsSecret(info.rank) and info.rank > 0 then return info.rank + (info.modifier or 0) end
   end
   if C_TradeSkillUI and C_TradeSkillUI.GetProfessionInfoBySkillLineID then
-    local ok, info = pcall(C_TradeSkillUI.GetProfessionInfoBySkillLineID, FISHING_LINE)
+    local ok, info = pcall(C_TradeSkillUI.GetProfessionInfoBySkillLineID, line)
     if ok and type(info) == "table" and info.skillLevel and not ns.IsSecret(info.skillLevel) and info.skillLevel > 0 then return info.skillLevel + (info.skillModifier or 0) end
   end
 end
+function ns.FishingSkill() return ns.Skill(356) end
 -- a zone's level range against your own level, in the game's quest colours: yellow while you're
 -- inside the range (it's right for you), the low end's colour while it's still above you, the top
 -- end's once you've outgrown it
@@ -326,6 +327,7 @@ local function layersMenu(anchor)
     { text = "Fishing levels: " .. onOff("fishing"), fn = flip("fishing") },
     { text = "Zone card: " .. onOff("card"), fn = flip("card") },
     { text = "Highlights for your level: " .. (ns.db.levelGlow and "on" or "off"), fn = flip("levelGlow") },
+    { text = "Profession books and quests: " .. onOff("books"), fn = flip("books") },
     { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click the map)", fn = flip("markersOn") },
     { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
   })
@@ -416,6 +418,17 @@ function ns.ApplyScale()
   end
   if want and math.abs(cur - want) > 0.0001 then map:SetScale(want) end
   if want then lastSet = want end
+  -- A window's position is counted in its own scaled units, so changing the scale alone would
+  -- slide the window across the screen. Once you've resized it, its top-left corner is pinned to
+  -- the spot on screen where you left it (kept in the screen's units, so it survives a /reload).
+  local pos = ns.db.mapPos
+  if not maximized() and type(pos) == "table" and pos[1] and pos[2] then
+    local s = map:GetScale()
+    if s and s > 0 then
+      map:ClearAllPoints()
+      map:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pos[1] / s, pos[2] / s)
+    end
+  end
 end
 function ns.SetScale(v)
   v = tonumber(v) or 1
@@ -445,12 +458,15 @@ local function buildGrip()
   grip:SetScript("OnMouseDown", function(self, button)
     if button ~= "LeftButton" or not canChange() then return end
     local ui = UIParent:GetEffectiveScale()
-    -- how wide the map is on screen now: dragging right by that much would double it
-    start = { x = GetCursorPosition() / ui, scale = ns.db.scale or 1, width = map:GetWidth() * map:GetEffectiveScale() / ui }
+    local eff = map:GetEffectiveScale()
+    -- where the window's top-left corner is on screen (that corner stays put while you drag), and how
+    -- wide the window would be at 100%: the size is then simply how far right of the corner the cursor is
+    start = { left = map:GetLeft() * eff / ui, top = map:GetTop() * eff / ui, width = map:GetWidth() * (baseScale or 1) }
+    ns.db.mapPos = { start.left, start.top }
     self:SetScript("OnUpdate", function()
       if not start or start.width <= 0 then return end
       local x = GetCursorPosition() / ui
-      ns.SetScale(start.scale * (start.width + (x - start.x)) / start.width)
+      ns.SetScale((x - start.left) / start.width)
       if GameTooltip:IsOwned(self) then tip(self) end
     end)
   end)
@@ -520,7 +536,13 @@ function ns.StartMap()
   if bar then bar:SetShown(ns.db.coords) end
   local driver = CreateFrame("Frame", nil, map)         -- a child of the map: it only runs while the map is open
   driver:SetScript("OnUpdate", tick)
-  driver:SetScript("OnShow", function() lastMap = nil; if ns.HookReveal then ns.HookReveal() end; ns.ApplyScale() end)
+  driver:SetScript("OnShow", function()
+    lastMap = nil
+    if ns.HookReveal then ns.HookReveal() end
+    ns.ApplyScale()
+    -- (and once more a moment later: the game places the window as it opens it)
+    if C_Timer and C_Timer.After then C_Timer.After(0, function() if map:IsShown() then ns.ApplyScale() end end) end
+  end)
   buildGrip()
   if map.SynchronizeDisplayState then hooksecurefunc(map, "SynchronizeDisplayState", function() ns.ApplyScale() end) end
   -- a size change asked for mid-fight is made when the fight ends; a new fishing skill recolours the bar

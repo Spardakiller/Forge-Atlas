@@ -6,6 +6,9 @@ local CHANGES = {
   { version = "1.3.0", items = {
     { tag = "NEW", title = "Flight planner", text = "Click one flight master, then another. The route is drawn along the real flight lines, and the bar shows its stops, cost and time: exact where Forge UI has timed the flight, \"about\" where it hasn't yet." },
     { tag = "NEW", title = "The arrow", text = "Right-click a flight master, dungeon or dock and an arrow on your screen points the way, with the distance. The Nearest flight button on the map points it at the closest flight master you've learned. Drag it to move it; right-click to put it away." },
+    { tag = "NEW", title = "Profession books and quests", text = "Where to buy the Expert First Aid, Cooking and Fishing books and where to take the Artisan quests, on the map and the zone card, with whether your skill is ready for each." },
+    { tag = "NEW", title = "Herbs and ores", text = "The zone card lists the herbs and ores in each zone with the skill each needs, for the gathering professions your character has. Red means your skill is too low." },
+    { tag = "FIXED", title = "Resizing the map", text = "Dragging the corner now stretches the window from its top-left corner, and it stays where you left it." },
     { tag = "NEW", title = "Your own markers", text = "Alt + click anywhere on the map to drop a marker. The arrow points to it straight away. Click a marker to follow it again; right-click to remove it." },
     { tag = "NEW", title = "Highlights for your level", text = "Zones that suit your level glow on continent maps, and dungeons outside your level are faded." },
     { tag = "IMPROVED", title = "A themed top strip", text = "The zone buttons and window buttons along the top of the map take your theme's metal colour in place of Blizzard's red." },

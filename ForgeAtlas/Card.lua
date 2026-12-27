@@ -50,7 +50,7 @@ local function zoneAt(cont, wx, wy)
 end
 local function entry(id)
   local e = index[id]
-  if not e then e = { dungeons = {}, flights = {}, travel = {}, seen = {} }; index[id] = e end
+  if not e then e = { dungeons = {}, flights = {}, travel = {}, books = {}, seen = {} }; index[id] = e end
   return e
 end
 local function build()
@@ -86,6 +86,10 @@ local function build()
         z.travel[#z.travel + 1] = { kind = t[1], text = where and ("To " .. where) or t[2] }
       end
     end
+  end
+  local f = UnitFactionGroup and UnitFactionGroup("player")
+  for _, bk in ipairs(ns.BOOKS or {}) do
+    if not bk[7] or bk[7] == f then local z = entry(bk[4]); z.books[#z.books + 1] = bk end
   end
   for _, z in pairs(index) do
     table.sort(z.dungeons, function(a, b) return (a[4] or 99) < (b[4] or 99) end)
@@ -150,6 +154,7 @@ local function row()
     lines[usedLines] = l
   end
   l.left:Hide(); l.right:Hide(); l.head:Hide(); l.icon:Hide(); l.rule:Hide(); l.back:Hide()
+  if l.para then l.para:Hide() end
   return l
 end
 -- a section heading, with a fine line running on from it to the card's edge
@@ -178,6 +183,27 @@ local function item(y, atlas, file, name, value, vc, dim, pale)
   return y + ROW
 end
 
+-- a paragraph that wraps (the herb and ore lists)
+local function para(y, text)
+  local l = row()
+  l.para = l.para or U.Text(card, 13, "LEFT")
+  l.para:ClearAllPoints(); l.para:SetPoint("TOPLEFT", PAD, -y); l.para:SetWidth(WIDTH - PAD * 2)
+  l.para:SetWordWrap(true); if l.para.SetSpacing then l.para:SetSpacing(3) end
+  l.para:SetText(text); l.para:SetTextColor(TEXT[1], TEXT[2], TEXT[3]); l.para:Show()
+  local h = l.para.GetStringHeight and l.para:GetStringHeight() or 16
+  if not h or h < 14 then h = 16 end
+  return y + h + 4
+end
+-- "Kingsblood 125   Liferoot 150": each name with the skill it needs, red while yours is too low
+local function gatherText(names, skills, mine)
+  local parts = {}
+  for _, name in ipairs(names) do
+    local need = skills[name] or 0
+    local col = (mine and mine < need) and "|cffff6b5e" or "|cfff5f0e6"
+    parts[#parts + 1] = col .. name .. "|r |cffbdb5a8" .. need .. "|r"
+  end
+  return table.concat(parts, "   ")
+end
 local TAXI = { "Taxi_Frame_Green", "Interface\\TaxiFrame\\UI-Taxi-Icon-Green" }
 local function fill(id)
   local info = C_Map.GetMapInfo(id)
@@ -185,6 +211,13 @@ local function fill(id)
   if not index then build() end
   local z = index[id]
   local lv, base, side = ns.LEVELS[id], ns.FISHING[id], ns.FACTIONS[id]
+  -- herbs and ores: for the gathering professions this character has (or for everyone, if switched on)
+  local herbs, ores, herbSkill, oreSkill
+  if ns.db.gather then
+    herbSkill, oreSkill = ns.Skill(182), ns.Skill(186)
+    if herbSkill or ns.db.gatherAll then herbs = ns.HERBS and ns.HERBS[id] end
+    if oreSkill or ns.db.gatherAll then ores = ns.ORES and ns.ORES[id] end
+  end
   if not (z or lv or base or side) then return false end        -- nothing worth a card (open sea, a map with no data)
 
   local t = ns.Theme()
@@ -228,7 +261,7 @@ local function fill(id)
     card.fish.note:SetText(lv and "Not known for this zone" or ""); card.fish.note:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
   end
 
-  for i = 1, usedLines do local l = lines[i]; l.left:Hide(); l.right:Hide(); l.head:Hide(); l.icon:Hide(); l.rule:Hide(); l.back:Hide() end
+  for i = 1, usedLines do local l = lines[i]; l.left:Hide(); l.right:Hide(); l.head:Hide(); l.icon:Hide(); l.rule:Hide(); l.back:Hide(); if l.para then l.para:Hide() end end
   usedLines = 0
   local y = 150
   local waters = base and ns.FISHING_AREAS[id]
@@ -248,6 +281,25 @@ local function fill(id)
       local name = inst[2]
       if inst[3] then name = name .. "  |cffff9e42Raid|r" end
       y = item(y, inst[3] and "raid" or "dungeon", "Interface\\Icons\\INV_Misc_Key_03", name, range, { levelRGB(inst[4]) })
+    end
+  end
+  if herbs then
+    y = section(y, herbSkill and ("Herbs  -  your herbalism " .. herbSkill) or "Herbs")
+    y = para(y, gatherText(herbs, ns.HERB_SKILL, herbSkill))
+  end
+  if ores then
+    y = section(y, oreSkill and ("Ores  -  your mining " .. oreSkill) or "Ores")
+    y = para(y, gatherText(ores, ns.ORE_SKILL, oreSkill))
+  end
+  if z and #z.books > 0 and ns.db.books then
+    y = section(y, "Profession books and quests")
+    for _, bk in ipairs(z.books) do
+      local skill = ns.Skill(bk[8])
+      local ready = skill and skill >= bk[9]
+      local name = (ns.SKILL_NAMES[bk[8]] or "") .. " " .. bk[9]
+      y = item(y, nil, bk[11] == "book" and "Interface\\Icons\\INV_Misc_Book_09" or "Interface\\Icons\\INV_Misc_Note_01",
+        bk[1]:gsub(" %(.+%)$", ""), name, ready and GREEN or (skill and AMBER or SOFT))
+      y = item(y - 2, nil, nil, "|cffbdb5a8" .. bk[2] .. ", " .. bk[3] .. "|r", "", SOFT) - 2
     end
   end
   if z and #z.flights > 0 then

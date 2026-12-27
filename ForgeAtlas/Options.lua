@@ -19,6 +19,9 @@ local function build()
   page:Toggle("Coordinates bar", get("coords"), set("coords"), "Your position, the cursor's, the zone's levels and flight masters learned.")
   page:Toggle("Fishing levels", get("fishing"), set("fishing"), "The skill to fish in the zone, and the skill at which nothing gets away. Coloured for your own fishing.")
   page:Toggle("Highlights for your level", get("levelGlow"), set("levelGlow"), "A glow on zones that suit your level on continent maps; dungeons outside your level are faded.")
+  page:Toggle("Profession books and quests", get("books"), set("books"), "Where to buy the Expert First Aid, Cooking and Fishing books, and where to take the Artisan quests.")
+  page:Toggle("Herbs and ores on the zone card", get("gather"), set("gather"), "For the gathering professions this character has, with the skill each needs. Red while your skill is too low.")
+  page:Toggle("Show herbs and ores for professions I don't have", get("gatherAll"), set("gatherAll"))
   page:Toggle("Zone card", get("card"), set("card"), "Point at a zone for its levels, fishing, dungeons, flight masters and boats. It moves aside if the mouse comes near.")
   page:Choice("Card corner", { { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" }, { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" } },
     function() return ns.db.cardCorner end, function(v) ns.Set("cardCorner", v) end)
@@ -38,6 +41,7 @@ local function build()
     { "Put the arrow away", function() ns.GuideTo(nil) end }, { "Clear flight plan", function() ns.ClearPlan() end }, { "Remove all markers", function() ns.ClearMarkers() end } })
   page:Section("Flight masters you've learned")
   page:Note("The game only says which flight paths you have while you're at a flight master. Open any flight master's map once on each continent and Forge Atlas remembers the rest for this character.")
+  page:Buttons({ { "Reset map size and place", function() ns.db.mapPos = nil; ns.SetScale(1); ns.Say("map size reset. Close and reopen the map and the game puts it back in its usual place.") end } })
   page:Buttons({ { "Forget and re-learn", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end } })
   page:Section("Credits")
   page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Everything that draws it is Forge Atlas's own.")
@@ -62,7 +66,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")

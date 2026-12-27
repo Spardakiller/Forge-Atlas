@@ -152,7 +152,7 @@ local function takePin(x, y)
   used = used + 1
   local p = pins[used]
   if not p then p = newPin(); pins[used] = p end
-  p.x, p.y, p.enter, p.leave, p.node, p.click, p.hover, p.target = x, y, nil, nil, nil, nil, nil, nil
+  p.x, p.y, p.enter, p.leave, p.node, p.click, p.hover, p.target, p.book = x, y, nil, nil, nil, nil, nil, nil, nil
   p.label:SetText(""); p.sub:SetText(""); p:SetAlpha(1); p.marker = nil
   p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
   p:Show()
@@ -477,6 +477,23 @@ function ns.RebuildPins()
     end
   end
 
+  if db.books and ns.BOOKS then
+    for _, bk in ipairs(ns.BOOKS) do
+      if not bk[7] or (side == 1 and bk[7] == "Alliance") or (side == 2 and bk[7] == "Horde") then
+        local x, y = ns.MapToMap(bk[4], bk[5] / 100, bk[6] / 100, mapID)
+        if x then
+          local p
+          if bk[11] == "book" then p = addPin(x, y, plain and 16 or 24, nil, "Interface\\Icons\\INV_Misc_Book_09", plain)
+          else p = addPin(x, y, plain and 16 or 24, nil, "Interface\\Icons\\INV_Misc_Note_01", plain) end
+          p.book, p.enter, p.click = bk, ns.BookTip, placeClick
+          if zoneMap then p.label:SetText(bk[2]); p.label:SetTextColor(1, 1, 1) end
+          local ok, cont, v = pcall(C_Map.GetWorldPosFromMapPos, bk[4], CreateVector2D(bk[5] / 100, bk[6] / 100))
+          local wx, wy = ns.XY(ok and v or nil)
+          if wx and cont and not ns.IsSecret(cont) then p.target = { name = bk[2], cont = cont, x = wx, y = wy } end
+        end
+      end
+    end
+  end
   if ns.DrawMarkers then pcall(ns.DrawMarkers, mapID, kind) end   -- your own markers (Markers.lua)
   ns.LayoutPins()
   if ns.DrawZones then pcall(ns.DrawZones, mapID, kind) end       -- zones that suit your level (Zones.lua)
@@ -485,6 +502,24 @@ end
 function ns.Layer() return ensureLayer() end
 ns.AddPin = addPin
 ns.Money = money
+-- a book or quest pin's tooltip: what it is, who has it, and where you stand for it
+function ns.BookTip(self)
+  local bk = self.book
+  GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+  GameTooltip:AddLine(bk[1], 1, 0.82, 0)
+  GameTooltip:AddLine(bk[2] .. ", " .. bk[3], 1, 1, 1)
+  GameTooltip:AddLine(bk[12], 0.74, 0.71, 0.66, true)
+  local skill = ns.Skill(bk[8])
+  local name = ns.SKILL_NAMES[bk[8]] or "skill"
+  local need = "Needs " .. name .. " " .. bk[9] .. (bk[10] and (" and level " .. bk[10]) or "")
+  local mine = UnitLevel and UnitLevel("player")
+  if not skill then GameTooltip:AddLine(need .. ". You haven't learned " .. name .. ".", 0.74, 0.71, 0.66, true)
+  elseif skill < bk[9] or (bk[10] and mine and not ns.IsSecret(mine) and mine < bk[10]) then
+    GameTooltip:AddLine(need .. ". Your " .. name .. " is " .. skill .. ".", 1, 0.78, 0.29, true)
+  else GameTooltip:AddLine(need .. ". You're ready: your " .. name .. " is " .. skill .. ".", 0.37, 0.88, 0.42, true) end
+  GameTooltip:AddLine("Right-click: point me here with the arrow", 0.6, 0.85, 1)
+  GameTooltip:Show()
+end
 
 ---------------------------------------------------------------------------------------
 -- The game's own flight icons. Off by default (they're left alone); with the switch on they're

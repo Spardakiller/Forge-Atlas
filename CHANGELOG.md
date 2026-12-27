@@ -4,6 +4,9 @@
 - Flight planner: click one flight master, then another, for the route along the real flight lines with its stops, cost and time (exact where Forge UI has timed the flight, "about" otherwise).
 - The arrow: right-click a flight master, dungeon or dock for an on-screen arrow with the distance; "Nearest flight" on the map's bar points it at the closest learned flight master. Movable, position remembered.
 - Your own markers: Alt + click the map to drop one; the arrow points to it. Click a marker to follow it again, right-click to remove it.
+- Profession books and quests: where to buy the Expert First Aid, Cooking and Fishing books and take the Artisan quests, on the map and the zone card.
+- Herbs and ores on the zone card with the skill each needs, for the gathering professions the character has (entries two independent sources agree on).
+- Fixed: resizing the map stretches from its top-left corner and the window stays where it was left.
 - Highlights for your level: zones that suit your level glow on continent maps; dungeons outside your level are faded.
 - The top strip (zone buttons, window buttons) takes the theme's metal colour.
 - Icons grow as you point at them. Map icons no longer pass clicks through to the map.

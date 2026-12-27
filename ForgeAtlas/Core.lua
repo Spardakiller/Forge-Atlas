@@ -40,12 +40,15 @@ local DEFAULTS = {
   fishing = true,       -- each zone's fishing level in the bar
   levelGlow = true,     -- a glow on zones that suit your level; dungeons outside it faded
   markersOn = true,     -- your own markers (Alt + click the map)
+  books = true,         -- where to buy the Expert books and take the Artisan quests (First Aid, Cooking, Fishing)
+  gather = true,        -- herbs and ores on the zone card, for the gathering professions you have
+  gatherAll = false,    -- ...and for the ones you don't
   card = true,          -- the zone card
   cardCorner = "BOTTOMLEFT",
   scale = 1,            -- the windowed map's size (1 = the game's own)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "levelGlow", "markersOn", "scale", "hideBlizzFlights" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}
