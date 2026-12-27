@@ -198,12 +198,14 @@ local function para(y, text)
   return y + h + 4
 end
 -- "Kingsblood 125   Liferoot 150": each name with the skill it needs, red while yours is too low
+local NBSP = "\194\160"
 local function gatherText(names, skills, mine)
   local parts = {}
   for _, name in ipairs(names) do
     local need = skills[name] or 0
     local col = (mine and mine < need) and "|cffff6b5e" or "|cfff5f0e6"
-    parts[#parts + 1] = col .. name .. "|r |cffbdb5a8" .. need .. "|r"
+    -- (non-breaking spaces inside an entry, so a name and its number never split across two lines)
+    parts[#parts + 1] = col .. name:gsub(" ", NBSP) .. "|r" .. NBSP .. "|cffbdb5a8" .. need .. "|r"
   end
   return table.concat(parts, "   ")
 end

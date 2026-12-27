@@ -369,7 +369,7 @@ local function buildBar()
   bar.info:EnableMouse(true)
   bar.info:SetScript("OnEnter", infoTip); bar.info:SetScript("OnLeave", function() GameTooltip:Hide() end)
   -- (the game's own quest-log arrow sits in the map's bottom-right corner: the text stops short of it)
-  bar.cursor = U.Text(bar, 13, "RIGHT"); bar.cursor:SetPoint("RIGHT", bar, "RIGHT", -44, 0)
+  bar.cursor = U.Text(bar, 13, "RIGHT"); bar.cursor:SetPoint("RIGHT", bar, "RIGHT", -92, 0)
   paintBar()
 end
 
