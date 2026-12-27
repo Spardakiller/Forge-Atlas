@@ -1,7 +1,3 @@
-<!-- Upload branding/forge-atlas-banner.png at the top, branding/forge-atlas-advert.png as the main screenshot,
-     and branding/forge-suite.png above "Part of the Forge Suite". Link each addon name to its CurseForge page,
-     as on the Forge Bags page. -->
-
 ## The world map, charted in full
 
 Forge Atlas keeps Blizzard's own world map, quest log and icons exactly as they are, and adds everything the map never told you, in one clean, themed window.
@@ -33,8 +29,9 @@ Forge Atlas works on its own. **Forge Library**, the shared art and fonts, insta
 
 ## Feedback and bugs
 
-Join the Forge area on Discord: https://discord.gg/vyAAqgemwj
-Or open an issue on GitHub: https://github.com/Spardakiller/Forge-Atlas/issues
+Join the Forge area on Discord: [discord.gg/vyAAqgemwj](https://discord.gg/vyAAqgemwj)
+
+Or open an issue on GitHub: [github.com/Spardakiller/Forge-Atlas/issues](https://github.com/Spardakiller/Forge-Atlas/issues)
 
 ## Good to know
 
