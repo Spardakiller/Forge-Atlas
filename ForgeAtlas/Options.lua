@@ -77,11 +77,15 @@ SlashCmdList.FORGEATLAS = function(msg)
     ns.Say("map size " .. math.floor((ns.db.scale or 1) * 100 + 0.5) .. "%  (/fatlas size 50 to 200)")
   elseif cmd == "status" then
     -- what Forge Atlas can see right now: for reporting a problem
-    local z = ns.ZoneReport and ns.ZoneReport() or {}
-    ns.Say("version " .. ns.VERSION .. ", map " .. tostring(ns.MapID()) .. ", level " .. tostring(z.level))
-    print("  level highlights: " .. (ns.db.levelGlow and "on" or "off") .. "; last drawn on map " .. tostring(z.map) .. " (kind " .. tostring(z.kind) .. "); zones listed " .. tostring(z.zones)
-      .. ", suit your level " .. tostring(z.suit) .. ", outlines " .. tostring(z.outlines) .. ", soft glows " .. tostring(z.soft))
-    print("  outline sample (file / atlas): " .. tostring(z.sample) .. (z.why and ("; note: " .. z.why) or ""))
+    local z = ns.ZoneReport and ns.ZoneReport()
+    ns.Say("version " .. ns.VERSION .. ", level highlights " .. (ns.db.levelGlow and "on" or "off"))
+    if not z then
+      print("  No continent map looked at yet this session: open Eastern Kingdoms or Kalimdor on the map (zones only glow there), then type /fatlas status again.")
+    else
+      print("  last continent map " .. tostring(z.map) .. ": your level " .. tostring(z.level) .. ", zones listed " .. tostring(z.zones)
+        .. ", suit your level " .. tostring(z.suit) .. ", outlines " .. tostring(z.outlines) .. ", soft glows " .. tostring(z.soft))
+      print("  outline sample (file / atlas): " .. tostring(z.sample) .. (z.why and ("; note: " .. z.why) or ""))
+    end
   elseif cmd == "nearest" then ns.GuideNearestFlight()
   elseif cmd == "arrow" then ns.GuideTo(nil); ns.Say("arrow put away.")
   elseif cmd == "clear" then ns.ClearPlan()

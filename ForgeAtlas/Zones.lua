@@ -39,7 +39,7 @@ end
 
 -- what happened the last time the glows were drawn (for /fatlas status)
 local report = {}
-function ns.ZoneReport() return report end
+function ns.ZoneReport() return lastContinent end
 
 local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
 local function draw(mapID, kind)
@@ -98,7 +98,9 @@ local function draw(mapID, kind)
     end
   end
 end
+local lastContinent                 -- the report from the last continent map looked at (zone maps never glow)
 function ns.DrawZones(mapID, kind)
   local ok, err = pcall(draw, mapID, kind)
   if not ok then report.why = "error: " .. tostring(err) end
+  if kind == 2 then lastContinent = report end
 end
