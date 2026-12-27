@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0] - 2026-12-27
+- Quest progress rings: the ring round each quest icon fills with the quest's progress; a full green ring when it's ready to hand in.
+- Right-click a quest icon for the compass arrow (the hand-in spot for a finished quest); "Arrow to the nearest hand-in" in the Layers menu and `/fatlas handin`.
+- Search: a Search button on the map's bar and `/fatlas find` for zones, dungeons, raids, flight masters and your markers.
+- Markers: right-click menu to rename, colour, share in chat or remove; `/fatlas mark x y name`.
+- Corpse arrow: the compass points to your corpse while you're a ghost, then returns to its previous target.
+
 ## [1.4.0] - 2026-12-27
 - Quest areas: the game's solid blue area over a quest becomes a thin outline with a faint wash inside, in the quest's difficulty colour for your level (red, orange, yellow, green, grey).
 - Quest icons: a ring in the same difficulty colour round each quest icon on the map.

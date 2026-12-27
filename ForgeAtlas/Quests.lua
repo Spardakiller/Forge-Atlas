@@ -3,6 +3,10 @@
 --           wash inside, so the roads, lakes and names underneath stay readable.
 --   Colour  the outline, and a ring round each quest icon, take the quest's difficulty colour for
 --           your level: red, orange, yellow, green, grey - the same colours the quest log uses.
+--   Ring    the ring fills as you go: 7 of 10 is about three-quarters of the way round. A quest
+--           that's ready to hand in gets a full green ring.
+--   Arrow   right-click a quest icon and the arrow on your screen leads you there (for a finished
+--           quest the game puts the icon where you hand it in, so that's where it leads).
 --   Popup   point at a quest icon for a Forge card: name, level, how hard it is for you (in words
 --           as well as colour), and each objective with a progress bar.
 --
@@ -118,6 +122,16 @@ local function objectives(id)
   return out
 end
 
+-- how far through a quest you are, 0..1 (nil when it has nothing to count)
+local function progress(list)
+  local have, need = 0, 0
+  for _, o in ipairs(list) do
+    if o.need then have, need = have + math.min(o.have, o.need), need + o.need
+    else have, need = have + (o.done and 1 or 0), need + 1 end
+  end
+  if need > 0 then return have / need end
+end
+
 -- how hard a quest of this level is for you: the game's own rule
 local function band(level)
   local mine = num(UnitLevel and UnitLevel("player"))
@@ -217,28 +231,105 @@ end
 -- Icons: a ring in the quest's colour round each one
 ---------------------------------------------------------------------------------------
 local rings = setmetatable({}, { __mode = "k" })
+local clicky = setmetatable({}, { __mode = "k" })
 local hovered
+-- QuestRing.tga holds 16 arcs in a 4 x 4 grid: cell k is k sixteenths of a circle from the top
+local function cell(tex, k)
+  local col, row = (k - 1) % 4, math.floor((k - 1) / 4)
+  tex:SetTexCoord(col / 4, (col + 1) / 4, row / 4, (row + 1) / 4)
+end
+local onPinClick
 local function paintRings()
   for i = 1, #questPins do
     local pin = questPins[i]
+    if not clicky[pin] and pin.HookScript then
+      clicky[pin] = true
+      pcall(pin.HookScript, pin, "OnMouseUp", function(self, button) pcall(onPinClick, self, button) end)
+    end
     local ring = rings[pin]
     if ns.db.questRings then
       if not ring then
-        ring = pin:CreateTexture(nil, "OVERLAY", nil, 7)
-        ring:SetTexture(MEDIA .. "Ring"); ring:SetPoint("CENTER")
+        ring = { base = pin:CreateTexture(nil, "OVERLAY", nil, 6), arc = pin:CreateTexture(nil, "OVERLAY", nil, 7) }
+        ring.base:SetTexture(MEDIA .. "QuestRing"); ring.base:SetPoint("CENTER"); cell(ring.base, 16)
+        ring.arc:SetTexture(MEDIA .. "QuestRing"); ring.arc:SetPoint("CENTER")
         rings[pin] = ring
       end
-      local id = num(pin.questID)
-      local _, level = facts(id or 0)
-      local c = BANDS[band(level)]
-      local w = num(pin:GetWidth()) or 24
-      local grow = (pin == hovered) and 1.5 or 1.3
-      ring:SetSize(w * grow, w * grow)
-      ring:SetVertexColor(c[1], c[2], c[3]); ring:SetAlpha(1); ring:Show()
+      local id = num(pin.questID) or 0
+      local _, level, complete = facts(id)
+      local c = complete and DONE or BANDS[band(level)]
+      local part = (not complete) and progress(objectives(id)) or nil
+      local w = (num(pin:GetWidth()) or 24) * ((pin == hovered) and 1.75 or 1.55)
+      ring.base:SetSize(w, w); ring.arc:SetSize(w, w)
+      ring.base:SetVertexColor(c[1], c[2], c[3]); ring.arc:SetVertexColor(c[1], c[2], c[3])
+      if part and part < 1 then
+        -- part done: a faint full ring with a bright arc for what's done so far
+        local k = math.floor(part * 16 + 0.5)
+        if part > 0 and k < 1 then k = 1 end
+        if k > 15 then k = 15 end
+        ring.base:SetAlpha(0.38); ring.base:Show()
+        if k >= 1 then cell(ring.arc, k); ring.arc:SetAlpha(1); ring.arc:Show() else ring.arc:Hide() end
+      else
+        ring.base:SetAlpha(1); ring.base:Show(); ring.arc:Hide()
+      end
     elseif ring then
-      ring:Hide()
+      ring.base:Hide(); ring.arc:Hide()
     end
   end
+end
+
+---------------------------------------------------------------------------------------
+-- Getting there: right-click a quest icon and the arrow points to it
+---------------------------------------------------------------------------------------
+-- where a quest icon is in the world: its spot on the map picture, turned into world yards
+local function pinWorld(pin)
+  local canvas, mapID = ns.Canvas(), ns.MapID()
+  if not (canvas and mapID) then return end
+  local x, y = num(pin.normalizedX), num(pin.normalizedY)
+  if not (x and y) then
+    local px, py = pin:GetCenter()
+    local ps, cs = num(pin:GetEffectiveScale()), num(canvas:GetEffectiveScale())
+    local left, top, w, h = num(canvas:GetLeft()), num(canvas:GetTop()), num(canvas:GetWidth()), num(canvas:GetHeight())
+    if not (num(px) and num(py) and ps and cs and left and top and w and h and w > 0 and h > 0) then return end
+    x, y = (px * ps - left * cs) / (w * cs), (top * cs - py * ps) / (h * cs)
+  end
+  if x < 0 or x > 1 or y < 0 or y > 1 then return end
+  local ok, cont, v = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(x, y))
+  local wx, wy = ns.XY(ok and v or nil)
+  if not wx or not cont or ns.IsSecret(cont) then return end
+  return cont, wx, wy
+end
+local function guidePin(pin, quiet)
+  local id = num(pin.questID)
+  if not (id and ns.GuideTo) then return end
+  local cont, wx, wy = pinWorld(pin)
+  if not cont then ns.Say("can't work out where that quest is on this map."); return end
+  local title, _, complete = facts(id)
+  ns.GuideTo({ name = title or "Quest", cont = cont, x = wx, y = wy })
+  if not quiet then ns.Say("arrow set to " .. (title or "that quest") .. (complete and " (ready to hand in)." or ".")) end
+  return true
+end
+onPinClick = function(pin, button)
+  if button == "RightButton" and ns.db and ns.db.questCompass then guidePin(pin) end
+end
+-- the nearest quest on the open map that's ready to hand in
+function ns.GuideNearestHandIn()
+  if not (WorldMapFrame and WorldMapFrame:IsShown()) then ns.Say("open the map on your zone first, then try again: the hand-in spots are read from the map."); return end
+  local cont, wx, wy
+  if ns.WhereAmI then cont, wx, wy = ns.WhereAmI() end
+  local best, bd
+  for i = 1, #questPins do
+    local pin = questPins[i]
+    local id = num(pin.questID)
+    if id and pin:IsVisible() and select(3, facts(id)) then
+      local c, x, y = pinWorld(pin)
+      if c then
+        local d = (cont == c and wx) and ((x - wx) ^ 2 + (y - wy) ^ 2) or 1e12
+        if not bd or d < bd then best, bd = pin, d end
+      end
+    end
+  end
+  if not best then ns.Say("no quest on this map is ready to hand in."); return end
+  guidePin(best)
 end
 
 ---------------------------------------------------------------------------------------
@@ -264,6 +355,7 @@ local function build()
   card.sub = U.Text(card, 11, "LEFT"); card.sub:SetPoint("TOPLEFT", card.title, "BOTTOMLEFT", 0, -4)
   card.sub:SetWidth(WIDTH - PAD * 2 - 4)
   card.foot = U.Text(card, 12, "LEFT")
+  card.hint = U.Text(card, 11, "LEFT"); card.hint:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
   card:Hide()
   return card
 end
@@ -282,7 +374,8 @@ local function fillCard(id)
   if not title then return false end
   build()
   local b = BANDS[band(level)]
-  card.strip:SetVertexColor(b[1], b[2], b[3], 1)
+  local edge = complete and DONE or b
+  card.strip:SetVertexColor(edge[1], edge[2], edge[3], 1)
   card.title:SetText(title)
   local cap = U.Caps or string.upper
   card.sub:SetText(hex(b) .. cap((level and ("Level " .. level .. "  ·  ") or "") .. b[4]) .. "|r")
@@ -318,6 +411,13 @@ local function fillCard(id)
     y = y - 20
   else
     card.foot:Hide()
+  end
+  if ns.db.questCompass then
+    card.hint:ClearAllPoints(); card.hint:SetPoint("TOPLEFT", PAD + 4, y - 2)
+    card.hint:SetText(complete and "Right-click: arrow to the hand-in" or "Right-click: arrow to this quest"); card.hint:Show()
+    y = y - 20
+  else
+    card.hint:Hide()
   end
   card:SetHeight(-y + PAD - 6)
   return true

@@ -39,11 +39,14 @@ local function build()
   page:Toggle("Quest areas as coloured outlines", get("questAreas"), set("questAreas"), "A thin outline in the quest's difficulty colour in place of the game's solid blue area, so the map stays readable underneath.")
   page:Toggle("Difficulty rings on quest icons", get("questRings"), set("questRings"), "Red, orange, yellow, green or grey for your level: the same colours as the quest log.")
   page:Toggle("Forge quest popup", get("questCard"), set("questCard"), "Point at a quest icon for its name, level, how hard it is for you and a progress bar for each objective.")
+  page:Toggle("Right-click a quest icon for the arrow", get("questCompass"), set("questCompass"), "The arrow on your screen leads you to the quest. For a quest that's ready, the game puts its icon where you hand it in.")
   page:Choice("Outline thickness", { { 0.25, "Fine" }, { 0.4, "Normal" }, { 0.6, "Bold" } },
     function() return ns.db.questEdge end, function(v) ns.Set("questEdge", v) end)
   page:Section("Getting there")
   page:Note("Flight planner: on the map, click one flight master and then another for the route, its stops, cost and time. Arrow: right-click a flight master, dungeon or dock and an arrow on your screen points the way. Drag the arrow to move it; right-click it to put it away.")
-  page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again, right-click to remove it.")
+  page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again; right-click it to rename it, give it a colour, share it in chat or remove it.")
+  page:Toggle("Arrow to my corpse when I die", get("corpseArrow"), set("corpseArrow"), "While you're a ghost the arrow points to your corpse. It goes back to what it was pointing at once you're alive.")
+  page:Note("Search: the Search button on the map finds a zone, dungeon, raid, flight master or one of your markers and jumps to it. /fatlas find scarlet does the same from chat.")
   page:Buttons({ { "Nearest flight master", function() if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end; ns.GuideNearestFlight() end },
     { "Put the arrow away", function() ns.GuideTo(nil) end }, { "Clear flight plan", function() ns.ClearPlan() end }, { "Remove all markers", function() ns.ClearMarkers() end } })
   page:Section("Flight masters you've learned")
@@ -73,7 +76,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")
@@ -105,6 +108,13 @@ SlashCmdList.FORGEATLAS = function(msg)
         .. ", quest icons found " .. q.pins .. ", last quest " .. tostring(q.lastQuest) .. " level " .. tostring(q.lastLevel) .. " " .. tostring(q.lastBand)
         .. (q.err and ("; error: " .. q.err) or ""))
     end
+  elseif cmd == "find" or cmd == "search" then
+    local words = (msg or ""):match("^%S+%s+(.+)$")
+    if words then ns.FindAndGo(words) else ns.ToggleMap(); ns.Say("type what to look for: /fatlas find scarlet") end
+  elseif cmd == "mark" then
+    local px, py, name = (msg or ""):match("^%S+%s+([%d%.]+)[%s,]+([%d%.]+)%s*(.*)$")
+    ns.MarkAt(tonumber(px), tonumber(py), name)
+  elseif cmd == "handin" then ns.GuideNearestHandIn()
   elseif cmd == "edge" then
     local pct = tonumber((msg or ""):match("(%d+)"))
     if pct then ns.Set("questEdge", math.max(5, math.min(150, pct)) / 100) end
@@ -120,6 +130,8 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  /fatlas   open the map        /fatlas settings")
     print("  /fatlas reveal | tint | coords | flights | dungeons | boats | fishing | card   switch one on or off")
     print("  /fatlas areas | rings | popup   quest outlines, icon rings and the quest popup on or off        /fatlas edge 40   outline thickness")
+    print("  /fatlas find scarlet   jump to a zone, dungeon or flight master        /fatlas mark 45.2 61.8 Name   drop a marker        /fatlas handin   arrow to the nearest finished quest")
+    print("  /fatlas questarrow | corpse   right-click quest arrow and the corpse arrow on or off")
     print("  /fatlas size 120   the map's size, 50 to 200 (per cent)")
     print("  /fatlas nearest   arrow to the nearest flight master        /fatlas arrow   put the arrow away        /fatlas clear   clear the flight plan")
     print("  /fatlas forget   re-learn your flight masters        /fatlas whatsnew        /fatlas version")

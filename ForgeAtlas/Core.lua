@@ -51,10 +51,12 @@ local DEFAULTS = {
   questAreas = true,    -- quest areas as outlines in the quest's difficulty colour (not blue blobs)
   questRings = true,    -- a ring in that colour round each quest icon
   questCard = true,     -- the Forge quest popup
+  questCompass = true,  -- right-click a quest icon: the arrow points to it
+  corpseArrow = true,   -- when you die, the arrow points to your corpse
   questEdge = 0.4,      -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}

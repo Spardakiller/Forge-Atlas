@@ -255,6 +255,50 @@ function ns.GuideTo(t)
   arrow.dist:SetText("")
   arrow:Show()
 end
+function ns.WhereAmI() return whereAmI() end
+
+-- When you die: the arrow points to your corpse while you're a ghost, and goes back to whatever
+-- it was pointing at before once you're alive again.
+local before
+local function corpseTarget()
+  if not (C_DeathInfo and C_DeathInfo.GetCorpseMapPosition and C_Map.GetBestMapForUnit) then return end
+  local ok0, id = pcall(C_Map.GetBestMapForUnit, "player")
+  if not ok0 then return end
+  for _ = 1, 4 do                                     -- your zone's map, then the maps above it
+    if type(id) ~= "number" or ns.IsSecret(id) then return end
+    local ok, v = pcall(C_DeathInfo.GetCorpseMapPosition, id)
+    local x, y = ns.XY(ok and v or nil)
+    if x and (x ~= 0 or y ~= 0) then
+      local ok2, cont, w = pcall(C_Map.GetWorldPosFromMapPos, id, CreateVector2D(x, y))
+      local wx, wy = ns.XY(ok2 and w or nil)
+      if wx and cont and not ns.IsSecret(cont) then return { name = "Your corpse", cont = cont, x = wx, y = wy, corpse = true } end
+    end
+    local info = C_Map.GetMapInfo(id)
+    id = info and info.parentMapID
+  end
+end
+local function corpseCheck()
+  if not ns.db then return end
+  local ghost = UnitIsGhost and UnitIsGhost("player")
+  if ns.IsSecret(ghost) then return end
+  if ghost and ns.db.corpseArrow then
+    if target and target.corpse then return end
+    local t = corpseTarget()
+    if t then before = target; ns.GuideTo(t) end
+  elseif target and target.corpse then
+    ns.GuideTo(before); before = nil
+  end
+end
+do
+  local ev = CreateFrame("Frame")
+  for _, e in ipairs({ "PLAYER_ALIVE", "PLAYER_UNGHOST", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
+  ev:SetScript("OnEvent", function()
+    pcall(corpseCheck)
+    -- (the game takes a moment to say where the corpse is after you release)
+    if C_Timer and C_Timer.After then C_Timer.After(1.5, function() pcall(corpseCheck) end) end
+  end)
+end
+
 -- the nearest flight master you've learned, from where you stand
 function ns.GuideNearestFlight()
   local cont, wx, wy = whereAmI()

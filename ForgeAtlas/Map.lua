@@ -156,7 +156,7 @@ local function paintBar()
   local v = t.value or { 1, 0.9, 0.6 }
   bar.you:SetTextColor(v[1], v[2], v[3]); bar.cursor:SetTextColor(v[1], v[2], v[3])
   bar.mid:SetTextColor(0.94, 0.92, 0.88)
-  for _, b in ipairs({ bar.layers, bar.nearest, bar.clear }) do if b and b.paint then b:paint() end end
+  for _, b in ipairs({ bar.layers, bar.nearest, bar.search, bar.clear }) do if b and b.paint then b:paint() end end
 end
 
 -- your skill in a profession (with any bonus from gear), or nothing if you haven't learned it.
@@ -210,7 +210,7 @@ function ns.RefreshBarInfo()
   local planText = ns.PlanText and ns.PlanText()
   if bar.clear then
     bar.clear:SetShown(planText ~= nil)
-    bar.you:ClearAllPoints(); bar.you:SetPoint("LEFT", planText and bar.clear or bar.nearest, "RIGHT", 14, 0)
+    bar.you:ClearAllPoints(); bar.you:SetPoint("LEFT", planText and bar.clear or bar.search or bar.nearest, "RIGHT", 14, 0)
   end
   if planText then
     bar.mid:SetText(planText)
@@ -331,6 +331,7 @@ local function layersMenu(anchor)
     { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click the map)", fn = flip("markersOn") },
     { text = "Quest areas as coloured outlines: " .. (ns.db.questAreas and "on" or "off"), fn = flip("questAreas") },
     { text = "Forge quest popup: " .. (ns.db.questCard and "on" or "off"), fn = flip("questCard") },
+    { text = "Arrow to the nearest hand-in", fn = function() if ns.GuideNearestHandIn then ns.GuideNearestHandIn() end end },
     { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
   })
   if not m then return end
@@ -361,11 +362,14 @@ local function buildBar()
   bar.nearest = U.Button(bar, "Nearest flight", 104, 20, "ghost"); bar.nearest:SetPoint("LEFT", bar.layers, "RIGHT", 4, 0)
   bar.nearest.tip = "Points an arrow on your screen at the nearest flight master you've learned."
   bar.nearest.onClick = function() if ns.GuideNearestFlight then ns.GuideNearestFlight() end end
-  bar.clear = U.Button(bar, "Clear route", 86, 20, "ghost"); bar.clear:SetPoint("LEFT", bar.nearest, "RIGHT", 4, 0)
+  bar.search = U.Button(bar, "Search", 62, 20, "ghost"); bar.search:SetPoint("LEFT", bar.nearest, "RIGHT", 4, 0)
+  bar.search.tip = "Find a zone, dungeon, raid, flight master or one of your markers, and jump to it."
+  bar.search.onClick = function(self) if ns.ToggleSearch then ns.ToggleSearch(self) end end
+  bar.clear = U.Button(bar, "Clear route", 86, 20, "ghost"); bar.clear:SetPoint("LEFT", bar.search, "RIGHT", 4, 0)
   bar.clear.tip = "Clears the flight plan from the map."
   bar.clear.onClick = function() if ns.ClearPlan then ns.ClearPlan() end end
   bar.clear:Hide()
-  bar.you = U.Text(bar, 13, "LEFT"); bar.you:SetPoint("LEFT", bar.nearest, "RIGHT", 14, 0)
+  bar.you = U.Text(bar, 13, "LEFT"); bar.you:SetPoint("LEFT", bar.search, "RIGHT", 14, 0)
   bar.mid = U.Text(bar, 13, "CENTER"); bar.mid:SetPoint("CENTER", bar, "CENTER", 0, 0)
   bar.info = CreateFrame("Frame", nil, bar); bar.info:SetPoint("CENTER", bar.mid, "CENTER"); bar.info:SetSize(200, BAR_H)
   bar.info:EnableMouse(true)

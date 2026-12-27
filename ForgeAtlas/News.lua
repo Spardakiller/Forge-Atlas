@@ -3,6 +3,13 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.5.0", items = {
+    { tag = "NEW", title = "Quest progress rings", text = "The ring round each quest icon fills as you go: 7 of 10 is about three-quarters of the way round. A quest that's ready to hand in gets a full green ring." },
+    { tag = "NEW", title = "Arrow to a quest", text = "Right-click a quest icon and the arrow leads you there. For a finished quest that's where you hand it in. The Layers menu and /fatlas handin point it at the nearest finished quest on the open map." },
+    { tag = "NEW", title = "Search", text = "The Search button on the map finds a zone, dungeon, raid, flight master or one of your markers and jumps to it; for a place, the arrow points to it too. /fatlas find does the same." },
+    { tag = "NEW", title = "Better markers", text = "Right-click a marker to rename it, give it a colour, put it in the chat box to share, or remove it. /fatlas mark 45.2 61.8 Name drops one at coordinates somebody gave you." },
+    { tag = "NEW", title = "Arrow to your corpse", text = "When you die and release, the arrow points to your corpse, then goes back to whatever it was pointing at before." },
+  } },
   { version = "1.4.0", items = {
     { tag = "NEW", title = "Quest areas you can see through", text = "The solid blue area over a quest is now a thin outline with a faint wash inside, so roads, lakes and place names stay readable." },
     { tag = "NEW", title = "Difficulty colours", text = "The outline, and a ring round each quest icon, take the quest's colour for your level: red, orange, yellow, green or grey, as in the quest log." },
