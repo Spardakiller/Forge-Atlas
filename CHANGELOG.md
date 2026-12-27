@@ -8,6 +8,8 @@
 - Herbs and ores on the zone card with the skill each needs, for the gathering professions the character has (entries two independent sources agree on).
 - Fixed: resizing the map stretches from its top-left corner and the window stays where it was left.
 - Highlights for your level: zones that suit your level glow on continent maps; dungeons outside your level are faded.
+- Zone card scales with the map and docks beside the windowed map when there's room on screen.
+- The compass arrow is drawn in layers that take the theme's metal and gem colours.
 - The top strip (zone buttons, window buttons) takes the theme's metal colour.
 - Icons grow as you point at them. Map icons no longer pass clicks through to the map.
 
