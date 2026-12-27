@@ -1,0 +1,448 @@
+-- Forge Atlas - the icons Forge Atlas adds to the map:
+--   flight masters   every one your character can use: learned in colour, the rest grey. Point at
+--                    one to see where it flies direct, drawn along the real flight lines.
+--   dungeons, raids  each entrance, with its level range underneath (coloured like quest levels)
+--   boats, zeppelins each dock, with where it sails
+-- Two looks, by how crowded the map is:
+--   continent maps   small plain icons and no words, so dozens of them stay readable. The details
+--                    are in the zone card (Card.lua) and each icon's tooltip.
+--   zone maps        each icon on a dark disc with a ring, named underneath. The ring's colour
+--                    means something: green a flight master you've learned, grey one you haven't,
+--                    gold a dungeon, raid or dock.
+--
+-- How "learned" is known: the game only says which flight paths you have while you're talking to
+-- a flight master. So each time you open a flight master's map, the list is read and remembered
+-- for that character. Until you've done that once on a continent, its flight masters show grey
+-- and say "not checked yet" rather than guessing.
+--
+-- The icons are our own small frames laid on the map picture, so they move and zoom with it.
+-- Blizzard's own icon system isn't used, which keeps its protected code untouched.
+local ADDON, ns = ...
+local U = ns.U
+
+local F, P = ns.FLIGHTS, ns.PLACES
+local layer                     -- sits over the map picture; every icon and line is its child
+local pins, used = {}, 0        -- the icons, reused from map to map
+local lines, linesUsed = {}, 0
+local flightPins = {}           -- node id -> its icon on the map being shown
+local counts = { known = 0, all = 0, unchecked = false }
+local side, class
+
+function ns.FlightCount() return counts.known, counts.all, counts.unchecked end
+
+---------------------------------------------------------------------------------------
+-- What this character has learned
+---------------------------------------------------------------------------------------
+local function usable(n)
+  if not side then return false end
+  if bit.band(n[5], side) == 0 then return false end
+  return not n[6] or n[6] == class
+end
+local function learned(n) return ns.char and ns.char.flights[n[1]] and true or false end
+local function checked(n) return ns.char and ns.char.checked[n[2]] and true or false end
+ns.FlightUsable, ns.FlightLearned, ns.FlightChecked = usable, learned, checked
+
+-- the kinds of stop a flight master's map lists that you have. DISTANT is one a flight only
+-- passes through, which you haven't learned.
+local localNames                -- (defined just below: names in the game's own language)
+local HAVE = { CURRENT = true, REACHABLE = true, UNREACHABLE = true }
+local byName
+local function onTaxiMap()
+  if not (ns.char and NumTaxiNodes and TaxiNodeName and TaxiNodeGetType) then return end
+  if not byName then
+    byName = {}
+    for _, n in pairs(F.nodes) do if usable(n) then byName[n[1]] = n end end
+  end
+  localNames()
+  local seen, here = {}, nil
+  for i = 1, NumTaxiNodes() do
+    local name, kind = TaxiNodeName(i), TaxiNodeGetType(i)
+    if type(name) == "string" and name ~= "" and not ns.IsSecret(name) then
+      if HAVE[kind] then seen[name] = true
+      elseif kind == "DISTANT" and seen[name] == nil then seen[name] = false end
+      if kind == "CURRENT" then here = name end
+    end
+  end
+  for name, have in pairs(seen) do ns.char.flights[name] = have or nil end
+  -- the continent this flight master is on has now been checked
+  local n = here and byName[here]
+  if not n then for name in pairs(seen) do n = n or byName[name] end end
+  if n then ns.char.checked[n[2]] = true end
+  if ns.Redraw then ns.Redraw() end
+end
+
+-- names in the game's own language (the data is English): the game lists each flight master by
+-- id, so other languages match what a flight master's map calls them
+local named
+function localNames()
+  if named or not (C_TaxiMap and C_TaxiMap.GetTaxiNodesForMap) then return end
+  named = true
+  for _, mapID in ipairs({ 1414, 1415 }) do            -- Kalimdor, the Eastern Kingdoms
+    local ok, list = pcall(C_TaxiMap.GetTaxiNodesForMap, mapID)
+    if ok and type(list) == "table" then
+      for _, info in ipairs(list) do
+        local n = type(info) == "table" and info.nodeID and F.nodes[info.nodeID]
+        if n and type(info.name) == "string" and info.name ~= "" and not ns.IsSecret(info.name) then n[1] = info.name end
+      end
+    end
+  end
+end
+
+-- one-off: if OpenMap is still installed, take over the flight masters it had already remembered
+-- for this character, so nothing has to be re-learned at a flight master
+local function importOpenMap()
+  local c = ns.char
+  if not c or c.imported then return end
+  local om = type(OpenMapCharDB) == "table" and OpenMapCharDB.worldmap
+  local known = type(om) == "table" and om.flightsKnown
+  if type(known) ~= "table" or not next(known) then return end
+  c.imported = true
+  local index = {}
+  for _, n in pairs(F.nodes) do index[n[1]] = n end
+  for name, have in pairs(known) do
+    if have == true and type(name) == "string" then
+      c.flights[name] = true
+      local n = index[name]
+      if n then c.checked[n[2]] = true end
+    end
+  end
+end
+
+---------------------------------------------------------------------------------------
+-- The icons
+---------------------------------------------------------------------------------------
+local function ensureLayer()
+  if layer then return layer end
+  local canvas = ns.Canvas()
+  if not canvas then return end
+  layer = CreateFrame("Frame", "ForgeAtlasLayer", canvas)
+  layer:SetAllPoints(canvas)
+  layer:SetFrameLevel(math.min(9000, canvas:GetFrameLevel() + 2500))
+  return layer
+end
+
+local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
+local RING = { gold = { 0.86, 0.68, 0.32 }, learned = { 0.36, 0.86, 0.42 }, grey = { 0.56, 0.56, 0.6 } }
+local function pinEnter(self) if self.enter then self.enter(self) end end
+local function pinLeave(self) GameTooltip:Hide(); if self.leave then self.leave(self) end end
+local function newPin()
+  local p = CreateFrame("Frame", nil, layer)
+  -- hovering shows the tooltip, but clicks go through to the map underneath (zoom, zone change)
+  if p.SetPropagateMouseClicks and not (InCombatLockdown and InCombatLockdown()) then pcall(p.SetPropagateMouseClicks, p, true) end
+  p.shadow = p:CreateTexture(nil, "BACKGROUND", nil, 0); p.shadow:SetTexture(MEDIA .. "Disc")
+  p.shadow:SetPoint("TOPLEFT", -2, 2); p.shadow:SetPoint("BOTTOMRIGHT", 2, -2); p.shadow:SetVertexColor(0, 0, 0, 0.55)
+  p.disc = p:CreateTexture(nil, "BACKGROUND", nil, 1); p.disc:SetTexture(MEDIA .. "Disc"); p.disc:SetAllPoints()
+  p.icon = p:CreateTexture(nil, "ARTWORK"); p.icon:SetPoint("CENTER")
+  p.ring = p:CreateTexture(nil, "OVERLAY"); p.ring:SetTexture(MEDIA .. "Ring"); p.ring:SetAllPoints()
+  p.label = U.Text(p, 12, "CENTER", "OVERLAY", "OUTLINE"); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
+  p.sub = U.Text(p, 11, "CENTER", "OVERLAY", "OUTLINE"); p.sub:SetPoint("TOP", p.label, "BOTTOM", 0, -1)
+  p:SetScript("OnEnter", pinEnter); p:SetScript("OnLeave", pinLeave)
+  return p
+end
+local function takePin(x, y)
+  used = used + 1
+  local p = pins[used]
+  if not p then p = newPin(); pins[used] = p end
+  p.x, p.y, p.enter, p.leave, p.node = x, y, nil, nil, nil
+  p.label:SetText(""); p.sub:SetText("")
+  p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
+  p:Show()
+  return p
+end
+-- an icon at a spot on the map (0..1 across and down). plain: just the icon over a soft shadow
+-- (continent maps); otherwise on its disc with a ring
+local function addPin(x, y, size, atlas, file, plain)
+  local p = takePin(x, y)
+  p.plain = plain
+  p:EnableMouse(true)
+  p:SetSize(size, size)
+  p.disc:SetShown(not plain); p.ring:SetShown(not plain)
+  p.disc:SetVertexColor(0.05, 0.05, 0.06, 0.94)
+  p.ring:SetVertexColor(RING.gold[1], RING.gold[2], RING.gold[3])
+  local inner = plain and size or size * 0.72
+  p.icon:SetSize(inner, inner)
+  ns.Look(p.icon, atlas, file)
+  p.icon:SetDesaturated(false); p.icon:SetVertexColor(1, 1, 1); p.icon:SetAlpha(1)
+  return p
+end
+
+-- icons keep their size on screen while the map zooms: the map picture is scaled by the zoom, so
+-- each icon is scaled by the opposite amount, and its spot worked out in its own units
+function ns.LayoutPins()
+  local canvas = ns.Canvas()
+  if not (canvas and layer) then return end
+  local cs = canvas:GetScale()
+  if not cs or cs <= 0 then cs = 1 end
+  local w, h = canvas:GetWidth(), canvas:GetHeight()
+  for i = 1, used do
+    local p = pins[i]
+    p:SetScale(1 / cs)
+    p:ClearAllPoints()
+    p:SetPoint("CENTER", layer, "TOPLEFT", p.x * w * cs, -p.y * h * cs)
+  end
+  for i = 1, linesUsed do lines[i]:SetThickness(lines[i].px / cs) end
+end
+
+---------------------------------------------------------------------------------------
+-- Flight lines: where the flight master you're pointing at flies direct
+---------------------------------------------------------------------------------------
+local function clearLines()
+  for i = 1, linesUsed do lines[i]:Hide() end
+  linesUsed = 0
+end
+local function addLine(x1, y1, x2, y2, px, r, g, b, a, sub)
+  local canvas = ns.Canvas()
+  linesUsed = linesUsed + 1
+  local l = lines[linesUsed]
+  if not l then l = layer:CreateLine(nil, "ARTWORK"); lines[linesUsed] = l end
+  local w, h = canvas:GetWidth(), canvas:GetHeight()
+  local cs = canvas:GetScale(); if not cs or cs <= 0 then cs = 1 end
+  l.px = px
+  l:SetDrawLayer("ARTWORK", sub or 0)
+  l:SetColorTexture(r, g, b, a)
+  l:SetThickness(px / cs)
+  l:SetStartPoint("TOPLEFT", layer, x1 * w, -y1 * h)
+  l:SetEndPoint("TOPLEFT", layer, x2 * w, -y2 * h)
+  l:Show()
+end
+local edges
+local function routesFrom(id)
+  if not edges then
+    edges = {}
+    for _, path in ipairs(F.paths) do
+      edges[path[1]] = edges[path[1]] or {}
+      table.insert(edges[path[1]], path)
+    end
+  end
+  return edges[id] or {}
+end
+local function inside(x, y) return x and x >= 0 and x <= 1 and y >= 0 and y <= 1 end
+local function drawRoutes(id)
+  clearLines()
+  local mapID = ns.MapID()
+  local from = F.nodes[id]
+  if not (mapID and from) then return end
+  local r, g, b = ns.Gem()
+  for _, path in ipairs(routesFrom(id)) do
+    local to = F.nodes[path[2]]
+    if to and usable(to) then
+      local pts = path[5]
+      local have = learned(from) and learned(to)
+      local alpha = have and 0.95 or 0.45
+      local px, py = ns.ToMap(from[2], pts[1], pts[2], mapID, true)
+      for k = 3, #pts, 2 do
+        local x, y = ns.ToMap(from[2], pts[k], pts[k + 1], mapID, true)
+        if px and x and inside(px, py) and inside(x, y) then
+          addLine(px, py, x, y, 4, 0, 0, 0, alpha * 0.6, 0)          -- a dark edge so it reads on any map
+          addLine(px, py, x, y, 2, r, g, b, alpha, 1)
+        end
+        px, py = x, y
+      end
+    end
+  end
+end
+
+---------------------------------------------------------------------------------------
+-- Tooltips
+---------------------------------------------------------------------------------------
+local GREEN, GREY, AMBER = { 0.35, 0.9, 0.4 }, { 0.72, 0.72, 0.72 }, { 1, 0.78, 0.3 }
+local function money(c)
+  if U.Gold then local ok, s = pcall(U.Gold, c); if ok and s then return s end end
+  return GetCoinTextureString and GetCoinTextureString(c) or tostring(c)
+end
+local function flightEnter(self)
+  local n = F.nodes[self.node]
+  GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+  GameTooltip:AddLine(n[1], 1, 0.82, 0)
+  if learned(n) then GameTooltip:AddLine("Flight path learned", GREEN[1], GREEN[2], GREEN[3])
+  elseif checked(n) then GameTooltip:AddLine("Not learned yet: visit this flight master", GREY[1], GREY[2], GREY[3])
+  else GameTooltip:AddLine("Not checked yet: talk to any flight master on this continent", AMBER[1], AMBER[2], AMBER[3], true) end
+  local shown = 0
+  for _, path in ipairs(routesFrom(self.node)) do
+    local to = F.nodes[path[2]]
+    if to and usable(to) then
+      if shown == 0 then GameTooltip:AddLine(" "); GameTooltip:AddLine("Flies direct to", 0.74, 0.71, 0.66) end
+      shown = shown + 1
+      local c = learned(to) and { 1, 1, 1 } or GREY
+      GameTooltip:AddDoubleLine(to[1], money(path[4]), c[1], c[2], c[3], 1, 1, 1)
+    end
+  end
+  GameTooltip:Show()
+  drawRoutes(self.node)
+end
+local function levelColour(lo)
+  local c = lo and GetQuestDifficultyColor and GetQuestDifficultyColor(lo)
+  if c and c.r then return c.r, c.g, c.b end
+  return 1, 1, 1
+end
+local function levels(inst)
+  if not inst[4] then return nil end
+  if inst[4] == inst[5] then return tostring(inst[4]) end
+  return inst[4] .. "-" .. inst[5]
+end
+local function dungeonEnter(self)
+  GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+  for _, inst in ipairs(self.list) do
+    local r, g, b = levelColour(inst[4])
+    GameTooltip:AddDoubleLine(inst[2], levels(inst) or "", 1, 0.82, 0, r, g, b)
+    GameTooltip:AddLine(inst[3] and "Raid" or "Dungeon", 0.74, 0.71, 0.66)
+  end
+  GameTooltip:Show()
+end
+local KIND = { boat = "Boat", zeppelin = "Zeppelin", airship = "Airship" }
+local function transportEnter(self)
+  GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+  GameTooltip:AddLine(self.route, 1, 0.82, 0)
+  GameTooltip:AddLine(KIND[self.kind] or "Transport", 0.74, 0.71, 0.66)
+  GameTooltip:Show()
+end
+
+---------------------------------------------------------------------------------------
+-- Drawing the map's icons afresh (a new zone map, a switch flipped, a flight master visited)
+---------------------------------------------------------------------------------------
+local TAXI_ATLAS, TAXI_FILE = "Taxi_Frame_Green", "Interface\\TaxiFrame\\UI-Taxi-Icon-Green"
+local function paintFlight(p)
+  local n = F.nodes[p.node]
+  local have = learned(n)
+  local size = p.plain and (have and 18 or 14) or (have and 26 or 22)
+  local inner = p.plain and size or size * 0.72
+  p:SetSize(size, size)
+  p.icon:SetSize(inner, inner)
+  p.icon:SetDesaturated(not have)
+  p.icon:SetAlpha(have and 1 or 0.9)
+  local c = have and RING.learned or RING.grey
+  p.ring:SetVertexColor(c[1], c[2], c[3])
+end
+-- "Stormwind, Elwynn" -> "Stormwind": the short name written under a flight master on a zone map
+local function short(name) local out = (name:match("^%s*([^,]+)") or name):gsub("%s+$", ""); return out end
+-- several instances behind one entrance: the name they share, or the first and how many more
+local function entranceName(list)
+  if #list == 1 then return list[1][2] end
+  local base = list[1][2]:match("^(.-) %- ")
+  if base then
+    local all = true
+    for _, inst in ipairs(list) do if inst[2]:sub(1, #base) ~= base then all = false end end
+    if all then return base end
+  end
+  return list[1][2] .. " +" .. (#list - 1)
+end
+function ns.PaintPins() if ns.Redraw then ns.Redraw() end end
+
+function ns.RebuildPins()
+  clearLines()
+  for i = 1, used do pins[i]:Hide() end
+  used = 0
+  wipe(flightPins)
+  counts.known, counts.all, counts.unchecked = 0, 0, false
+  if not ensureLayer() then return end
+  local mapID = ns.MapID()
+  local info = mapID and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+  -- only on continent and zone maps: the whole-world map is too small for them, and a dungeon's
+  -- own map isn't part of the outdoor world
+  local kind = info and info.mapType
+  if not (kind == 2 or kind == 3) then return end
+  local db = ns.db
+  localNames()
+  local zoneMap = kind == 3
+  local plain = not zoneMap
+
+  if db.flights and side then
+    for id, n in pairs(F.nodes) do
+      if usable(n) then
+        local x, y = ns.ToMap(n[2], n[3], n[4], mapID)
+        if x then
+          local p = addPin(x, y, 24, TAXI_ATLAS, TAXI_FILE, plain)
+          p.node, p.enter, p.leave = id, flightEnter, clearLines
+          paintFlight(p)
+          if zoneMap then
+            p.label:SetText(short(n[1]))
+            if learned(n) then p.label:SetTextColor(1, 1, 1) else p.label:SetTextColor(0.78, 0.78, 0.8) end
+          end
+          flightPins[id] = p
+          counts.all = counts.all + 1
+          if learned(n) then counts.known = counts.known + 1 end
+          if not checked(n) then counts.unchecked = true end
+        end
+      end
+    end
+  end
+
+  if db.dungeons then
+    for _, e in ipairs(P.instances) do
+      local x, y
+      if e[1] then x, y = ns.ToMap(e[1], e[2], e[3], mapID)
+      elseif e.map then x, y = ns.MapToMap(e.map, e[2], e[3], mapID) end
+      if x then
+        local list = e[4]
+        local raid = true
+        local lo, hi
+        for _, inst in ipairs(list) do
+          if not inst[3] then raid = false end
+          if inst[4] and (not lo or inst[4] < lo) then lo = inst[4] end
+          if inst[5] and (not hi or inst[5] > hi) then hi = inst[5] end
+        end
+        local p = addPin(x, y, plain and 18 or 28, raid and "raid" or "dungeon", "Interface\\Icons\\INV_Misc_Key_03", plain)
+        p.list, p.enter = list, dungeonEnter
+        local range = lo and (lo == hi and tostring(lo) or (lo .. "-" .. hi))
+        if zoneMap then
+          -- room on a zone map for the name, with the levels under it
+          p.label:SetText(entranceName(list)); p.label:SetTextColor(1, 0.86, 0.5)
+          if range then p.sub:SetText((raid and "Raid " or "") .. range); p.sub:SetTextColor(levelColour(lo)) end
+        end
+      end
+    end
+  end
+
+  if db.transports then
+    for _, t in ipairs(P.transports) do
+      local x, y = ns.ToMap(t[3], t[4], t[5], mapID)
+      if x then
+        local p
+        if t[1] == "zeppelin" then p = addPin(x, y, plain and 18 or 26, "vehicle-air-horde", "Interface\\Icons\\INV_Misc_EngGizmos_03", plain)
+        else p = addPin(x, y, plain and 18 or 26, "Ships_CargoShip-Map", "Interface\\Icons\\INV_Misc_Anchor", plain) end
+        p.kind, p.route, p.enter = t[1], t[2], transportEnter
+      end
+    end
+  end
+
+  ns.LayoutPins()
+end
+
+---------------------------------------------------------------------------------------
+-- The game's own flight icons. Off by default (they're left alone); with the switch on they're
+-- taken off the map so only Forge Atlas's show, and put back when it's turned off.
+---------------------------------------------------------------------------------------
+local removed
+function ns.HideGameFlights()
+  local map = WorldMapFrame
+  local mixin = FlightPointDataProviderMixin
+  if not (map and mixin and map.dataProviders and map.RemoveDataProvider and map.AddDataProvider) then return end
+  local want = ns.db.hideBlizzFlights and ns.db.flights
+  if want and not removed then
+    for provider in pairs(map.dataProviders) do
+      if type(provider) == "table" and provider.RefreshAllData == mixin.RefreshAllData then removed = provider; break end
+    end
+    if removed then pcall(map.RemoveDataProvider, map, removed) end
+  elseif not want and removed then
+    pcall(map.AddDataProvider, map, removed)
+    removed = nil
+  end
+end
+
+function ns.StartPins()
+  local f = UnitFactionGroup and UnitFactionGroup("player")
+  side = f == "Horde" and 2 or (f == "Alliance" and 1 or nil)
+  class = select(2, UnitClass("player"))
+  pcall(importOpenMap)
+  local ev = CreateFrame("Frame")
+  ev:RegisterEvent("TAXIMAP_OPENED")
+  ev:SetScript("OnEvent", function() pcall(onTaxiMap) end)
+end
+
+-- /fatlas forget: this character's remembered flight masters, cleared (the next flight master's
+-- map learns the real ones again)
+function ns.ForgetFlights()
+  if not ns.char then return end
+  ns.char.flights, ns.char.checked = {}, {}
+  if ns.Redraw then ns.Redraw() end
+end

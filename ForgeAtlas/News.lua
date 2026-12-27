@@ -1,0 +1,56 @@
+-- Forge Atlas - release notes, features and commands for the shared What's New window
+-- (the window itself lives in Forge Library). Edit only the three tables below for a new release.
+local ADDON, ns = ...
+
+local CHANGES = {
+  { version = "1.2.0", items = {
+    { tag = "NEW", title = "Zone card", text = "Point at a zone on a continent map for one tidy card: whose territory it is, quest levels, fishing for your skill, its dungeons and raids, its flight masters and whether you've learned them, and its boats and zeppelins. On a zone map it shows that zone. It sits in the corner you choose and steps aside if the mouse comes near." },
+    { tag = "IMPROVED", title = "Calmer continent maps", text = "Small plain icons and no words on continent maps; the card and tooltips carry the detail." },
+    { tag = "IMPROVED", title = "Named icons on zone maps", text = "Flight masters and dungeons are named on zone maps, on a dark disc with a ring: green for a flight master you've learned, grey for one you haven't, gold for dungeons and docks." },
+  } },
+  { version = "1.1.0", items = {
+    { tag = "NEW", title = "Resize the map", text = "Drag the grip in the map's bottom-right corner, or pick a size in settings. The size is remembered." },
+    { tag = "NEW", title = "Fishing levels", text = "The bar shows the skill to fish in each zone and the skill at which nothing gets away, coloured for your own fishing. Point at it for the harder waters inside a zone." },
+    { tag = "NEW", title = "Zones on continent maps", text = "Point at a zone on a continent map and the bar shows its levels and fishing." },
+  } },
+  { version = "1.0.0", items = {
+    { tag = "NEW", title = "Forge Atlas", text = "The world map in the Forge style. Blizzard's own map, quest log and icons are kept; Forge Atlas adds to them. Press M." },
+    { tag = "NEW", title = "Every zone in full", text = "Areas you haven't explored are drawn as if you had, in every zone." },
+    { tag = "NEW", title = "Flight masters", text = "Every flight master you can use: learned in colour, the rest grey. Point at one to see where it flies direct and what it costs." },
+    { tag = "NEW", title = "Dungeons, boats and zeppelins", text = "Each dungeon and raid entrance with its level range, and every dock." },
+    { tag = "NEW", title = "Coordinates bar", text = "Your position, the cursor's, the zone's levels and how many flight masters you've learned, along the bottom of the map." },
+  } },
+}
+
+local FEATURES = {
+  { icon = "Interface\\Icons\\INV_Misc_Map_01", title = "The whole world, uncovered",
+    text = "Every zone map drawn in full from your first login. An optional tint still shows where you haven't been." },
+  { icon = "Interface\\Icons\\Ability_Mount_Gryphon_01", title = "Flight masters, learned and not",
+    text = "Open a flight master's map once on each continent and Forge Atlas remembers which paths that character has." },
+  { icon = "Interface\\Icons\\INV_Misc_Key_03", title = "Dungeons with levels",
+    text = "Entrances on zone and continent maps, with level ranges coloured like quest levels for your character." },
+  { icon = "Interface\\Icons\\INV_Misc_Spyglass_02", title = "Layers",
+    text = "The Layers button on the map switches each kind of icon on or off without leaving the map." },
+}
+
+local COMMANDS = {
+  { "M", "Open the map (the game's own key)" },
+  { "/fatlas", "Open the map" },
+  { "/fatlas settings", "The settings page" },
+  { "/fatlas reveal | flights | dungeons | boats", "Switch one on or off" },
+  { "/fatlas size 120", "The map's size, 50 to 200 per cent" },
+  { "/fatlas forget", "Re-learn your flight masters" },
+  { "/fatlas whatsnew", "Open this window again" },
+}
+
+if ForgeUI and ForgeUI.RegisterNews then
+  ForgeUI.RegisterNews("atlas", {
+    addon = ns.ADDON, name = "Forge Atlas", order = 7,
+    tagline = "The world map in the Forge style: every zone, every flight master.",
+    icon = "Interface\\Icons\\INV_Misc_Map_01",
+    savedVar = "ForgeAtlasDB",
+    slash = "/fatlas whatsnew",
+    changes = CHANGES, features = FEATURES, commands = COMMANDS,
+  })
+end
+function ns.OpenWhatsNew() if ForgeUI and ForgeUI.OpenNews then ForgeUI.OpenNews("atlas") end end

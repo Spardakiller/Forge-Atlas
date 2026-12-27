@@ -1,0 +1,82 @@
+-- Forge Atlas - settings page (under Forge UI in Options > AddOns) and the /fatlas commands
+local ADDON, ns = ...
+local U = ns.U
+
+local panel = CreateFrame("Frame")
+panel.name = "Forge Atlas"
+local page, category
+
+local function get(key) return function() return ns.db and ns.db[key] end end
+local function set(key) return function(v) ns.Set(key, v) end end
+
+local function build()
+  if page or not (U.SettingsPage and ns.db) then return end
+  page = U.SettingsPage(panel)
+  page:Title("Forge Atlas", "Version " .. ns.VERSION .. "  ·  Press M for the map. The Layers button on the map has the same switches.")
+  page:Section("The map")
+  page:Toggle("Show every zone in full", get("reveal"), set("reveal"), "Areas you haven't explored are drawn as if you had.")
+  page:Toggle("Tint the areas you haven't explored", get("tint"), set("tint"), "A cooler tone on them, so you can still tell where you haven't been.")
+  page:Toggle("Coordinates bar", get("coords"), set("coords"), "Your position, the cursor's, the zone's levels and flight masters learned.")
+  page:Toggle("Fishing levels", get("fishing"), set("fishing"), "The skill to fish in the zone, and the skill at which nothing gets away. Coloured for your own fishing.")
+  page:Toggle("Zone card", get("card"), set("card"), "Point at a zone for its levels, fishing, dungeons, flight masters and boats. It moves aside if the mouse comes near.")
+  page:Choice("Card corner", { { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" }, { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" } },
+    function() return ns.db.cardCorner end, function(v) ns.Set("cardCorner", v) end)
+  page:Choice("Map size", { { 0.75, "75%" }, { 1, "100%" }, { 1.25, "125%" }, { 1.5, "150%" } },
+    function() return ns.db.scale end, function(v) ns.SetScale(v) end)
+  page:Note("Or drag the grip in the map's bottom-right corner for any size from 50% to 200% (right-click it to reset). The full-screen map keeps the game's own size.")
+  page:Toggle("Forge frame round the map", get("skin"), set("skin"), "Turning it off takes effect after a /reload.")
+  page:Section("Icons")
+  page:Toggle("Flight masters", get("flights"), set("flights"), "Learned in colour, the rest grey. Point at one to see where it flies.")
+  page:Toggle("Dungeon and raid entrances", get("dungeons"), set("dungeons"), "With each one's level range.")
+  page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
+  page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
+  page:Section("Flight masters you've learned")
+  page:Note("The game only says which flight paths you have while you're at a flight master. Open any flight master's map once on each continent and Forge Atlas remembers the rest for this character.")
+  page:Buttons({ { "Forget and re-learn", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end } })
+  page:Section("Credits")
+  page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Everything that draws it is Forge Atlas's own.")
+  page:Finish()
+end
+function ns.RefreshOptions() if page and page.Refresh then pcall(page.Refresh, page) end end
+
+panel:SetScript("OnShow", function() build() end)
+do
+  local lf = CreateFrame("Frame"); lf:RegisterEvent("PLAYER_LOGIN")
+  lf:SetScript("OnEvent", function(self) self:UnregisterEvent("PLAYER_LOGIN"); pcall(build) end)
+end
+category = U.AddSettings and U.AddSettings(panel, "Forge Atlas")
+if not category and Settings and Settings.RegisterCanvasLayoutCategory then
+  category = Settings.RegisterCanvasLayoutCategory(panel, "Forge Atlas"); Settings.RegisterAddOnCategory(category)
+end
+function ns.OpenSettings()
+  build()
+  if Settings and Settings.OpenToCategory and category then Settings.OpenToCategory(category:GetID()) end
+end
+function ns.ToggleMap()
+  if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
+end
+
+local WORDS = { card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports" }
+SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
+SlashCmdList.FORGEATLAS = function(msg)
+  local cmd = (msg or ""):lower():match("^(%S*)")
+  if cmd == "" or cmd == "map" then ns.ToggleMap()
+  elseif cmd == "settings" or cmd == "options" then ns.OpenSettings()
+  elseif WORDS[cmd] then
+    local key = WORDS[cmd]
+    ns.Set(key, not ns.db[key]); ns.Say(cmd .. " " .. (ns.db[key] and "on" or "off"))
+  elseif cmd == "size" then
+    local pct = tonumber((msg or ""):match("(%d+)"))
+    if pct then ns.SetScale(pct / 100) end
+    ns.Say("map size " .. math.floor((ns.db.scale or 1) * 100 + 0.5) .. "%  (/fatlas size 50 to 200)")
+  elseif cmd == "forget" then ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.")
+  elseif cmd == "whatsnew" or cmd == "news" then ns.OpenWhatsNew()
+  elseif cmd == "version" then ns.Say("version " .. ns.VERSION)
+  else
+    ns.Say("commands:")
+    print("  /fatlas   open the map        /fatlas settings")
+    print("  /fatlas reveal | tint | coords | flights | dungeons | boats | fishing | card   switch one on or off")
+    print("  /fatlas size 120   the map's size, 50 to 200 (per cent)")
+    print("  /fatlas forget   re-learn your flight masters        /fatlas whatsnew        /fatlas version")
+  end
+end

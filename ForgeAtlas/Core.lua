@@ -1,0 +1,94 @@
+-- Forge Atlas - Core
+-- The world map (M) in the Forge style. Blizzard's own map is kept exactly as it is - its quest
+-- log, its zoom, its icons - and Forge Atlas adds to it:
+--   Reveal.lua   every zone drawn in full, whether you've explored it or not
+--   Pins.lua     every flight master (learned in colour, the rest grey), dungeon and raid
+--                entrances with their levels, boats and zeppelins
+--   Card.lua     the zone card: levels, fishing, dungeons, flight masters and boats for the zone
+--                you point at, in a corner of the map
+--   Map.lua      the Forge frame round the map, and the bar along the bottom: your coordinates,
+--                the cursor's, the zone's levels and how many flight masters you've learned
+-- This file: settings, what's remembered for each character, and the helpers the others share.
+local ADDON, ns = ...
+ns = ns or {}
+ns.ADDON = ADDON or "ForgeAtlas"
+local getMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+ns.VERSION = (getMeta and getMeta(ns.ADDON, "Version")) or "dev"
+function ns.Say(t) print("|cffffd36bForge Atlas:|r " .. t) end
+
+local U = ForgeUI
+ns.U = U
+-- the game can lock some values mid-fight ("secret" values): they must never be compared or used
+-- in sums. Every position read from the game goes through this check first.
+local issecret = issecretvalue or function() return false end
+function ns.IsSecret(v) return v ~= nil and issecret(v) end
+
+---------------------------------------------------------------------------------------
+-- Settings (shared by all your characters) and what each character has learned
+---------------------------------------------------------------------------------------
+local DEFAULTS = {
+  skin = true,          -- the Forge frame round the map
+  reveal = true,        -- draw the parts of each zone you haven't explored
+  tint = false,         -- ...in a cooler tone, so you can still tell where you haven't been
+  coords = true,        -- the bar along the bottom of the map
+  flights = true,       -- flight masters
+  dungeons = true,      -- dungeon and raid entrances
+  transports = true,    -- boats and zeppelins
+  fishing = true,       -- each zone's fishing level in the bar
+  card = true,          -- the zone card
+  cardCorner = "BOTTOMLEFT",
+  scale = 1,            -- the windowed map's size (1 = the game's own)
+  hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
+}
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "scale", "hideBlizzFlights" }
+
+function ns.InitDB()
+  ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}
+  local db = ForgeAtlasDB
+  for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
+  db.chars = type(db.chars) == "table" and db.chars or {}
+  ns.db = db
+end
+-- this character's own record: the flight masters it has learned, and the continents where a
+-- flight master's map has been read (so "not learned" can be told apart from "not checked yet")
+function ns.InitChar()
+  local name, realm = UnitName("player"), GetRealmName and GetRealmName() or ""
+  local key = (name or "?") .. "-" .. (realm or "")
+  local c = ns.db.chars[key]
+  if type(c) ~= "table" then c = {}; ns.db.chars[key] = c end
+  c.flights = type(c.flights) == "table" and c.flights or {}
+  c.checked = type(c.checked) == "table" and c.checked or {}
+  ns.char = c
+end
+
+-- a setting changed (settings page, the map's Layers menu or a slash command): everything redraws
+function ns.Set(key, value)
+  if type(value) == "string" or type(value) == "number" then ns.db[key] = value else ns.db[key] = value and true or false end
+  if ns.Apply then ns.Apply(key) end
+end
+
+---------------------------------------------------------------------------------------
+-- Small helpers
+---------------------------------------------------------------------------------------
+function ns.Theme() return U.Theme() end
+function ns.Gem() local g = U.GlowColour and U.GlowColour() or { 1, 0.8, 0.4 }; return g[1], g[2], g[3] end
+-- a texture from one of the game's own named pictures (an "atlas"), or a plain file where this
+-- client doesn't have that picture
+function ns.Look(tex, atlas, file)
+  tex:SetTexCoord(0, 1, 0, 1)
+  local has = atlas and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas)
+  if has then tex:SetAtlas(atlas) else tex:SetTexture(file) end
+end
+
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED"); f:RegisterEvent("PLAYER_LOGIN")
+f:SetScript("OnEvent", function(self, event, name)
+  if event == "ADDON_LOADED" then
+    if name == ns.ADDON then ns.InitDB() end
+  elseif event == "PLAYER_LOGIN" then
+    if not ns.db then ns.InitDB() end
+    ns.InitChar()
+    if ns.StartPins then ns.StartPins() end
+    if ns.StartMap then ns.StartMap() end
+  end
+end)

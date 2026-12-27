@@ -1,0 +1,479 @@
+-- Forge Atlas - the map window: the Forge frame round Blizzard's world map, the bar along its
+-- bottom (coordinates, zone levels, flight masters learned, the Layers menu) and the one small
+-- loop that keeps everything Forge Atlas draws in step with the map while it's open.
+--
+-- Nothing of Blizzard's is rebuilt or moved. Its art is only made see-through, and ours is drawn
+-- beside it, so the quest log, the zoom, the zone buttons and every Blizzard icon keep working.
+local ADDON, ns = ...
+local U = ns.U
+
+local map                       -- WorldMapFrame
+local scroll, canvas            -- the part that scrolls and zooms, and the map picture inside it
+local bar
+
+function ns.Canvas() return canvas end
+function ns.Scroll() return scroll end
+function ns.MapID() return map and map.GetMapID and map:GetMapID() or nil end
+
+---------------------------------------------------------------------------------------
+-- Where a spot in the world sits on the map you're looking at.
+-- The data files give places in world yards (the game's own tables). The game tells us the world
+-- position of a map's top-left and bottom-right corners, so a place's spot on that map is simply
+-- how far it is between the two. Asking the game for the corners (rather than keeping our own
+-- table of them) means it stays right for every zone, WoW: Forever's own included.
+---------------------------------------------------------------------------------------
+local corners = {}              -- mapID -> { continent, x0, y0, x1, y1 } or false
+local function xy(v)
+  if not v then return end
+  local x, y
+  if v.GetXY then x, y = v:GetXY() else x, y = v.x, v.y end
+  if x == nil or y == nil or ns.IsSecret(x) or ns.IsSecret(y) then return end
+  return x, y
+end
+ns.XY = xy
+local function Corners(mapID)
+  local c = corners[mapID]
+  if c ~= nil then return c end
+  c = false
+  if C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D then
+    local ok0, cont, p0 = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(0, 0))
+    local ok1, _, p1 = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(1, 1))
+    local x0, y0 = xy(ok0 and p0 or nil)
+    local x1, y1 = xy(ok1 and p1 or nil)
+    if x0 and x1 and cont and not ns.IsSecret(cont) and x0 ~= x1 and y0 ~= y1 then c = { cont, x0, y0, x1, y1 } end
+  end
+  corners[mapID] = c
+  return c
+end
+-- the two ways world X / Y can line up with a map's across / down. Settled once by asking the game
+-- itself: going from a map's top-left corner to its top-right is a move across, so whichever world
+-- number changes between those two corners is the one that runs across the map.
+local swap
+local function raw(c, wx, wy, sw)
+  if sw then return (wx - c[2]) / (c[4] - c[2]), (wy - c[3]) / (c[5] - c[3]) end
+  return (wy - c[3]) / (c[5] - c[3]), (wx - c[2]) / (c[4] - c[2])
+end
+local function settle(mapID)
+  local ok0, _, p0 = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(0, 0))
+  local ok1, _, p1 = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(1, 0))
+  local x0, y0 = xy(ok0 and p0 or nil)
+  local x1, y1 = xy(ok1 and p1 or nil)
+  if not (x0 and x1) then return false end           -- can't tell yet: the usual order, asked again next time
+  swap = math.abs(x1 - x0) > math.abs(y1 - y0)
+  return swap
+end
+-- a world spot on a map: across, down (0..1), or nothing when it isn't on that map.
+-- `loose`: also give spots just off the map's edge (for lines that run off it)
+function ns.ToMap(cont, wx, wy, mapID, loose)
+  local c = Corners(mapID)
+  if not c or c[1] ~= cont then return end
+  local sw = swap
+  if sw == nil then sw = settle(mapID) end
+  local x, y = raw(c, wx, wy, sw)
+  if loose then return x, y end
+  if x < 0 or x > 1 or y < 0 or y > 1 then return end
+  return x, y
+end
+-- a spot on one map, on another (a dungeon given on its zone's map, shown on the continent's)
+function ns.MapToMap(fromMap, x, y, toMap)
+  if fromMap == toMap then return x, y end
+  if not (C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return end
+  local ok, cont, p = pcall(C_Map.GetWorldPosFromMapPos, fromMap, CreateVector2D(x, y))
+  local wx, wy = xy(ok and p or nil)
+  if not wx or not cont or ns.IsSecret(cont) then return end
+  return ns.ToMap(cont, wx, wy, toMap)
+end
+
+---------------------------------------------------------------------------------------
+-- The Forge frame round the map
+---------------------------------------------------------------------------------------
+local skinned
+local function Skin()
+  if skinned or not ns.db.skin or not map then return end
+  if U.ThemeKey and U.ThemeKey() == "blizzard" then return end     -- Blizzard Default: the game's own window
+  local S = U.Skin
+  if not (S and S.Fade and U.Frame) then return end
+  skinned = true
+  local bf = map.BorderFrame
+  S.Fade(map)
+  if bf then
+    S.Fade(bf)
+    local pc = bf.PortraitContainer
+    if pc then S.Fade(pc); if pc.portrait and pc.portrait.SetAlpha then pc.portrait:SetAlpha(0) end end
+    if bf.portrait and bf.portrait.SetAlpha then bf.portrait:SetAlpha(0) end
+    if bf.Bg and bf.Bg.SetAlpha then bf.Bg:SetAlpha(0) end
+    if bf.TopTileStreaks and bf.TopTileStreaks.SetAlpha then bf.TopTileStreaks:SetAlpha(0) end
+    if bf.InsetBorderTop and bf.InsetBorderTop.SetAlpha then bf.InsetBorderTop:SetAlpha(0) end
+    local close = bf.CloseButton
+    if close and U.StyleClose then pcall(U.StyleClose, close) end
+    local title = (bf.TitleContainer and bf.TitleContainer.TitleText) or bf.TitleText
+    if title and S.Font then pcall(S.Font, title, 14, "plate") end
+  end
+  U.Frame(map, { scale = 0.8 })
+end
+
+---------------------------------------------------------------------------------------
+-- The bar along the bottom of the map
+---------------------------------------------------------------------------------------
+local BAR_H = 24
+local MUTED = U.MUTED or { 0.74, 0.71, 0.66 }
+local function hex(c) return U.Hex and U.Hex(c) or "|cffffffff" end
+
+local function paintBar()
+  if not bar then return end
+  local t = ns.Theme()
+  local r, g, b = ns.Gem()
+  bar.line:SetVertexColor(r, g, b, 0.85)
+  local v = t.value or { 1, 0.9, 0.6 }
+  bar.you:SetTextColor(v[1], v[2], v[3]); bar.cursor:SetTextColor(v[1], v[2], v[3])
+  bar.mid:SetTextColor(0.94, 0.92, 0.88)
+  if bar.layers.paint then bar.layers:paint() end
+end
+
+-- your fishing skill (with a pole's or lure's bonus), or nothing if you haven't learned it
+local FISHING_LINE = 356
+function ns.FishingSkill()
+  if C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID then
+    local ok, info = pcall(C_SkillInfo.GetSkillLineInfoByID, FISHING_LINE)
+    if ok and type(info) == "table" and info.rank and not ns.IsSecret(info.rank) and info.rank > 0 then return info.rank + (info.modifier or 0) end
+  end
+  if C_TradeSkillUI and C_TradeSkillUI.GetProfessionInfoBySkillLineID then
+    local ok, info = pcall(C_TradeSkillUI.GetProfessionInfoBySkillLineID, FISHING_LINE)
+    if ok and type(info) == "table" and info.skillLevel and not ns.IsSecret(info.skillLevel) and info.skillLevel > 0 then return info.skillLevel + (info.skillModifier or 0) end
+  end
+end
+-- red: you can't fish there yet. Amber: you can, but some get away. Green: nothing gets away.
+local RED, AMBER, GREEN = "|cffff6b5e", "|cffffc84a", "|cff5fe06a"
+local function fishColour(base, skill)
+  if not skill then return "|cffffffff" end
+  return (skill < base and RED) or (skill >= base + 95 and GREEN) or AMBER
+end
+local function fishRange(base) return math.max(base, 1) .. "-" .. (base + 95) end
+ns.FishRange = fishRange
+function ns.FishRGB(base, skill)
+  if not skill then return 1, 1, 1 end
+  if skill < base then return 1, 0.42, 0.37 elseif skill >= base + 95 then return 0.37, 0.88, 0.42 end
+  return 1, 0.78, 0.29
+end
+
+-- the middle of the bar: levels and fishing for the zone (on a continent map, the zone under the
+-- cursor), and how many of the map's flight masters you've learned
+local hoverZone, mapKind
+function ns.InfoZone() return hoverZone or ns.MapID() end
+function ns.RefreshBarInfo()
+  if not bar then return end
+  local parts = {}
+  local id = ns.InfoZone()
+  if ns.db.card then id = nil end                 -- the zone card has the zone's details: the bar stays short
+  if id and hoverZone then
+    local info = C_Map.GetMapInfo(hoverZone)
+    if info and info.name then parts[#parts + 1] = "|cffffffff" .. info.name .. "|r" end
+  end
+  local lv = id and ns.LEVELS and ns.LEVELS[id]
+  if lv then
+    local col = "|cffffffff"
+    local diff = GetQuestDifficultyColor and GetQuestDifficultyColor(lv[1])
+    if diff and diff.r then col = string.format("|cff%02x%02x%02x", math.floor(diff.r * 255 + 0.5), math.floor(diff.g * 255 + 0.5), math.floor(diff.b * 255 + 0.5)) end
+    parts[#parts + 1] = hex(MUTED) .. "Levels|r " .. col .. lv[1] .. "-" .. lv[2] .. "|r"
+  end
+  local base = id and ns.FISHING and ns.FISHING[id]
+  if base and ns.db.fishing then
+    parts[#parts + 1] = hex(MUTED) .. "Fishing|r " .. fishColour(base, ns.FishingSkill()) .. fishRange(base) .. "|r"
+  end
+  local known, all, unchecked = 0, 0, false
+  if ns.FlightCount then known, all, unchecked = ns.FlightCount() end
+  if ns.db.flights and all > 0 and not hoverZone then
+    parts[#parts + 1] = hex(MUTED) .. "Flights|r " .. known .. "/" .. all
+      .. (unchecked and (hex(MUTED) .. " (visit a flight master)|r") or "")
+  end
+  bar.mid:SetText(table.concat(parts, "    "))
+  bar.info:SetWidth(math.max(40, (bar.mid:GetStringWidth() or 200) + 16))
+end
+-- pointing at the middle of the bar spells it out in full
+local function infoTip(self)
+  local id = ns.InfoZone()
+  local info = id and C_Map.GetMapInfo(id)
+  GameTooltip:SetOwner(self, "ANCHOR_TOP")
+  GameTooltip:AddLine(info and info.name or "This map", 1, 0.82, 0)
+  local lv = id and ns.LEVELS[id]
+  if lv then GameTooltip:AddLine("Levels " .. lv[1] .. " to " .. lv[2], 1, 1, 1) end
+  local base = id and ns.FISHING[id]
+  local skill = ns.FishingSkill()
+  if base then
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("Fishing", 0.74, 0.71, 0.66)
+    GameTooltip:AddLine("Skill " .. math.max(base, 1) .. " to fish here", 1, 1, 1)
+    GameTooltip:AddLine("Skill " .. (base + 95) .. " and no fish gets away", 1, 1, 1)
+    for _, area in ipairs(ns.FISHING_AREAS[id] or {}) do
+      for _, areaID in ipairs(area[2]) do
+        local name = C_Map.GetAreaInfo and C_Map.GetAreaInfo(areaID)
+        if name then GameTooltip:AddDoubleLine(name, fishRange(area[1]), 1, 1, 1, 1, 1, 1) end
+      end
+    end
+    if skill then
+      local c = (skill < base and { 1, 0.42, 0.37 }) or (skill >= base + 95 and { 0.37, 0.88, 0.42 }) or { 1, 0.78, 0.29 }
+      local word = (skill < base and "too low to fish here") or (skill >= base + 95 and "nothing gets away") or "some fish will get away"
+      GameTooltip:AddLine("Your fishing is " .. skill .. ": " .. word, c[1], c[2], c[3], true)
+    else
+      GameTooltip:AddLine("You haven't learned fishing on this character", 0.74, 0.71, 0.66, true)
+    end
+  elseif info and (info.mapType == 3) then
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("No reliable fishing figure for this zone", 0.74, 0.71, 0.66, true)
+  end
+  GameTooltip:Show()
+end
+
+local function fmt(x, y) return string.format("%.1f, %.1f", x * 100, y * 100) end
+local function updateCoords()
+  local id = ns.MapID()
+  local px, py
+  if id and C_Map and C_Map.GetPlayerMapPosition then
+    local ok, pos = pcall(C_Map.GetPlayerMapPosition, id, "player")
+    px, py = xy(ok and pos or nil)
+  end
+  -- (0, 0) is what the game gives when you aren't on the map being shown
+  if px and (px > 0 or py > 0) then bar.you:SetText(hex(MUTED) .. "You|r  " .. fmt(px, py))
+  else bar.you:SetText(hex(MUTED) .. "You|r  " .. hex(MUTED) .. "not on this map|r") end
+  local cx, cy
+  if scroll and scroll.GetNormalizedCursorPosition and scroll:IsMouseOver() then
+    local ok, x, y = pcall(scroll.GetNormalizedCursorPosition, scroll)
+    if ok and x and y and not ns.IsSecret(x) and x >= 0 and x <= 1 and y >= 0 and y <= 1 then cx, cy = x, y end
+  end
+  if cx then bar.cursor:SetText(hex(MUTED) .. "Cursor|r  " .. fmt(cx, cy)) else bar.cursor:SetText("") end
+  -- on a continent map: the zone under the cursor, so the bar shows its levels and fishing
+  local zone
+  if cx and mapKind == 2 and C_Map.GetMapInfoAtPosition then
+    local ok, info = pcall(C_Map.GetMapInfoAtPosition, id, cx, cy)
+    local zid = ok and type(info) == "table" and info.mapID
+    if zid and zid ~= id and info.mapType == 3 then zone = zid end
+  end
+  if zone ~= hoverZone then hoverZone = zone; ns.RefreshBarInfo() end
+  -- the zone card: the zone under the cursor on a continent map, the zone itself on a zone map
+  if ns.SetCardZone then
+    ns.SetCardZone((mapKind == 2 and hoverZone) or (mapKind == 3 and id) or nil)
+    ns.PlaceCard()
+  end
+end
+
+-- the Layers menu: the same switches as the settings page, without leaving the map
+local function onOff(key) return ns.db[key] and "shown" or "hidden" end
+local function layersMenu(anchor)
+  if not U.Menu then return end
+  local function flip(key) return function() ns.Set(key, not ns.db[key]) end end
+  local m = U.Menu(anchor, {
+    { text = "Map layers", title = true },
+    { text = "Unexplored areas: " .. onOff("reveal"), fn = flip("reveal") },
+    { text = "Tint on unexplored areas: " .. (ns.db.tint and "on" or "off"), fn = flip("tint") },
+    { text = "Flight masters: " .. onOff("flights"), fn = flip("flights") },
+    { text = "Dungeons and raids: " .. onOff("dungeons"), fn = flip("dungeons") },
+    { text = "Boats and zeppelins: " .. onOff("transports"), fn = flip("transports") },
+    { text = "Fishing levels: " .. onOff("fishing"), fn = flip("fishing") },
+    { text = "Zone card: " .. onOff("card"), fn = flip("card") },
+    { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
+  })
+  if not m then return end
+  -- above the button (it sits at the bottom of the map), and over the map even when it fills the screen
+  m:ClearAllPoints(); m:SetPoint("BOTTOMLEFT", anchor, "TOPLEFT", 0, 4)
+  if not m.atlasHooked then
+    m.atlasHooked = true
+    m.atlasStrata = m:GetFrameStrata()
+    m:HookScript("OnHide", function(self) if self.atlasRaised then self.atlasRaised = nil; self:SetFrameStrata(self.atlasStrata or "DIALOG") end end)
+  end
+  m.atlasRaised = true
+  m:SetFrameStrata("TOOLTIP")
+end
+
+local function buildBar()
+  if bar or not scroll then return end
+  bar = CreateFrame("Frame", "ForgeAtlasBar", scroll)
+  bar:SetFrameLevel(scroll:GetFrameLevel() + 10)
+  bar:SetHeight(BAR_H)
+  bar:SetPoint("BOTTOMLEFT", scroll, "BOTTOMLEFT", 0, 0)
+  bar:SetPoint("BOTTOMRIGHT", scroll, "BOTTOMRIGHT", 0, 0)
+  bar.bg = U.Solid(bar, "BACKGROUND"); bar.bg:SetAllPoints(); bar.bg:SetVertexColor(0.04, 0.04, 0.05, 0.82)
+  bar.line = U.Solid(bar, "BORDER"); bar.line:SetPoint("TOPLEFT"); bar.line:SetPoint("TOPRIGHT")
+  if U.Hair then U.Hair(bar.line, "h") else bar.line:SetHeight(1) end
+  bar.layers = U.Button(bar, "Layers", 70, 20, "ghost"); bar.layers:SetPoint("LEFT", 4, 0)
+  bar.layers.tip = "Choose what Forge Atlas shows on the map."
+  bar.layers.onClick = function(self) layersMenu(self) end
+  bar.you = U.Text(bar, 13, "LEFT"); bar.you:SetPoint("LEFT", bar.layers, "RIGHT", 14, 0)
+  bar.mid = U.Text(bar, 13, "CENTER"); bar.mid:SetPoint("CENTER", bar, "CENTER", 0, 0)
+  bar.info = CreateFrame("Frame", nil, bar); bar.info:SetPoint("CENTER", bar.mid, "CENTER"); bar.info:SetSize(200, BAR_H)
+  bar.info:EnableMouse(true)
+  bar.info:SetScript("OnEnter", infoTip); bar.info:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  -- (the game's own quest-log arrow sits in the map's bottom-right corner: the text stops short of it)
+  bar.cursor = U.Text(bar, 13, "RIGHT"); bar.cursor:SetPoint("RIGHT", bar, "RIGHT", -44, 0)
+  paintBar()
+end
+
+-- the game has plain coordinates of its own; while ours are on, its are switched off so there's
+-- only one set on the map, and put back if you turn ours off
+local function gameCoords()
+  if not (GetCVar and SetCVar) then return end
+  local db = ns.db
+  for _, cv in ipairs({ "worldMapShowPlayerCoords", "worldMapShowCursorCoords" }) do
+    local ok, now = pcall(GetCVar, cv)
+    if ok and now ~= nil then
+      if db.coords and now == "1" then
+        db.gameCoords = db.gameCoords or {}; db.gameCoords[cv] = true
+        pcall(SetCVar, cv, "0")
+      elseif not db.coords and db.gameCoords and db.gameCoords[cv] then
+        db.gameCoords[cv] = nil
+        pcall(SetCVar, cv, "1")
+      end
+    end
+  end
+end
+
+---------------------------------------------------------------------------------------
+-- Resizing the map. The windowed map is scaled as a whole (picture, quest log, icons and text
+-- together), by dragging the grip in its bottom-right corner or from the settings page. The size
+-- is remembered. The full-screen map is left at the game's own size, since it already fills the
+-- screen. If you never change the size, the map's scale is never touched.
+---------------------------------------------------------------------------------------
+local MIN_SCALE, MAX_SCALE = 0.5, 2
+local baseScale, lastSet, scaleRetry, grip
+local function canChange() return not (InCombatLockdown and InCombatLockdown()) or not (map.IsProtected and map:IsProtected()) end
+local function maximized() return map.IsMaximized and map:IsMaximized() and true or false end
+function ns.ApplyScale()
+  if not map then return end
+  if grip then grip:SetShown(not maximized()) end
+  if not canChange() then scaleRetry = true; return end
+  local cur = map:GetScale()
+  if not cur or ns.IsSecret(cur) then return end
+  baseScale = baseScale or cur
+  local want
+  if maximized() then
+    -- only put back what we set ourselves
+    if lastSet and lastSet ~= baseScale and math.abs(cur - lastSet) < 0.0001 then want = baseScale end
+  else
+    want = baseScale * (ns.db.scale or 1)
+  end
+  if want and math.abs(cur - want) > 0.0001 then map:SetScale(want) end
+  if want then lastSet = want end
+end
+function ns.SetScale(v)
+  v = tonumber(v) or 1
+  v = math.max(MIN_SCALE, math.min(MAX_SCALE, math.floor(v * 100 + 0.5) / 100))
+  ns.db.scale = v
+  ns.ApplyScale()
+end
+local function buildGrip()
+  if grip then return end
+  local over = map.BorderFrame or map
+  grip = CreateFrame("Button", "ForgeAtlasGrip", map)
+  grip:SetSize(18, 18)
+  grip:SetPoint("BOTTOMRIGHT", map, "BOTTOMRIGHT", -1, 1)
+  grip:SetFrameLevel(math.min(9000, over:GetFrameLevel() + 60))
+  grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+  grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+  grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+  grip:SetAlpha(0.7)
+  grip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  local function tip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT"); GameTooltip:SetText("Drag to resize the map")
+    GameTooltip:AddLine(math.floor((ns.db.scale or 1) * 100 + 0.5) .. "%   ·   right-click to reset", 1, 1, 1); GameTooltip:Show()
+  end
+  grip:SetScript("OnEnter", function(self) self:SetAlpha(1); tip(self) end)
+  grip:SetScript("OnLeave", function(self) self:SetAlpha(0.7); GameTooltip:Hide() end)
+  local start
+  grip:SetScript("OnMouseDown", function(self, button)
+    if button ~= "LeftButton" or not canChange() then return end
+    local ui = UIParent:GetEffectiveScale()
+    -- how wide the map is on screen now: dragging right by that much would double it
+    start = { x = GetCursorPosition() / ui, scale = ns.db.scale or 1, width = map:GetWidth() * map:GetEffectiveScale() / ui }
+    self:SetScript("OnUpdate", function()
+      if not start or start.width <= 0 then return end
+      local x = GetCursorPosition() / ui
+      ns.SetScale(start.scale * (start.width + (x - start.x)) / start.width)
+      if GameTooltip:IsOwned(self) then tip(self) end
+    end)
+  end)
+  grip:SetScript("OnMouseUp", function(self, button)
+    self:SetScript("OnUpdate", nil)
+    if button == "RightButton" and canChange() then ns.SetScale(1) end
+    start = nil
+    if U.PaintFrames then pcall(U.PaintFrames) end        -- sharp frame art for the new size
+    if ns.RefreshOptions then ns.RefreshOptions() end
+  end)
+  grip:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil); start = nil end)
+end
+
+---------------------------------------------------------------------------------------
+-- Keeping in step with the map. One loop, running only while the map is open: when you change
+-- zone map everything is drawn afresh, when you zoom the icons are put back at their size, and
+-- the coordinates are read 20 times a second.
+---------------------------------------------------------------------------------------
+local lastMap, lastScale, lastW, since = nil, nil, nil, 0
+local function tick(_, elapsed)
+  if not canvas then return end
+  local id, sc, w = ns.MapID(), canvas:GetScale(), canvas:GetWidth()
+  if id ~= lastMap then
+    lastMap, lastScale, lastW = id, sc, w
+    local info = id and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
+    mapKind, hoverZone = info and info.mapType, nil
+    if ns.RebuildPins then ns.RebuildPins() end
+    ns.RefreshBarInfo()
+    if ns.RefreshCard then ns.RefreshCard() end
+  elseif sc ~= lastScale or w ~= lastW then
+    lastScale, lastW = sc, w
+    if ns.LayoutPins then ns.LayoutPins() end
+  end
+  since = since + (elapsed or 0)
+  if since >= 0.05 then
+    since = 0
+    if bar and bar:IsShown() then updateCoords() end
+  end
+end
+function ns.Redraw() lastMap = nil end      -- draw everything afresh on the next frame
+
+-- a setting changed
+function ns.Apply(key)
+  if not map then return end
+  if key == "skin" and ns.db.skin then Skin() end
+  if key == "coords" or key == nil then
+    gameCoords()
+    if bar then bar:SetShown(ns.db.coords) end
+  end
+  if key == nil or key == "scale" then ns.ApplyScale() end
+  if ns.HideGameFlights then ns.HideGameFlights() end
+  if ns.RefreshReveal then ns.RefreshReveal() end
+  ns.Redraw()
+  if ns.RefreshOptions then ns.RefreshOptions() end
+end
+
+function ns.StartMap()
+  map = WorldMapFrame
+  if not map then return end
+  scroll = map.ScrollContainer or (map.GetCanvasContainer and map:GetCanvasContainer())
+  canvas = (map.GetCanvas and map:GetCanvas()) or (scroll and scroll.Child)
+  if not (scroll and canvas) then return end
+  pcall(Skin)
+  buildBar()
+  gameCoords()
+  if bar then bar:SetShown(ns.db.coords) end
+  local driver = CreateFrame("Frame", nil, map)         -- a child of the map: it only runs while the map is open
+  driver:SetScript("OnUpdate", tick)
+  driver:SetScript("OnShow", function() lastMap = nil; if ns.HookReveal then ns.HookReveal() end; ns.ApplyScale() end)
+  buildGrip()
+  if map.SynchronizeDisplayState then hooksecurefunc(map, "SynchronizeDisplayState", function() ns.ApplyScale() end) end
+  -- a size change asked for mid-fight is made when the fight ends; a new fishing skill recolours the bar
+  local ev = CreateFrame("Frame")
+  ev:RegisterEvent("PLAYER_REGEN_ENABLED"); ev:RegisterEvent("SKILL_LINES_CHANGED")
+  ev:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_REGEN_ENABLED" then
+      if scaleRetry then scaleRetry = nil; ns.ApplyScale() end
+    elseif map:IsShown() then ns.RefreshBarInfo(); if ns.RefreshCard then ns.RefreshCard() end end
+  end)
+  ns.ApplyScale()
+  if ns.HookReveal then ns.HookReveal() end
+  if ns.HideGameFlights then ns.HideGameFlights() end
+  if U.On then
+    U.On("THEME_CHANGED", "atlas", function()
+      pcall(Skin); paintBar(); ns.RefreshBarInfo()
+      if ns.RefreshCard then ns.RefreshCard() end
+      if ns.PaintPins then ns.PaintPins() end
+    end)
+  end
+end
