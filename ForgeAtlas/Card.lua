@@ -110,8 +110,11 @@ local function make()
   if card then return card end
   local scroll = ns.Scroll and ns.Scroll()
   if not scroll then return end
-  card = CreateFrame("Frame", "ForgeAtlasCard", scroll)
+  -- a child of the map window itself (not of the part that clips the map picture), so it can sit
+  -- beside the window as well as inside it, and still grows and shrinks with the window
+  card = CreateFrame("Frame", "ForgeAtlasCard", WorldMapFrame)
   card:SetFrameLevel(math.min(9500, scroll:GetFrameLevel() + 3200))     -- over the map's icons
+  card:SetClampedToScreen(true)
   card:SetWidth(WIDTH)
   card:EnableMouse(false)                                               -- never in the way of a click
   if U.Frame then U.Frame(card, { scale = 0.5 }) end
@@ -322,22 +325,53 @@ local function fill(id)
   return true
 end
 
--- where it sits: your chosen corner, or straight across from it while the mouse is near
+-- Where it sits.
+--   The windowed map is small, so the card docks beside the window (left if there's room on screen,
+--   otherwise right) and covers none of the map.
+--   The full-screen map has no "beside", so the card sits in your chosen corner of the map, and
+--   steps across to the other side while the mouse is near. The same happens on a windowed map with
+--   no room either side, with the card drawn smaller so it takes up less of the map.
+local function dock()
+  local map = WorldMapFrame
+  if map.IsMaximized and map:IsMaximized() then return "IN" end
+  local eff, ui = map:GetEffectiveScale(), UIParent:GetEffectiveScale()
+  local left, right = map:GetLeft(), map:GetRight()
+  if not (left and right and eff and ui and ui > 0) then return "IN" end
+  local need = (WIDTH + 44) * eff / ui                    -- the card, its frame and a gap, in screen units
+  if left * eff / ui >= need then return "LEFT" end
+  if UIParent:GetWidth() - right * eff / ui >= need then return "RIGHT" end
+  return "IN"
+end
 function ns.PlaceCard()
   if not (card and card:IsShown()) then return end
+  local scroll = ns.Scroll()
+  local mode = dock()
+  if mode ~= "IN" then
+    local key = mode
+    if key == placedAs then return end
+    placedAs = key
+    card:SetScale(1)
+    card:ClearAllPoints()
+    if mode == "LEFT" then card:SetPoint("TOPRIGHT", WorldMapFrame, "TOPLEFT", -30, -4)
+    else card:SetPoint("TOPLEFT", WorldMapFrame, "TOPRIGHT", 30, -4) end
+    return
+  end
   if card:IsMouseOver(16, -16, -16, 16) then flipped = not flipped end
   local corner = ns.db.cardCorner or "BOTTOMLEFT"
   local top = corner:find("TOP") and true or false
   local left = (corner:find("LEFT") and true or false) ~= (flipped and true or false)
-  local key = (top and "T" or "B") .. (left and "L" or "R") .. (ns.db.coords and "1" or "0")
+  -- no more than about a third of the map's width, but never so small it can't be read
+  local sw = scroll:GetWidth() or 0
+  local scale = math.max(0.78, math.min(1, sw > 0 and (sw * 0.36 / WIDTH) or 1))
+  local key = (top and "T" or "B") .. (left and "L" or "R") .. (ns.db.coords and "1" or "0") .. math.floor(scale * 100)
   if key == placedAs then return end
   placedAs = key
-  local scroll = ns.Scroll()
+  card:SetScale(scale)
   local point = (top and "TOP" or "BOTTOM") .. (left and "LEFT" or "RIGHT")
   -- clear of the bar along the bottom, and of the game's quest-log arrow in the bottom-right corner
   local y = top and -14 or ((ns.db.coords and 24 or 0) + (left and 14 or 30))
   card:ClearAllPoints()
-  card:SetPoint(point, scroll, point, left and 14 or -14, y)
+  card:SetPoint(point, scroll, point, (left and 14 or -14) / scale, y / scale)
 end
 
 -- the zone to show (nothing: put the card away)
