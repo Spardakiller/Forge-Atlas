@@ -57,6 +57,9 @@ local function draw(mapID, kind)
   if not ok or type(zones) ~= "table" then report.why = "the zone list failed: " .. tostring(zones); return end
   report.zones = #zones
   local w, h = canvas:GetWidth(), canvas:GetHeight()
+  -- the theme's gem colour, lifted towards white so it shows on any map art
+  local r0, g0, b0 = ns.Gem()
+  local gr, gg, gb = 0.55 + r0 * 0.45, 0.55 + g0 * 0.45, 0.55 + b0 * 0.45
   for _, z in ipairs(zones) do
     local lv = ns.LEVELS[z.mapID]
     if lv and mine >= lv[1] and mine <= lv[2] then
@@ -64,7 +67,13 @@ local function draw(mapID, kind)
       local o = C_Map.GetMapHighlightInfoAtPosition and C_Map.GetMapInfoAtPosition and outline(mapID, z.mapID)
       used = used + 1
       local t = glows[used]
-      if not t then t = layer:CreateTexture(nil, "BACKGROUND"); t:SetBlendMode("ADD"); glows[used] = t end
+      if not t then
+        t = layer:CreateTexture(nil, "BACKGROUND"); t:SetBlendMode("ADD"); glows[used] = t
+        -- a slow pulse: a steady gold glow on gold-and-green map art is too easy to miss
+        t.pulse = t:CreateAnimationGroup(); t.pulse:SetLooping("BOUNCE")
+        local a = t.pulse:CreateAnimation("Alpha"); a:SetFromAlpha(0.25); a:SetToAlpha(1); a:SetDuration(1.1)
+        if a.SetSmoothing then a:SetSmoothing("IN_OUT") end
+      end
       t:ClearAllPoints(); t:SetTexCoord(0, 1, 0, 1)
       if o then
         -- the zone's own outline, as the game lights it when you point at it
@@ -78,8 +87,8 @@ local function draw(mapID, kind)
           t:SetTexture(o.file, nil, nil, "TRILINEAR")
           t:SetTexCoord(0, o.tpx, 0, o.tpy)
         end
-        t:SetVertexColor(1, 0.86, 0.42, 0.8)             -- a warm gold: "this one is right for you"
-        t:Show()
+        t:SetVertexColor(gr, gg, gb, 1)
+        t:Show(); if t.pulse then t.pulse:Play() end
       else
         -- no outline to be had: a soft round glow over the middle of the zone instead
         local ok2, left, right, top, bottom = pcall(C_Map.GetMapRectOnMap, z.mapID, mapID)
@@ -89,8 +98,8 @@ local function draw(mapID, kind)
           t:SetTexture(MEDIA .. "Compass_Glow")
           t:SetSize(size, size)
           t:SetPoint("CENTER", layer, "TOPLEFT", (left + right) / 2 * w, -(top + bottom) / 2 * h)
-          t:SetVertexColor(1, 0.86, 0.42, 0.75)
-          t:Show()
+          t:SetVertexColor(gr, gg, gb, 1)
+          t:Show(); if t.pulse then t.pulse:Play() end
         else
           used = used - 1
         end
