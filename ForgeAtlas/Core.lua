@@ -45,10 +45,11 @@ local DEFAULTS = {
   gatherAll = false,    -- ...and for the ones you don't
   card = true,          -- the zone card
   cardCorner = "BOTTOMLEFT",
+  cardBeside = true,    -- on the windowed map, dock the card beside the window when there's room
   scale = 1,            -- the windowed map's size (1 = the game's own)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}

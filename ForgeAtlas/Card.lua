@@ -331,13 +331,23 @@ end
 --   The full-screen map has no "beside", so the card sits in your chosen corner of the map, and
 --   steps across to the other side while the mouse is near. The same happens on a windowed map with
 --   no room either side, with the card drawn smaller so it takes up less of the map.
+-- The card's size follows the map's: full size on a map about 1500 wide (a full-screen map), and
+-- smaller in step with a smaller map, down to the smallest size its text can still be read at.
+local FULL_AT, SMALLEST = 1500, 0.68
+local function fit()
+  local scroll = ns.Scroll()
+  local sw = scroll and scroll:GetWidth() or 0
+  if sw <= 0 then return 1 end
+  return math.max(SMALLEST, math.min(1, sw / FULL_AT))
+end
 local function dock()
   local map = WorldMapFrame
+  if not ns.db.cardBeside then return "IN" end
   if map.IsMaximized and map:IsMaximized() then return "IN" end
   local eff, ui = map:GetEffectiveScale(), UIParent:GetEffectiveScale()
   local left, right = map:GetLeft(), map:GetRight()
   if not (left and right and eff and ui and ui > 0) then return "IN" end
-  local need = (WIDTH + 44) * eff / ui                    -- the card, its frame and a gap, in screen units
+  local need = (WIDTH * fit() + 44) * eff / ui            -- the card, its frame and a gap, in screen units
   if left * eff / ui >= need then return "LEFT" end
   if UIParent:GetWidth() - right * eff / ui >= need then return "RIGHT" end
   return "IN"
@@ -347,22 +357,21 @@ function ns.PlaceCard()
   local scroll = ns.Scroll()
   local mode = dock()
   if mode ~= "IN" then
-    local key = mode
+    local scale = fit()
+    local key = mode .. math.floor(scale * 100)
     if key == placedAs then return end
     placedAs = key
-    card:SetScale(1)
+    card:SetScale(scale)
     card:ClearAllPoints()
-    if mode == "LEFT" then card:SetPoint("TOPRIGHT", WorldMapFrame, "TOPLEFT", -30, -4)
-    else card:SetPoint("TOPLEFT", WorldMapFrame, "TOPRIGHT", 30, -4) end
+    if mode == "LEFT" then card:SetPoint("TOPRIGHT", WorldMapFrame, "TOPLEFT", -30 / scale, -4 / scale)
+    else card:SetPoint("TOPLEFT", WorldMapFrame, "TOPRIGHT", 30 / scale, -4 / scale) end
     return
   end
   if card:IsMouseOver(16, -16, -16, 16) then flipped = not flipped end
   local corner = ns.db.cardCorner or "BOTTOMLEFT"
   local top = corner:find("TOP") and true or false
   local left = (corner:find("LEFT") and true or false) ~= (flipped and true or false)
-  -- no more than about a third of the map's width, but never so small it can't be read
-  local sw = scroll:GetWidth() or 0
-  local scale = math.max(0.78, math.min(1, sw > 0 and (sw * 0.36 / WIDTH) or 1))
+  local scale = fit()
   local key = (top and "T" or "B") .. (left and "L" or "R") .. (ns.db.coords and "1" or "0") .. math.floor(scale * 100)
   if key == placedAs then return end
   placedAs = key

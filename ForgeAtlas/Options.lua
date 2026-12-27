@@ -23,6 +23,7 @@ local function build()
   page:Toggle("Herbs and ores on the zone card", get("gather"), set("gather"), "For the gathering professions this character has, with the skill each needs. Red while your skill is too low.")
   page:Toggle("Show herbs and ores for professions I don't have", get("gatherAll"), set("gatherAll"))
   page:Toggle("Zone card", get("card"), set("card"), "Point at a zone for its levels, fishing, dungeons, flight masters and boats. It moves aside if the mouse comes near.")
+  page:Toggle("Card beside the windowed map", get("cardBeside"), set("cardBeside"), "When the map isn't full screen and there's room, the card sits beside the window and covers none of the map. Off: it always sits in its corner of the map.")
   page:Choice("Card corner", { { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" }, { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" } },
     function() return ns.db.cardCorner end, function(v) ns.Set("cardCorner", v) end)
   page:Choice("Map size", { { 0.75, "75%" }, { 1, "100%" }, { 1.25, "125%" }, { 1.5, "150%" } },
