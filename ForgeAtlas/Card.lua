@@ -201,11 +201,11 @@ local function fill(id)
   -- quest levels, and where you stand against them
   local mine = UnitLevel and UnitLevel("player")
   if lv then
-    card.levels.val:SetText(lv[1] .. " - " .. lv[2]); card.levels.val:SetTextColor(levelRGB(lv[1]))
+    card.levels.val:SetText(lv[1] .. " - " .. lv[2]); card.levels.val:SetTextColor(ns.RangeRGB(lv[1], lv[2]))
     local word = ""
     if mine and not ns.IsSecret(mine) then
-      word = (mine < lv[1] and "Above your level") or (mine > lv[2] and "Below your level") or "Right for your level"
-      word = word .. " (" .. mine .. ")"
+      word = (mine < lv[1] and "Above you") or (mine > lv[2] and "Below you") or "Right for you"
+      word = word .. " (level " .. mine .. ")"
     end
     card.levels.note:SetText(word); card.levels.note:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
   else

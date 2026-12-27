@@ -142,6 +142,19 @@ function ns.FishingSkill()
     if ok and type(info) == "table" and info.skillLevel and not ns.IsSecret(info.skillLevel) and info.skillLevel > 0 then return info.skillLevel + (info.skillModifier or 0) end
   end
 end
+-- a zone's level range against your own level, in the game's quest colours: yellow while you're
+-- inside the range (it's right for you), the low end's colour while it's still above you, the top
+-- end's once you've outgrown it
+function ns.RangeRGB(lo, hi)
+  local mine = UnitLevel and UnitLevel("player")
+  local at = lo
+  if mine and not ns.IsSecret(mine) then
+    if mine >= lo and mine <= hi then at = mine elseif mine > hi then at = hi end
+  end
+  local c = GetQuestDifficultyColor and GetQuestDifficultyColor(at)
+  if c and c.r then return c.r, c.g, c.b end
+  return 1, 1, 1
+end
 -- red: you can't fish there yet. Amber: you can, but some get away. Green: nothing gets away.
 local RED, AMBER, GREEN = "|cffff6b5e", "|cffffc84a", "|cff5fe06a"
 local function fishColour(base, skill)
@@ -172,8 +185,8 @@ function ns.RefreshBarInfo()
   local lv = id and ns.LEVELS and ns.LEVELS[id]
   if lv then
     local col = "|cffffffff"
-    local diff = GetQuestDifficultyColor and GetQuestDifficultyColor(lv[1])
-    if diff and diff.r then col = string.format("|cff%02x%02x%02x", math.floor(diff.r * 255 + 0.5), math.floor(diff.g * 255 + 0.5), math.floor(diff.b * 255 + 0.5)) end
+    local r, g, b = ns.RangeRGB(lv[1], lv[2])
+    col = string.format("|cff%02x%02x%02x", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5))
     parts[#parts + 1] = hex(MUTED) .. "Levels|r " .. col .. lv[1] .. "-" .. lv[2] .. "|r"
   end
   local base = id and ns.FISHING and ns.FISHING[id]

@@ -1,0 +1,1 @@
+The world map in the Forge style: every zone revealed, flight masters learned and not, dungeon levels, a zone card with fishing and travel, coordinates and a resizable map.

@@ -1,0 +1,25 @@
+# Forge Atlas - working notes for Claude
+
+WoW: Forever addon, part of the Forge UI suite. Owner: Spardakiller. Addon folder: `ForgeAtlas`. Separate project: never mix with other repos.
+
+## Forge Library
+- Requires **Forge Library** (repo Spardakiller/forge-library, folder `ForgeLibrary`, 1.15.0 or newer: it lists Forge Atlas in the hub and minimap menu). Themes, fonts, frames, What's New and the settings kit live there. Don't copy them in.
+
+## Data
+- `ForgeAtlas/Data/*` comes from OpenMap (MIT, `Licenses/OpenMap-LICENSE.txt`). Keep the credit. Never copy from Leatrix Maps, Forever Fishing or other all-rights-reserved addons.
+
+## Branches
+- `dev`: all work happens here first. `main`: what's live. Only merge `dev` into `main` when the owner says so.
+
+## Before any commit
+- Bump `## Version:` in BOTH `ForgeAtlas/ForgeAtlas.toc` and `ForgeAtlas/ForgeAtlas_Forever.toc` (they must match), add a CHANGELOG.md entry and a News.lua entry.
+- `## Interface:` for WoW: Forever is `16001`. SemVer, no leading zeros.
+
+## "Push live" routine (when the owner says "push live")
+1. On `dev`: `tools/build.sh` (builds `dist/ForgeAtlas-<version>.zip`).
+2. Merge `dev` into `main` (fast-forward) and push both.
+3. Install on the owner's PC: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\ForgeAtlas` with device_commit_files. New files need a full game restart.
+4. Remind the owner to publish the GitHub release (tag `vX.Y.Z` on `main`, attach the zip) and upload the zip to CurseForge with `curseforge/changelog-<version>.md`.
+
+## CurseForge
+- `curseforge/` holds the summary, description and per-version changelog; `branding/` the banner, suite grid, advert and logo.
