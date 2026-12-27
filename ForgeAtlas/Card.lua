@@ -140,11 +140,15 @@ local function row()
   local l = lines[usedLines]
   if not l then
     l = { left = U.Text(card, 13, "LEFT"), right = U.Text(card, 13, "RIGHT"), head = U.Text(card, 11, "LEFT"),
-      icon = card:CreateTexture(nil, "ARTWORK"), rule = U.Solid(card, "ARTWORK") }
+      icon = card:CreateTexture(nil, "ARTWORK", nil, 1), rule = U.Solid(card, "ARTWORK"),
+      back = card:CreateTexture(nil, "ARTWORK", nil, 0) }
     l.icon:SetSize(15, 15); l.rule:SetHeight(1)
+    -- a pale disc behind a dark picture (the zeppelin's), so it reads on the dark card
+    l.back:SetTexture("Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\Disc"); l.back:SetSize(19, 19)
+    l.back:SetPoint("CENTER", l.icon, "CENTER"); l.back:SetVertexColor(0.90, 0.84, 0.70, 0.95)
     lines[usedLines] = l
   end
-  l.left:Hide(); l.right:Hide(); l.head:Hide(); l.icon:Hide(); l.rule:Hide()
+  l.left:Hide(); l.right:Hide(); l.head:Hide(); l.icon:Hide(); l.rule:Hide(); l.back:Hide()
   return l
 end
 -- a section heading, with a fine line running on from it to the card's edge
@@ -159,8 +163,9 @@ local function section(y, text)
   return y + 20
 end
 -- a small picture, a name, and its figure on the right. dim: an entry you can't use yet
-local function item(y, atlas, file, name, value, vc, dim)
+local function item(y, atlas, file, name, value, vc, dim, pale)
   local l = row()
+  l.back:SetShown(pale and true or false)
   l.icon:ClearAllPoints(); l.icon:SetPoint("TOPLEFT", PAD, -y + 1)
   ns.Look(l.icon, atlas, file); l.icon:SetDesaturated(dim and true or false); l.icon:SetAlpha(dim and 0.8 or 1); l.icon:Show()
   l.right:ClearAllPoints(); l.right:SetPoint("TOPRIGHT", card, "TOPRIGHT", -PAD, -y)
@@ -215,14 +220,14 @@ local function fill(id)
       local word = (skill < base and "too low to fish here") or (skill >= base + 95 and "nothing gets away") or ("some escape until " .. (base + 95))
       card.fish.note:SetText("Yours is " .. skill .. ": " .. word); card.fish.note:SetTextColor(ns.FishRGB(base, skill))
     else
-      card.fish.note:SetText("Nothing gets away at " .. (base + 95)); card.fish.note:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
+      card.fish.note:SetText("None escape at " .. (base + 95)); card.fish.note:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
     end
   else
     card.fish.val:SetText("-"); card.fish.val:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
     card.fish.note:SetText(lv and "Not known for this zone" or ""); card.fish.note:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
   end
 
-  for i = 1, usedLines do local l = lines[i]; l.left:Hide(); l.right:Hide(); l.head:Hide(); l.icon:Hide(); l.rule:Hide() end
+  for i = 1, usedLines do local l = lines[i]; l.left:Hide(); l.right:Hide(); l.head:Hide(); l.icon:Hide(); l.rule:Hide(); l.back:Hide() end
   usedLines = 0
   local y = 150
   local waters = base and ns.FISHING_AREAS[id]
@@ -256,7 +261,7 @@ local function fill(id)
   if z and #z.travel > 0 then
     y = section(y, "Boats and zeppelins")
     for _, tr in ipairs(z.travel) do
-      if tr.kind == "zeppelin" then y = item(y, "vehicle-air-horde", "Interface\\Icons\\INV_Misc_EngGizmos_03", tr.text, "Zeppelin", TRAVEL)
+      if tr.kind == "zeppelin" then y = item(y, "vehicle-air-horde", "Interface\\Icons\\INV_Misc_EngGizmos_03", tr.text, "Zeppelin", TRAVEL, false, true)
       else y = item(y, "Ships_CargoShip-Map", "Interface\\Icons\\INV_Misc_Anchor", tr.text, tr.kind == "airship" and "Airship" or "Boat", TRAVEL) end
     end
   end

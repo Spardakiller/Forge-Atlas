@@ -165,6 +165,12 @@ local function addPin(x, y, size, atlas, file, plain)
   p.icon:SetDesaturated(false); p.icon:SetVertexColor(1, 1, 1); p.icon:SetAlpha(1)
   return p
 end
+-- a dark picture (the zeppelin's) gets a pale disc under it on every map, or it's lost on the art
+local function paleDisc(p)
+  p.disc:Show(); p.disc:SetVertexColor(0.90, 0.84, 0.70, 0.95)
+  local inner = p:GetWidth() * 0.72
+  p.icon:SetSize(inner, inner)
+end
 
 -- icons keep their size on screen while the map zooms: the map picture is scaled by the zoom, so
 -- each icon is scaled by the opposite amount, and its spot worked out in its own units
@@ -398,7 +404,7 @@ function ns.RebuildPins()
       local x, y = ns.ToMap(t[3], t[4], t[5], mapID)
       if x then
         local p
-        if t[1] == "zeppelin" then p = addPin(x, y, plain and 18 or 26, "vehicle-air-horde", "Interface\\Icons\\INV_Misc_EngGizmos_03", plain)
+        if t[1] == "zeppelin" then p = addPin(x, y, plain and 18 or 26, "vehicle-air-horde", "Interface\\Icons\\INV_Misc_EngGizmos_03", plain); paleDisc(p)
         else p = addPin(x, y, plain and 18 or 26, "Ships_CargoShip-Map", "Interface\\Icons\\INV_Misc_Anchor", plain) end
         p.kind, p.route, p.enter = t[1], t[2], transportEnter
       end
