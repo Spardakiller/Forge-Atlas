@@ -75,6 +75,13 @@ SlashCmdList.FORGEATLAS = function(msg)
     local pct = tonumber((msg or ""):match("(%d+)"))
     if pct then ns.SetScale(pct / 100) end
     ns.Say("map size " .. math.floor((ns.db.scale or 1) * 100 + 0.5) .. "%  (/fatlas size 50 to 200)")
+  elseif cmd == "status" then
+    -- what Forge Atlas can see right now: for reporting a problem
+    local z = ns.ZoneReport and ns.ZoneReport() or {}
+    ns.Say("version " .. ns.VERSION .. ", map " .. tostring(ns.MapID()) .. ", level " .. tostring(z.level))
+    print("  level highlights: " .. (ns.db.levelGlow and "on" or "off") .. "; last drawn on map " .. tostring(z.map) .. " (kind " .. tostring(z.kind) .. "); zones listed " .. tostring(z.zones)
+      .. ", suit your level " .. tostring(z.suit) .. ", outlines " .. tostring(z.outlines) .. ", soft glows " .. tostring(z.soft))
+    print("  outline sample (file / atlas): " .. tostring(z.sample) .. (z.why and ("; note: " .. z.why) or ""))
   elseif cmd == "nearest" then ns.GuideNearestFlight()
   elseif cmd == "arrow" then ns.GuideTo(nil); ns.Say("arrow put away.")
   elseif cmd == "clear" then ns.ClearPlan()

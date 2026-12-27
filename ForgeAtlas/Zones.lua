@@ -37,27 +37,39 @@ local function outline(mapID, zoneID)
   return nil
 end
 
-function ns.DrawZones(mapID, kind)
+-- what happened the last time the glows were drawn (for /fatlas status)
+local report = {}
+function ns.ZoneReport() return report end
+
+local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
+local function draw(mapID, kind)
   for i = 1, used do glows[i]:Hide() end
   used = 0
+  report = { map = mapID, kind = kind, suit = 0, outlines = 0, soft = 0 }
   local layer = ns.Layer and ns.Layer()
   local canvas = ns.Canvas()
-  if not (layer and canvas and mapID and kind == 2 and ns.db.levelGlow) then return end
-  if not (C_Map.GetMapChildrenInfo and C_Map.GetMapRectOnMap and C_Map.GetMapHighlightInfoAtPosition and C_Map.GetMapInfoAtPosition) then return end
+  if not (layer and canvas and mapID and kind == 2 and ns.db.levelGlow) then report.why = "off, or not a continent map"; return end
+  if not (C_Map.GetMapChildrenInfo and C_Map.GetMapRectOnMap) then report.why = "this client can't list a continent's zones"; return end
   local mine = UnitLevel and UnitLevel("player")
-  if not mine or ns.IsSecret(mine) then return end
+  if not mine or ns.IsSecret(mine) then report.why = "your level isn't readable"; return end
+  report.level = mine
   local ok, zones = pcall(C_Map.GetMapChildrenInfo, mapID, 3)
-  if not ok or type(zones) ~= "table" then return end
+  if not ok or type(zones) ~= "table" then report.why = "the zone list failed: " .. tostring(zones); return end
+  report.zones = #zones
   local w, h = canvas:GetWidth(), canvas:GetHeight()
   for _, z in ipairs(zones) do
     local lv = ns.LEVELS[z.mapID]
     if lv and mine >= lv[1] and mine <= lv[2] then
-      local o = outline(mapID, z.mapID)
+      report.suit = report.suit + 1
+      local o = C_Map.GetMapHighlightInfoAtPosition and C_Map.GetMapInfoAtPosition and outline(mapID, z.mapID)
+      used = used + 1
+      local t = glows[used]
+      if not t then t = layer:CreateTexture(nil, "BACKGROUND"); t:SetBlendMode("ADD"); glows[used] = t end
+      t:ClearAllPoints(); t:SetTexCoord(0, 1, 0, 1)
       if o then
-        used = used + 1
-        local t = glows[used]
-        if not t then t = layer:CreateTexture(nil, "BACKGROUND"); t:SetBlendMode("ADD"); glows[used] = t end
-        t:ClearAllPoints()
+        -- the zone's own outline, as the game lights it when you point at it
+        report.outlines = report.outlines + 1
+        report.sample = report.sample or (tostring(o.file) .. " / " .. tostring(o.atlas))
         t:SetPoint("TOPLEFT", layer, "TOPLEFT", o.sx * w, -o.sy * h)
         t:SetSize(o.tw * w, o.th * h)
         if o.atlas and t.SetAtlas then
@@ -66,9 +78,27 @@ function ns.DrawZones(mapID, kind)
           t:SetTexture(o.file, nil, nil, "TRILINEAR")
           t:SetTexCoord(0, o.tpx, 0, o.tpy)
         end
-        t:SetVertexColor(1, 0.86, 0.42, 0.55)          -- a warm gold: "this one is right for you"
+        t:SetVertexColor(1, 0.86, 0.42, 0.8)             -- a warm gold: "this one is right for you"
         t:Show()
+      else
+        -- no outline to be had: a soft round glow over the middle of the zone instead
+        local ok2, left, right, top, bottom = pcall(C_Map.GetMapRectOnMap, z.mapID, mapID)
+        if ok2 and left and right and bottom and right > left then
+          report.soft = report.soft + 1
+          local size = math.max((right - left) * w, (bottom - top) * h) * 0.95
+          t:SetTexture(MEDIA .. "Compass_Glow")
+          t:SetSize(size, size)
+          t:SetPoint("CENTER", layer, "TOPLEFT", (left + right) / 2 * w, -(top + bottom) / 2 * h)
+          t:SetVertexColor(1, 0.86, 0.42, 0.75)
+          t:Show()
+        else
+          used = used - 1
+        end
       end
     end
   end
+end
+function ns.DrawZones(mapID, kind)
+  local ok, err = pcall(draw, mapID, kind)
+  if not ok then report.why = "error: " .. tostring(err) end
 end

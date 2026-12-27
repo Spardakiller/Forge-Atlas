@@ -168,21 +168,42 @@ local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
 local arrow, target
 local ARRIVE = 12               -- yards: close enough to call it found
 
+-- The arrow is a small compass, drawn in layers so each part can take your theme's colours:
+-- a dark dial, a metal bezel (the theme's metal), gems in its settings and the arrow itself (the
+-- theme's gem colour), and a soft glow behind the arrow. Only the arrow and its glow turn.
+local SERIF = (U.media or "Interface\\AddOns\\ForgeLibrary\\Media\\") .. "Cardo-Bold.ttf"
 local function paintArrow()
   if not arrow then return end
   local r, g, b = ns.Gem()
-  arrow.tip:SetVertexColor(r, g, b)
-  arrow.ring:SetVertexColor(r, g, b, 0.9)
+  local m = U.Role and U.Role("metal") or { 0.86, 0.68, 0.36 }
+  -- the bezel's art is shaded grey: lifted a little so a dark metal still shows its shading
+  arrow.bezel:SetVertexColor(0.25 + m[1] * 0.75, 0.25 + m[2] * 0.75, 0.25 + m[3] * 0.75)
+  arrow.gems:SetVertexColor(r, g, b)
+  arrow.tip:SetVertexColor(0.3 + r * 0.7, 0.3 + g * 0.7, 0.3 + b * 0.7)
+  arrow.glow:SetVertexColor(r, g, b, 0.6)
+  local t = ns.Theme()
+  local plate = t.plate or t.value or { 1, 0.86, 0.5 }
+  arrow.name:SetTextColor(plate[1], plate[2], plate[3])
+end
+local function layerTex(file, layer, sub, size)
+  local t = arrow:CreateTexture(nil, layer, nil, sub or 0)
+  t:SetTexture(MEDIA .. file); t:SetPoint("CENTER"); t:SetSize(size, size)
+  return t
 end
 local function build()
   if arrow then return arrow end
+  local SIZE = 92
   arrow = CreateFrame("Frame", "ForgeAtlasArrow", UIParent)
-  arrow:SetSize(56, 56); arrow:SetFrameStrata("MEDIUM"); arrow:SetClampedToScreen(true)
-  arrow.disc = arrow:CreateTexture(nil, "BACKGROUND"); arrow.disc:SetTexture(MEDIA .. "Disc"); arrow.disc:SetAllPoints(); arrow.disc:SetVertexColor(0.04, 0.04, 0.05, 0.85)
-  arrow.ring = arrow:CreateTexture(nil, "BORDER"); arrow.ring:SetTexture(MEDIA .. "Ring"); arrow.ring:SetAllPoints()
-  arrow.tip = arrow:CreateTexture(nil, "ARTWORK"); arrow.tip:SetTexture(MEDIA .. "Arrow"); arrow.tip:SetPoint("CENTER"); arrow.tip:SetSize(36, 36)
-  arrow.name = U.Text(arrow, 13, "CENTER", "OVERLAY", "OUTLINE"); arrow.name:SetPoint("TOP", arrow, "BOTTOM", 0, -4)
-  arrow.dist = U.Text(arrow, 12, "CENTER", "OVERLAY", "OUTLINE"); arrow.dist:SetPoint("TOP", arrow.name, "BOTTOM", 0, -2)
+  arrow:SetSize(SIZE, SIZE); arrow:SetFrameStrata("MEDIUM"); arrow:SetClampedToScreen(true)
+  arrow.dial = layerTex("Compass_Dial", "BACKGROUND", 0, SIZE)
+  arrow.glow = layerTex("Compass_Glow", "BORDER", 0, SIZE); arrow.glow:SetBlendMode("ADD")
+  arrow.tip = layerTex("Arrow", "ARTWORK", 0, SIZE)
+  arrow.bezel = layerTex("Compass_Bezel", "ARTWORK", 2, SIZE)
+  arrow.gems = layerTex("Compass_Gems", "OVERLAY", 0, SIZE)
+  arrow.name = arrow:CreateFontString(nil, "OVERLAY")
+  arrow.name:SetFontObject(U.FontObj(17, "OUTLINE", SERIF)); arrow.name:SetPoint("TOP", arrow, "BOTTOM", 0, -2)
+  arrow.dist = U.Text(arrow, 13, "CENTER", "OVERLAY", "OUTLINE"); arrow.dist:SetPoint("TOP", arrow.name, "BOTTOM", 0, -2)
+  arrow.dist:SetTextColor(0.94, 0.92, 0.88)
   -- drag it anywhere (it stays there, even after a /reload); right-click to put it away
   arrow:EnableMouse(true); arrow:SetMovable(true); arrow:RegisterForDrag("LeftButton")
   arrow:SetScript("OnDragStart", arrow.StartMoving)
@@ -207,8 +228,8 @@ local function build()
     since = 0
     if not target then self:Hide(); return end
     local cont, wx, wy = whereAmI()
-    if not cont then self.tip:SetAlpha(0.3); self.dist:SetText("position not available here"); return end
-    if cont ~= target.cont then self.tip:SetAlpha(0.3); self.dist:SetText("on another continent"); return end
+    if not cont then self.tip:SetAlpha(0.3); self.glow:SetAlpha(0); self.dist:SetText("position not available here"); return end
+    if cont ~= target.cont then self.tip:SetAlpha(0.3); self.glow:SetAlpha(0); self.dist:SetText("on another continent"); return end
     -- world X runs north and world Y runs west; the game's facing is 0 for north and grows
     -- anticlockwise (towards west), and so does a texture's rotation: the three line up
     local dx, dy = target.x - wx, target.y - wy
@@ -216,8 +237,10 @@ local function build()
     if yards <= ARRIVE then ns.Say("you've reached " .. target.name .. "."); ns.GuideTo(nil); return end
     local facing = GetPlayerFacing and GetPlayerFacing()
     if facing and not ns.IsSecret(facing) then
-      self.tip:SetAlpha(1); self.tip:SetRotation(math.atan2(dy, dx) - facing)
-    else self.tip:SetAlpha(0.3) end
+      local turn = math.atan2(dy, dx) - facing
+      self.tip:SetAlpha(1); self.tip:SetRotation(turn)
+      self.glow:SetAlpha(1); self.glow:SetRotation(turn)
+    else self.tip:SetAlpha(0.3); self.glow:SetAlpha(0) end
     self.dist:SetText(yards >= 1000 and string.format("%.1fk yards", yards / 1000) or (math.floor(yards + 0.5) .. " yards"))
   end)
   paintArrow()
