@@ -18,6 +18,7 @@ local function build()
   page:Toggle("Tint the areas you haven't explored", get("tint"), set("tint"), "A cooler tone on them, so you can still tell where you haven't been.")
   page:Toggle("Coordinates bar", get("coords"), set("coords"), "Your position, the cursor's, the zone's levels and flight masters learned.")
   page:Toggle("Fishing levels", get("fishing"), set("fishing"), "The skill to fish in the zone, and the skill at which nothing gets away. Coloured for your own fishing.")
+  page:Toggle("Highlights for your level", get("levelGlow"), set("levelGlow"), "A glow on zones that suit your level on continent maps; dungeons outside your level are faded.")
   page:Toggle("Zone card", get("card"), set("card"), "Point at a zone for its levels, fishing, dungeons, flight masters and boats. It moves aside if the mouse comes near.")
   page:Choice("Card corner", { { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" }, { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" } },
     function() return ns.db.cardCorner end, function(v) ns.Set("cardCorner", v) end)
@@ -30,6 +31,10 @@ local function build()
   page:Toggle("Dungeon and raid entrances", get("dungeons"), set("dungeons"), "With each one's level range.")
   page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
   page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
+  page:Section("Getting there")
+  page:Note("Flight planner: on the map, click one flight master and then another for the route, its stops, cost and time. Arrow: right-click a flight master, dungeon or dock and an arrow on your screen points the way. Drag the arrow to move it; right-click it to put it away.")
+  page:Buttons({ { "Nearest flight master", function() if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end; ns.GuideNearestFlight() end },
+    { "Put the arrow away", function() ns.GuideTo(nil) end }, { "Clear flight plan", function() ns.ClearPlan() end } })
   page:Section("Flight masters you've learned")
   page:Note("The game only says which flight paths you have while you're at a flight master. Open any flight master's map once on each continent and Forge Atlas remembers the rest for this character.")
   page:Buttons({ { "Forget and re-learn", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end } })
@@ -56,7 +61,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports" }
+local WORDS = { glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")
@@ -69,6 +74,9 @@ SlashCmdList.FORGEATLAS = function(msg)
     local pct = tonumber((msg or ""):match("(%d+)"))
     if pct then ns.SetScale(pct / 100) end
     ns.Say("map size " .. math.floor((ns.db.scale or 1) * 100 + 0.5) .. "%  (/fatlas size 50 to 200)")
+  elseif cmd == "nearest" then ns.GuideNearestFlight()
+  elseif cmd == "arrow" then ns.GuideTo(nil); ns.Say("arrow put away.")
+  elseif cmd == "clear" then ns.ClearPlan()
   elseif cmd == "forget" then ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.")
   elseif cmd == "whatsnew" or cmd == "news" then ns.OpenWhatsNew()
   elseif cmd == "version" then ns.Say("version " .. ns.VERSION)
@@ -77,6 +85,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  /fatlas   open the map        /fatlas settings")
     print("  /fatlas reveal | tint | coords | flights | dungeons | boats | fishing | card   switch one on or off")
     print("  /fatlas size 120   the map's size, 50 to 200 (per cent)")
+    print("  /fatlas nearest   arrow to the nearest flight master        /fatlas arrow   put the arrow away        /fatlas clear   clear the flight plan")
     print("  /fatlas forget   re-learn your flight masters        /fatlas whatsnew        /fatlas version")
   end
 end

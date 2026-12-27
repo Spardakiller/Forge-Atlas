@@ -23,7 +23,7 @@ local U = ns.U
 local F, P = ns.FLIGHTS, ns.PLACES
 local layer                     -- sits over the map picture; every icon and line is its child
 local pins, used = {}, 0        -- the icons, reused from map to map
-local lines, linesUsed = {}, 0
+local lineSets = {}             -- every group of lines on the map (hover routes, the planned route)
 local flightPins = {}           -- node id -> its icon on the map being shown
 local counts = { known = 0, all = 0, unchecked = false }
 local side, class
@@ -123,12 +123,21 @@ end
 
 local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
 local RING = { gold = { 0.86, 0.68, 0.32 }, learned = { 0.36, 0.86, 0.42 }, grey = { 0.56, 0.56, 0.6 } }
-local function pinEnter(self) if self.enter then self.enter(self) end end
-local function pinLeave(self) GameTooltip:Hide(); if self.leave then self.leave(self) end end
+local placeOne
+local function pinEnter(self)
+  self.hover = true; placeOne(self)
+  self.ring:SetAlpha(1); self.shadow:SetVertexColor(0, 0, 0, 0.8)
+  if self.enter then self.enter(self) end
+end
+local function pinLeave(self)
+  self.hover = nil; placeOne(self)
+  self.shadow:SetVertexColor(0, 0, 0, 0.55)
+  GameTooltip:Hide()
+  if self.leave then self.leave(self) end
+end
+local function pinClick(self, button) if self.click then self.click(self, button) end end
 local function newPin()
   local p = CreateFrame("Frame", nil, layer)
-  -- hovering shows the tooltip, but clicks go through to the map underneath (zoom, zone change)
-  if p.SetPropagateMouseClicks and not (InCombatLockdown and InCombatLockdown()) then pcall(p.SetPropagateMouseClicks, p, true) end
   p.shadow = p:CreateTexture(nil, "BACKGROUND", nil, 0); p.shadow:SetTexture(MEDIA .. "Disc")
   p.shadow:SetPoint("TOPLEFT", -2, 2); p.shadow:SetPoint("BOTTOMRIGHT", 2, -2); p.shadow:SetVertexColor(0, 0, 0, 0.55)
   p.disc = p:CreateTexture(nil, "BACKGROUND", nil, 1); p.disc:SetTexture(MEDIA .. "Disc"); p.disc:SetAllPoints()
@@ -136,14 +145,14 @@ local function newPin()
   p.ring = p:CreateTexture(nil, "OVERLAY"); p.ring:SetTexture(MEDIA .. "Ring"); p.ring:SetAllPoints()
   p.label = U.Text(p, 12, "CENTER", "OVERLAY", "OUTLINE"); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
   p.sub = U.Text(p, 11, "CENTER", "OVERLAY", "OUTLINE"); p.sub:SetPoint("TOP", p.label, "BOTTOM", 0, -1)
-  p:SetScript("OnEnter", pinEnter); p:SetScript("OnLeave", pinLeave)
+  p:SetScript("OnEnter", pinEnter); p:SetScript("OnLeave", pinLeave); p:SetScript("OnMouseUp", pinClick)
   return p
 end
 local function takePin(x, y)
   used = used + 1
   local p = pins[used]
   if not p then p = newPin(); pins[used] = p end
-  p.x, p.y, p.enter, p.leave, p.node = x, y, nil, nil, nil
+  p.x, p.y, p.enter, p.leave, p.node, p.click, p.hover, p.target = x, y, nil, nil, nil, nil, nil, nil
   p.label:SetText(""); p.sub:SetText("")
   p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
   p:Show()
@@ -158,7 +167,7 @@ local function addPin(x, y, size, atlas, file, plain)
   p:SetSize(size, size)
   p.disc:SetShown(not plain); p.ring:SetShown(not plain)
   p.disc:SetVertexColor(0.05, 0.05, 0.06, 0.94)
-  p.ring:SetVertexColor(RING.gold[1], RING.gold[2], RING.gold[3])
+  p.ring:SetVertexColor(RING.gold[1], RING.gold[2], RING.gold[3]); p.ring:SetAlpha(1)
   local inner = plain and size or size * 0.72
   p.icon:SetSize(inner, inner)
   ns.Look(p.icon, atlas, file)
@@ -174,33 +183,52 @@ end
 
 -- icons keep their size on screen while the map zooms: the map picture is scaled by the zoom, so
 -- each icon is scaled by the opposite amount, and its spot worked out in its own units
+-- one icon at its spot. An icon you're pointing at is drawn a quarter larger.
+local function place(p, cs, w, h)
+  local k = (p.hover and 1.25 or 1) / cs
+  p:SetScale(k)
+  p:ClearAllPoints()
+  p:SetPoint("CENTER", layer, "TOPLEFT", p.x * w / k, -p.y * h / k)
+end
 function ns.LayoutPins()
   local canvas = ns.Canvas()
   if not (canvas and layer) then return end
   local cs = canvas:GetScale()
   if not cs or cs <= 0 then cs = 1 end
   local w, h = canvas:GetWidth(), canvas:GetHeight()
-  for i = 1, used do
-    local p = pins[i]
-    p:SetScale(1 / cs)
-    p:ClearAllPoints()
-    p:SetPoint("CENTER", layer, "TOPLEFT", p.x * w * cs, -p.y * h * cs)
+  for i = 1, used do place(pins[i], cs, w, h) end
+  for _, set in ipairs(lineSets) do
+    for i = 1, set.used do set.lines[i]:SetThickness(set.lines[i].px / cs) end
   end
-  for i = 1, linesUsed do lines[i]:SetThickness(lines[i].px / cs) end
+end
+function placeOne(p)
+  local canvas = ns.Canvas()
+  if not canvas then return end
+  local cs = canvas:GetScale()
+  if not cs or cs <= 0 then cs = 1 end
+  place(p, cs, canvas:GetWidth(), canvas:GetHeight())
 end
 
 ---------------------------------------------------------------------------------------
 -- Flight lines: where the flight master you're pointing at flies direct
 ---------------------------------------------------------------------------------------
-local function clearLines()
-  for i = 1, linesUsed do lines[i]:Hide() end
-  linesUsed = 0
+-- lines are kept in sets, so the routes shown while you point at a flight master and the route
+-- you've planned can be drawn and cleared separately
+function ns.LineSet()
+  local set = { lines = {}, used = 0 }
+  lineSets[#lineSets + 1] = set
+  return set
 end
-local function addLine(x1, y1, x2, y2, px, r, g, b, a, sub)
+function ns.ClearLines(set)
+  for i = 1, set.used do set.lines[i]:Hide() end
+  set.used = 0
+end
+function ns.AddLine(set, x1, y1, x2, y2, px, r, g, b, a, sub)
   local canvas = ns.Canvas()
-  linesUsed = linesUsed + 1
-  local l = lines[linesUsed]
-  if not l then l = layer:CreateLine(nil, "ARTWORK"); lines[linesUsed] = l end
+  if not (canvas and layer) then return end
+  set.used = set.used + 1
+  local l = set.lines[set.used]
+  if not l then l = layer:CreateLine(nil, "ARTWORK"); set.lines[set.used] = l end
   local w, h = canvas:GetWidth(), canvas:GetHeight()
   local cs = canvas:GetScale(); if not cs or cs <= 0 then cs = 1 end
   l.px = px
@@ -211,6 +239,9 @@ local function addLine(x1, y1, x2, y2, px, r, g, b, a, sub)
   l:SetEndPoint("TOPLEFT", layer, x2 * w, -y2 * h)
   l:Show()
 end
+local hoverLines = ns.LineSet()
+local function clearLines() ns.ClearLines(hoverLines) end
+local function addLine(...) ns.AddLine(hoverLines, ...) end
 local edges
 local function routesFrom(id)
   if not edges then
@@ -222,6 +253,7 @@ local function routesFrom(id)
   end
   return edges[id] or {}
 end
+ns.RoutesFrom = routesFrom
 local function inside(x, y) return x and x >= 0 and x <= 1 and y >= 0 and y <= 1 end
 local function drawRoutes(id)
   clearLines()
@@ -273,8 +305,22 @@ local function flightEnter(self)
       GameTooltip:AddDoubleLine(to[1], money(path[4]), c[1], c[2], c[3], 1, 1, 1)
     end
   end
+  GameTooltip:AddLine(" ")
+  local from = ns.PlanStart and ns.PlanStart()
+  if from and from ~= self.node then GameTooltip:AddLine("Click: plan the flight here from " .. ((F.nodes[from][1]):match("^[^,]+") or ""), 0.6, 0.85, 1, true)
+  else GameTooltip:AddLine("Click: start a flight plan from here", 0.6, 0.85, 1) end
+  GameTooltip:AddLine("Right-click: point me here with the arrow", 0.6, 0.85, 1)
   GameTooltip:Show()
   drawRoutes(self.node)
+end
+local function flightClick(self, button)
+  local n = F.nodes[self.node]
+  if button == "RightButton" then
+    if ns.GuideTo then ns.GuideTo({ name = n[1], cont = n[2], x = n[3], y = n[4] }) end
+  elseif ns.PlanClick then ns.PlanClick(self.node) end
+end
+local function placeClick(self, button)
+  if button == "RightButton" and self.target and ns.GuideTo then ns.GuideTo(self.target) end
 end
 local function levelColour(lo)
   local c = lo and GetQuestDifficultyColor and GetQuestDifficultyColor(lo)
@@ -293,6 +339,7 @@ local function dungeonEnter(self)
     GameTooltip:AddDoubleLine(inst[2], levels(inst) or "", 1, 0.82, 0, r, g, b)
     GameTooltip:AddLine(inst[3] and "Raid" or "Dungeon", 0.74, 0.71, 0.66)
   end
+  if self.target then GameTooltip:AddLine("Right-click: point me here with the arrow", 0.6, 0.85, 1) end
   GameTooltip:Show()
 end
 local KIND = { boat = "Boat", zeppelin = "Zeppelin", airship = "Airship" }
@@ -300,6 +347,7 @@ local function transportEnter(self)
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
   GameTooltip:AddLine(self.route, 1, 0.82, 0)
   GameTooltip:AddLine(KIND[self.kind] or "Transport", 0.74, 0.71, 0.66)
+  GameTooltip:AddLine("Right-click: point me here with the arrow", 0.6, 0.85, 1)
   GameTooltip:Show()
 end
 
@@ -317,6 +365,7 @@ local function paintFlight(p)
   p.icon:SetDesaturated(not have)
   p.icon:SetAlpha(have and 1 or 0.9)
   local c = have and RING.learned or RING.grey
+  if ns.PlanStart and ns.PlanStart() == p.node then c = { 1, 1, 1 } end      -- the start of a flight plan
   p.ring:SetVertexColor(c[1], c[2], c[3])
 end
 -- "Stormwind, Elwynn" -> "Stormwind": the short name written under a flight master on a zone map
@@ -346,7 +395,11 @@ function ns.RebuildPins()
   -- only on continent and zone maps: the whole-world map is too small for them, and a dungeon's
   -- own map isn't part of the outdoor world
   local kind = info and info.mapType
-  if not (kind == 2 or kind == 3) then return end
+  if not (kind == 2 or kind == 3) then
+    if ns.DrawZones then pcall(ns.DrawZones, mapID, kind) end
+    if ns.DrawPlan then pcall(ns.DrawPlan) end
+    return
+  end
   local db = ns.db
   localNames()
   local zoneMap = kind == 3
@@ -358,7 +411,7 @@ function ns.RebuildPins()
         local x, y = ns.ToMap(n[2], n[3], n[4], mapID)
         if x then
           local p = addPin(x, y, 24, TAXI_ATLAS, TAXI_FILE, plain)
-          p.node, p.enter, p.leave = id, flightEnter, clearLines
+          p.node, p.enter, p.leave, p.click = id, flightEnter, clearLines, flightClick
           paintFlight(p)
           if zoneMap then
             p.label:SetText(short(n[1]))
@@ -388,7 +441,19 @@ function ns.RebuildPins()
           if inst[5] and (not hi or inst[5] > hi) then hi = inst[5] end
         end
         local p = addPin(x, y, plain and 18 or 28, raid and "raid" or "dungeon", "Interface\\Icons\\INV_Misc_Key_03", plain)
-        p.list, p.enter = list, dungeonEnter
+        p.list, p.enter, p.click = list, dungeonEnter, placeClick
+        -- where the arrow would lead: the entrance in world yards (asked of the game for one given on its zone's map)
+        if e[1] then p.target = { name = entranceName(list), cont = e[1], x = e[2], y = e[3] }
+        elseif e.map then
+          local ok, cont, v = pcall(C_Map.GetWorldPosFromMapPos, e.map, CreateVector2D(e[2], e[3]))
+          local wx, wy = ns.XY(ok and v or nil)
+          if wx and cont and not ns.IsSecret(cont) then p.target = { name = entranceName(list), cont = cont, x = wx, y = wy } end
+        end
+        -- bright when it's in your level range, faded when it isn't
+        local mine = UnitLevel and UnitLevel("player")
+        if db.levelGlow and lo and mine and not ns.IsSecret(mine) and (mine < lo or mine > hi) then
+          p.icon:SetAlpha(0.5); p.icon:SetDesaturated(true); p.ring:SetAlpha(0.5)
+        end
         local range = lo and (lo == hi and tostring(lo) or (lo .. "-" .. hi))
         if zoneMap then
           -- room on a zone map for the name, with the levels under it
@@ -406,13 +471,18 @@ function ns.RebuildPins()
         local p
         if t[1] == "zeppelin" then p = addPin(x, y, plain and 18 or 26, "vehicle-air-horde", "Interface\\Icons\\INV_Misc_EngGizmos_03", plain); paleDisc(p)
         else p = addPin(x, y, plain and 18 or 26, "Ships_CargoShip-Map", "Interface\\Icons\\INV_Misc_Anchor", plain) end
-        p.kind, p.route, p.enter = t[1], t[2], transportEnter
+        p.kind, p.route, p.enter, p.click = t[1], t[2], transportEnter, placeClick
+        p.target = { name = t[2], cont = t[3], x = t[4], y = t[5] }
       end
     end
   end
 
   ns.LayoutPins()
+  if ns.DrawZones then pcall(ns.DrawZones, mapID, kind) end       -- zones that suit your level (Zones.lua)
+  if ns.DrawPlan then pcall(ns.DrawPlan) end                      -- the planned flight (Plan.lua)
 end
+function ns.Layer() return ensureLayer() end
+ns.Money = money
 
 ---------------------------------------------------------------------------------------
 -- The game's own flight icons. Off by default (they're left alone); with the switch on they're

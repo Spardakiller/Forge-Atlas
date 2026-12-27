@@ -3,6 +3,13 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.3.0", items = {
+    { tag = "NEW", title = "Flight planner", text = "Click one flight master, then another. The route is drawn along the real flight lines, and the bar shows its stops, cost and time: exact where Forge UI has timed the flight, \"about\" where it hasn't yet." },
+    { tag = "NEW", title = "The arrow", text = "Right-click a flight master, dungeon or dock and an arrow on your screen points the way, with the distance. The Nearest flight button on the map points it at the closest flight master you've learned. Drag it to move it; right-click to put it away." },
+    { tag = "NEW", title = "Highlights for your level", text = "Zones that suit your level glow on continent maps, and dungeons outside your level are faded." },
+    { tag = "IMPROVED", title = "A themed top strip", text = "The zone buttons and window buttons along the top of the map take your theme's metal colour in place of Blizzard's red." },
+    { tag = "IMPROVED", title = "Icons that react", text = "Icons grow a little as you point at them." },
+  } },
   { version = "1.2.0", items = {
     { tag = "NEW", title = "Zone card", text = "Point at a zone on a continent map for one tidy card: whose territory it is, quest levels, fishing for your skill, its dungeons and raids, its flight masters and whether you've learned them, and its boats and zeppelins. On a zone map it shows that zone. It sits in the corner you choose and steps aside if the mouse comes near." },
     { tag = "IMPROVED", title = "Calmer continent maps", text = "Small plain icons and no words on continent maps; the card and tooltips carry the detail." },
@@ -39,6 +46,8 @@ local COMMANDS = {
   { "/fatlas settings", "The settings page" },
   { "/fatlas reveal | flights | dungeons | boats", "Switch one on or off" },
   { "/fatlas size 120", "The map's size, 50 to 200 per cent" },
+  { "/fatlas nearest", "Arrow to the nearest flight master you've learned" },
+  { "/fatlas arrow", "Put the arrow away" },
   { "/fatlas forget", "Re-learn your flight masters" },
   { "/fatlas whatsnew", "Open this window again" },
 }

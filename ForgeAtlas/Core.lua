@@ -6,6 +6,8 @@
 --                entrances with their levels, boats and zeppelins
 --   Card.lua     the zone card: levels, fishing, dungeons, flight masters and boats for the zone
 --                you point at, in a corner of the map
+--   Plan.lua     the flight planner (click two flight masters) and the arrow that points the way
+--   Zones.lua    a glow on the zones that suit your level
 --   Map.lua      the Forge frame round the map, and the bar along the bottom: your coordinates,
 --                the cursor's, the zone's levels and how many flight masters you've learned
 -- This file: settings, what's remembered for each character, and the helpers the others share.
@@ -35,12 +37,13 @@ local DEFAULTS = {
   dungeons = true,      -- dungeon and raid entrances
   transports = true,    -- boats and zeppelins
   fishing = true,       -- each zone's fishing level in the bar
+  levelGlow = true,     -- a glow on zones that suit your level; dungeons outside it faded
   card = true,          -- the zone card
   cardCorner = "BOTTOMLEFT",
   scale = 1,            -- the windowed map's size (1 = the game's own)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "scale", "hideBlizzFlights" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "levelGlow", "scale", "hideBlizzFlights" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}

@@ -111,6 +111,35 @@ local function Skin()
   end
   U.Frame(map, { scale = 0.8 })
 end
+-- the strip along the top (World > Eastern Kingdoms > zone, and the window buttons): Blizzard's
+-- red and grey art is drained of its colour and washed in the theme's metal, so it belongs to the
+-- same window. Only colours change: every button keeps its own click.
+local function tintButton(b, r, g, bl)
+  if not b or (b.IsForbidden and b:IsForbidden()) or not b.GetRegions then return end
+  for _, t in ipairs({ b:GetRegions() }) do
+    if t.IsObjectType and t:IsObjectType("Texture") and t.SetDesaturated then
+      t:SetDesaturated(true); t:SetVertexColor(r, g, bl)
+    end
+  end
+end
+local function tintStrip()
+  if not (skinned and map) then return end
+  local c = U.Role and U.Role("metal") or { 0.62, 0.48, 0.28 }
+  -- lifted towards white so the buttons' own shading still shows
+  local r, g, b = 0.45 + c[1] * 0.55, 0.45 + c[2] * 0.55, 0.45 + c[3] * 0.55
+  local nav = map.NavBar
+  if nav then
+    if U.Skin and U.Skin.Fade then U.Skin.Fade(nav); if nav.overlay then U.Skin.Fade(nav.overlay) end end
+    tintButton(nav.home or nav.homeButton, r, g, b)
+    for _, btn in ipairs(nav.navList or {}) do
+      tintButton(btn, r, g, b)
+      tintButton(btn.MenuArrowButton, r, g, b)
+    end
+  end
+  local bf = map.BorderFrame
+  local mm = bf and bf.MaximizeMinimizeFrame
+  if mm then tintButton(mm.MaximizeButton, r, g, b); tintButton(mm.MinimizeButton, r, g, b) end
+end
 
 ---------------------------------------------------------------------------------------
 -- The bar along the bottom of the map
@@ -127,7 +156,7 @@ local function paintBar()
   local v = t.value or { 1, 0.9, 0.6 }
   bar.you:SetTextColor(v[1], v[2], v[3]); bar.cursor:SetTextColor(v[1], v[2], v[3])
   bar.mid:SetTextColor(0.94, 0.92, 0.88)
-  if bar.layers.paint then bar.layers:paint() end
+  for _, b in ipairs({ bar.layers, bar.nearest, bar.clear }) do if b and b.paint then b:paint() end end
 end
 
 -- your fishing skill (with a pole's or lure's bonus), or nothing if you haven't learned it
@@ -176,6 +205,17 @@ function ns.InfoZone() return hoverZone or ns.MapID() end
 function ns.RefreshBarInfo()
   if not bar then return end
   local parts = {}
+  -- a flight plan takes the middle of the bar while there is one
+  local planText = ns.PlanText and ns.PlanText()
+  if bar.clear then
+    bar.clear:SetShown(planText ~= nil)
+    bar.you:ClearAllPoints(); bar.you:SetPoint("LEFT", planText and bar.clear or bar.nearest, "RIGHT", 14, 0)
+  end
+  if planText then
+    bar.mid:SetText(planText)
+    bar.info:SetWidth(math.max(40, (bar.mid:GetStringWidth() or 200) + 16))
+    return
+  end
   local id = ns.InfoZone()
   if ns.db.card then id = nil end                 -- the zone card has the zone's details: the bar stays short
   if id and hoverZone then
@@ -204,6 +244,8 @@ function ns.RefreshBarInfo()
 end
 -- pointing at the middle of the bar spells it out in full
 local function infoTip(self)
+  GameTooltip:SetOwner(self, "ANCHOR_TOP")
+  if ns.PlanTip and ns.PlanTip(GameTooltip) then GameTooltip:Show(); return end
   local id = ns.InfoZone()
   local info = id and C_Map.GetMapInfo(id)
   GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -283,6 +325,7 @@ local function layersMenu(anchor)
     { text = "Boats and zeppelins: " .. onOff("transports"), fn = flip("transports") },
     { text = "Fishing levels: " .. onOff("fishing"), fn = flip("fishing") },
     { text = "Zone card: " .. onOff("card"), fn = flip("card") },
+    { text = "Highlights for your level: " .. (ns.db.levelGlow and "on" or "off"), fn = flip("levelGlow") },
     { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
   })
   if not m then return end
@@ -310,7 +353,14 @@ local function buildBar()
   bar.layers = U.Button(bar, "Layers", 70, 20, "ghost"); bar.layers:SetPoint("LEFT", 4, 0)
   bar.layers.tip = "Choose what Forge Atlas shows on the map."
   bar.layers.onClick = function(self) layersMenu(self) end
-  bar.you = U.Text(bar, 13, "LEFT"); bar.you:SetPoint("LEFT", bar.layers, "RIGHT", 14, 0)
+  bar.nearest = U.Button(bar, "Nearest flight", 104, 20, "ghost"); bar.nearest:SetPoint("LEFT", bar.layers, "RIGHT", 4, 0)
+  bar.nearest.tip = "Points an arrow on your screen at the nearest flight master you've learned."
+  bar.nearest.onClick = function() if ns.GuideNearestFlight then ns.GuideNearestFlight() end end
+  bar.clear = U.Button(bar, "Clear route", 86, 20, "ghost"); bar.clear:SetPoint("LEFT", bar.nearest, "RIGHT", 4, 0)
+  bar.clear.tip = "Clears the flight plan from the map."
+  bar.clear.onClick = function() if ns.ClearPlan then ns.ClearPlan() end end
+  bar.clear:Hide()
+  bar.you = U.Text(bar, 13, "LEFT"); bar.you:SetPoint("LEFT", bar.nearest, "RIGHT", 14, 0)
   bar.mid = U.Text(bar, 13, "CENTER"); bar.mid:SetPoint("CENTER", bar, "CENTER", 0, 0)
   bar.info = CreateFrame("Frame", nil, bar); bar.info:SetPoint("CENTER", bar.mid, "CENTER"); bar.info:SetSize(200, BAR_H)
   bar.info:EnableMouse(true)
@@ -427,6 +477,7 @@ local function tick(_, elapsed)
     local info = id and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
     mapKind, hoverZone = info and info.mapType, nil
     if ns.RebuildPins then ns.RebuildPins() end
+    pcall(tintStrip)                                -- (the strip gains a button each time you go a level deeper)
     ns.RefreshBarInfo()
     if ns.RefreshCard then ns.RefreshCard() end
   elseif sc ~= lastScale or w ~= lastW then
@@ -484,7 +535,7 @@ function ns.StartMap()
   if ns.HideGameFlights then ns.HideGameFlights() end
   if U.On then
     U.On("THEME_CHANGED", "atlas", function()
-      pcall(Skin); paintBar(); ns.RefreshBarInfo()
+      pcall(Skin); pcall(tintStrip); paintBar(); ns.RefreshBarInfo()
       if ns.RefreshCard then ns.RefreshCard() end
       if ns.PaintPins then ns.PaintPins() end
     end)
