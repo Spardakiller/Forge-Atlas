@@ -153,7 +153,7 @@ local function takePin(x, y)
   local p = pins[used]
   if not p then p = newPin(); pins[used] = p end
   p.x, p.y, p.enter, p.leave, p.node, p.click, p.hover, p.target = x, y, nil, nil, nil, nil, nil, nil
-  p.label:SetText(""); p.sub:SetText("")
+  p.label:SetText(""); p.sub:SetText(""); p:SetAlpha(1); p.marker = nil
   p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
   p:Show()
   return p
@@ -452,7 +452,7 @@ function ns.RebuildPins()
         -- bright when it's in your level range, faded when it isn't
         local mine = UnitLevel and UnitLevel("player")
         if db.levelGlow and lo and mine and not ns.IsSecret(mine) and (mine < lo or mine > hi) then
-          p.icon:SetAlpha(0.5); p.icon:SetDesaturated(true); p.ring:SetAlpha(0.5)
+          p:SetAlpha(0.45)             -- (the whole icon, shadow and all: a faded icon over a full shadow read as a dark blob)
         end
         local range = lo and (lo == hi and tostring(lo) or (lo .. "-" .. hi))
         if zoneMap then
@@ -477,11 +477,13 @@ function ns.RebuildPins()
     end
   end
 
+  if ns.DrawMarkers then pcall(ns.DrawMarkers, mapID, kind) end   -- your own markers (Markers.lua)
   ns.LayoutPins()
   if ns.DrawZones then pcall(ns.DrawZones, mapID, kind) end       -- zones that suit your level (Zones.lua)
   if ns.DrawPlan then pcall(ns.DrawPlan) end                      -- the planned flight (Plan.lua)
 end
 function ns.Layer() return ensureLayer() end
+ns.AddPin = addPin
 ns.Money = money
 
 ---------------------------------------------------------------------------------------

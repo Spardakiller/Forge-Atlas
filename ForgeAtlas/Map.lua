@@ -326,6 +326,7 @@ local function layersMenu(anchor)
     { text = "Fishing levels: " .. onOff("fishing"), fn = flip("fishing") },
     { text = "Zone card: " .. onOff("card"), fn = flip("card") },
     { text = "Highlights for your level: " .. (ns.db.levelGlow and "on" or "off"), fn = flip("levelGlow") },
+    { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click the map)", fn = flip("markersOn") },
     { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
   })
   if not m then return end

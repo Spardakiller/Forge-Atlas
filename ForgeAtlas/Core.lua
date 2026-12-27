@@ -7,6 +7,7 @@
 --   Card.lua     the zone card: levels, fishing, dungeons, flight masters and boats for the zone
 --                you point at, in a corner of the map
 --   Plan.lua     the flight planner (click two flight masters) and the arrow that points the way
+--   Markers.lua  your own markers (Alt + click the map), which the arrow can lead you to
 --   Zones.lua    a glow on the zones that suit your level
 --   Map.lua      the Forge frame round the map, and the bar along the bottom: your coordinates,
 --                the cursor's, the zone's levels and how many flight masters you've learned
@@ -38,12 +39,13 @@ local DEFAULTS = {
   transports = true,    -- boats and zeppelins
   fishing = true,       -- each zone's fishing level in the bar
   levelGlow = true,     -- a glow on zones that suit your level; dungeons outside it faded
+  markersOn = true,     -- your own markers (Alt + click the map)
   card = true,          -- the zone card
   cardCorner = "BOTTOMLEFT",
   scale = 1,            -- the windowed map's size (1 = the game's own)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "levelGlow", "scale", "hideBlizzFlights" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "levelGlow", "markersOn", "scale", "hideBlizzFlights" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}
@@ -93,5 +95,6 @@ f:SetScript("OnEvent", function(self, event, name)
     ns.InitChar()
     if ns.StartPins then ns.StartPins() end
     if ns.StartMap then ns.StartMap() end
+    if ns.StartMarkers then ns.StartMarkers() end
   end
 end)

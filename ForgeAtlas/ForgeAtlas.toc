@@ -19,6 +19,7 @@ Map.lua
 Reveal.lua
 Pins.lua
 Plan.lua
+Markers.lua
 Zones.lua
 Card.lua
 Options.lua

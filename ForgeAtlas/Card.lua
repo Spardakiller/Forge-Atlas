@@ -78,6 +78,7 @@ local function build()
       local to = AWAY_MAP[t[6]] or zoneAt(t[6], t[7], t[8])
       local info = to and C_Map.GetMapInfo(to)
       local where = info and info.name
+      if to == id then where = nil end              -- a boat within the zone (Feathermoon): its own name says more
       local z = entry(id)
       local key = "t:" .. t[1] .. ":" .. (where or t[2])
       if not z.seen[key] then
