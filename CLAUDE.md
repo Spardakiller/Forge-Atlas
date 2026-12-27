@@ -23,3 +23,4 @@ WoW: Forever addon, part of the Forge UI suite. Owner: Spardakiller. Addon folde
 
 ## CurseForge
 - `curseforge/` holds the summary, description and per-version changelog; `branding/` the banner, suite grid, advert and logo.
+- CurseForge rejects description images 850px wide or more: banner, suite grid and `forge-atlas-advert-840.png` are 840px. The 1280px advert is for the screenshot gallery and Discord.
