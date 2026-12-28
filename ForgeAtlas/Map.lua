@@ -433,6 +433,17 @@ end
 ns.offhandScale = offhand
 local function canChange() return not (InCombatLockdown and InCombatLockdown()) or not (map.IsProtected and map:IsProtected()) end
 local function maximized() return map.IsMaximized and map:IsMaximized() and true or false end
+-- The remembered spot can be off the screen you're on now: saved with two screens, opened on one, the
+-- map sat beyond the right-hand edge and only the zone card could be seen (1.7.1). When too little of
+-- the window would show, it's brought fully onto the screen. The saved spot itself is left as it is, so
+-- it's right again when the second screen is back. All in screen units; left and top as from GetLeft/GetTop.
+function ns.OnScreen(left, top, w, h, sw, sh)
+  if not (w and h and sw and sh) or w <= 0 or h <= 0 or sw <= 0 or sh <= 0 then return left, top end
+  local seenW = math.min(left + w, sw) - math.max(left, 0)
+  local seenH = math.min(top, sh) - math.max(top - h, 0)
+  if seenW >= math.min(w, sw) * 0.6 and seenH >= math.min(h, sh) * 0.6 and top <= sh + 20 then return left, top end
+  return math.max(0, math.min(left, sw - w)), math.min(sh, math.max(top, h))
+end
 local windowedScale        -- the windowed size set aside while the map is full screen (Offhand only)
 function ns.ApplyScale()
   if not map then return end
@@ -474,8 +485,9 @@ function ns.ApplyScale()
   if not maximized() and type(pos) == "table" and pos[1] and pos[2] then
     local s = map:GetScale()
     if s and s > 0 then
+      local left, top = ns.OnScreen(pos[1], pos[2], map:GetWidth() * s, map:GetHeight() * s, UIParent:GetWidth(), UIParent:GetHeight())
       map:ClearAllPoints()
-      map:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pos[1] / s, pos[2] / s)
+      map:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / s, top / s)
     end
   end
 end

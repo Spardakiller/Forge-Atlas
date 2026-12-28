@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.7.1", items = {
+    { tag = "FIXED", title = "Map opening off the screen", text = "If you'd placed the map on a second screen, opening it with only one screen put it out of sight, with just the zone card showing. It now comes back onto the screen you have, and keeps your old spot for when the second screen is back." },
+  } },
   { version = "1.7.0", items = {
     { tag = "NEW", title = "Modern quest icons", text = "The game's quest markers get a clean dark icon of ours: three dots while a quest is in progress, a tick when it's ready to hand in, in the quest's difficulty colour, with the progress ring round the edge." },
   } },

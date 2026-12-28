@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.7.1] - 2026-12-28
+- Fixed: a windowed map placed on a second screen opened off screen when only one was in use (without Offhand, which places the map itself): only the zone card showed. The remembered spot is checked against the screen each time the map opens and brought fully into view when too little of it would show; the saved spot is kept for when both screens are back.
+
 ## [1.7.0] - 2026-12-28
 - Modern quest icons: our own dark disc, glyph (three dots in progress, tick when ready) and progress ring drawn on a non-clickable frame over each of the game's quest markers. Switch in settings and the Layers menu; `/fatlas icons`.
 
