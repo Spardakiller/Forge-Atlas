@@ -328,6 +328,7 @@ local function layersMenu(anchor)
     { text = "Flight masters: " .. onOff("flights"), fn = flip("flights") },
     { text = "Dungeons and raids: " .. onOff("dungeons"), fn = flip("dungeons") },
     { text = "Boats and zeppelins: " .. onOff("transports"), fn = flip("transports") },
+    { text = "Ways to the next zone: " .. onOff("exits"), fn = flip("exits") },
     { text = "Profession books and quests: " .. onOff("books"), fn = flip("books") },
     { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click)", fn = flip("markersOn") },
     { text = "Quests", title = true },

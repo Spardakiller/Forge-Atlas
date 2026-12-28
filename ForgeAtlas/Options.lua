@@ -47,6 +47,7 @@ local function build()
   page:Section("Getting there")
   page:Note("Flight planner: on the map, click one flight master and then another for the route, its stops, cost and time. Arrow: right-click a flight master, dungeon or dock and an arrow on your screen points the way. Drag the arrow to move it; right-click it to put it away.")
   page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again; right-click it to rename it, give it a colour, share it in chat or remove it.")
+  page:Toggle("Ways to the next zone", get("exits"), set("exits"), "On a zone's map, an arrow on each border shared with a neighbouring zone, with its name and levels. Click one to open that zone's map. It marks where the zones meet, which isn't always the exact road.")
   page:Toggle("Arrow to my corpse when I die", get("corpseArrow"), set("corpseArrow"), "While you're a ghost the arrow points to your corpse. It goes back to what it was pointing at once you're alive.")
   page:Note("Search: the Search button on the map finds a zone, dungeon, raid, flight master or one of your markers and jumps to it. /fatlas find scarlet does the same from chat.")
   page:Buttons({ { "Nearest flight master", function() if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end; ns.GuideNearestFlight() end },
@@ -78,7 +79,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")

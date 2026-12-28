@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.6.0] - 2026-12-28
+- Ways to the next zone: arrows on a zone map's borders pointing to each neighbouring zone, with name and level range; click to open that map. Worked out from the game's own zone areas (no stored data). Switch in settings and the Layers menu; `/fatlas exits`.
+
 ## [1.5.7] - 2026-12-28
 - Removed the 1.5.6 safety net that re-applied the map size every moment: it fought the game as the map went full screen, so the full-screen button stopped working.
 

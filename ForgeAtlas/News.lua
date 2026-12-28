@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.6.0", items = {
+    { tag = "NEW", title = "Ways to the next zone", text = "On a zone's map, an arrow sits on each border shared with a neighbouring zone, pointing out towards it, with the neighbour's name and level range. Click one to open that zone's map." },
+  } },
   { version = "1.5.6", items = {
     { tag = "FIXED", title = "The map forgetting its size", text = "With the Offhand addon installed, the windowed map went back to Offhand's size each time it opened. Forge Atlas now tells Offhand it looks after the map's size." },
   } },

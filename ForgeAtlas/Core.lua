@@ -48,6 +48,7 @@ local DEFAULTS = {
   cardCorner = "BOTTOMLEFT",
   cardBeside = true,    -- on the windowed map, dock the card beside the window when there's room
   scale = 1,            -- the windowed map's size (1 = the game's own)
+  exits = true,         -- arrows on a zone's borders to the zones next door
   questAreas = true,    -- quest areas as outlines in the quest's difficulty colour (not blue blobs)
   questRings = true,    -- a ring in that colour round each quest icon
   questCard = true,     -- the Forge quest popup
@@ -56,7 +57,7 @@ local DEFAULTS = {
   questLine = 0.07,     -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}

@@ -153,7 +153,8 @@ local function takePin(x, y)
   local p = pins[used]
   if not p then p = newPin(); pins[used] = p end
   p.x, p.y, p.enter, p.leave, p.node, p.click, p.hover, p.target, p.book = x, y, nil, nil, nil, nil, nil, nil, nil
-  p.label:SetText(""); p.sub:SetText(""); p:SetAlpha(1); p.marker = nil
+  p.label:SetText(""); p.sub:SetText(""); p:SetAlpha(1); p.marker = nil; p.exit = nil
+  if p.icon.SetRotation then p.icon:SetRotation(0) end
   p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
   p:Show()
   return p
@@ -494,6 +495,7 @@ function ns.RebuildPins()
       end
     end
   end
+  if ns.DrawExits then pcall(ns.DrawExits, mapID, kind) end       -- ways to the next zone (Exits.lua)
   if ns.DrawMarkers then pcall(ns.DrawMarkers, mapID, kind) end   -- your own markers (Markers.lua)
   ns.LayoutPins()
   if ns.DrawZones then pcall(ns.DrawZones, mapID, kind) end       -- zones that suit your level (Zones.lua)
