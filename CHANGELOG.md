@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.12.1] - 2026-12-28
+- "Use built-in ways" (settings and `/fatlas crossings builtin`): hand-placed zone arrows are put aside wherever a built-in spot exists; walked ones stay. "Bring my arrows back" or `/fatlas crossings mine` undoes it (#16).
+
 ## [1.12.0] - 2026-12-28
 - Built-in zone crossings (#16): `Data/Crossings.lua` is filled in for 56 pairs of neighbouring zones. Most come from Waypoint Tracker, out of Mapzeroth (both MIT, licences and credits added); 6 spots were crossed in the game with Forge Atlas. Order: your own spots, then these, then the guess. Spots not crossed yet are pale blue and say "not confirmed"; crossing there, or "This spot is right" in the right-click menu, makes them yours. Eight spots (four borders) where the source's two sides are over 200 yards apart are shown as a guess.
 - A second pass to the same neighbour still shows when you've only crossed the first.

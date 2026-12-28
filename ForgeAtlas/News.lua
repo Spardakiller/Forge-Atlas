@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.12.1", items = {
+    { tag = "NEW", title = "Use built-in ways", text = "Placed some zone arrows by hand before the built-in ones came along? Use built-in ways, in the settings under Getting there, puts yours aside and shows the built-in ones. You can bring yours back at any time." },
+  } },
   { version = "1.12.0", items = {
     { tag = "NEW", title = "Built-in ways between zones", text = "Most roads between zones are now on the map from the start. Gold arrows are exact, pale blue ones are built in but not confirmed, and faint ones are a guess. Cross on foot or mount and the arrow turns gold on the exact spot. Or right-click a pale blue one and choose This spot is right." },
     { tag = "NEW", title = "See what's still a guess", text = "Type /fatlas crossings for a count, and a list of the borders with no known crossing yet." },

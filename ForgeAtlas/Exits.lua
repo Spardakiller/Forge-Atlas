@@ -414,4 +414,41 @@ function ns.ReportCrossings()
     if #open > 0 then print("  Some of these borders are mountains or sea with no way across.") end
   end)
 end
+-- Use the built-in spots: the arrows you placed by hand are put aside wherever there's a built-in
+-- spot for that border (walked ones stay: the game measured those). They're kept, and
+-- /fatlas crossings mine brings them back.
+function ns.UseBuiltIn()
+  local db, n = ns.db, 0
+  local aside = type(db.crossingsAside) == "table" and db.crossingsAside or {}
+  for from, zone in pairs(type(db.crossings) == "table" and db.crossings or {}) do
+    for to, list in pairs(zone) do
+      local good
+      for _, s in ipairs((shipped(from) or {})[to] or {}) do if not s.rough then good = true end end
+      for i = #list, 1, -1 do
+        if good and list[i].hand then
+          aside[#aside + 1] = { from = from, to = to, spot = table.remove(list, i) }
+          n = n + 1
+        end
+      end
+    end
+  end
+  db.crossingsAside = aside
+  if n == 0 then ns.Say("none of your hand-placed arrows has a built-in one to use instead.")
+  else ns.Say(n .. (n == 1 and " hand-placed arrow" or " hand-placed arrows") .. " put aside: the built-in ones are used now. /fatlas crossings mine brings yours back.") end
+  if ns.Redraw then ns.Redraw() end
+end
+function ns.UseMine()
+  local db = ns.db
+  local aside = type(db.crossingsAside) == "table" and db.crossingsAside or {}
+  db.crossings = type(db.crossings) == "table" and db.crossings or {}
+  for _, a in ipairs(aside) do
+    local zone = db.crossings[a.from] or {}
+    db.crossings[a.from] = zone
+    zone[a.to] = zone[a.to] or {}
+    table.insert(zone[a.to], a.spot)
+  end
+  db.crossingsAside = nil
+  ns.Say(#aside > 0 and (#aside .. (#aside == 1 and " hand-placed arrow is back." or " hand-placed arrows are back.")) or "there are no hand-placed arrows put aside.")
+  if ns.Redraw then ns.Redraw() end
+end
 function ns.ForgetCrossings() ns.db.crossings = {}; if ns.Redraw then ns.Redraw() end end

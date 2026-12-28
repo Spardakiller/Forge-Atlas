@@ -56,6 +56,8 @@ local function build()
     function() return ns.db.arrowSize end, function(v) ns.Set("arrowSize", v) end)
   page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again; right-click it to rename it, give it a colour, share it in chat or remove it.")
   page:Toggle("Ways to the next zone", get("exits"), set("exits"), "On a zone's map, an arrow towards each neighbouring zone, with its name and levels. Click one to open that zone's map; right-click for the compass. Gold is exact: you crossed there or placed it. Pale blue is built in but not confirmed. Faint is a guess. Cross on foot or mount and the arrow turns gold on the exact spot.")
+  page:Buttons({ { "Use built-in ways", function() ns.UseBuiltIn() end }, { "Bring my arrows back", function() ns.UseMine() end } })
+  page:Note("Use built-in ways puts the zone arrows you placed by hand aside wherever there's a built-in one. Arrows you walked stay.")
   page:Toggle("Arrow to my corpse when I die", get("corpseArrow"), set("corpseArrow"), "While you're a ghost the arrow points to your corpse. It goes back to what it was pointing at once you're alive.")
   page:Note("Search: the Search button on the map finds a zone, dungeon, raid, flight master or one of your markers and jumps to it. /fatlas find scarlet does the same from chat.")
   page:Buttons({ { "Nearest flight master", function() if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end; ns.GuideNearestFlight() end },
@@ -133,7 +135,9 @@ SlashCmdList.FORGEATLAS = function(msg)
     if kind == "color" then kind = "colour" end
     if kind == "colour" or kind == "white" or kind == "game" then ns.Set("questTint", kind) end
     ns.Say("quest areas: " .. (ns.db.questTint or "colour") .. "  (/fatlas pic colour | white | game; point at a quest icon again to see it)")
-  elseif cmd == "crossings" then ns.ReportCrossings()
+  elseif cmd == "crossings" then
+    local which = (msg or ""):lower():match("^%S+%s+(%S+)")
+    if which == "builtin" then ns.UseBuiltIn() elseif which == "mine" then ns.UseMine() else ns.ReportCrossings() end
   elseif cmd == "forgetexits" then ns.ForgetCrossings(); ns.Say("the zone crossings you'd made are forgotten.")
   elseif cmd == "edge" then
     local pct = tonumber((msg or ""):match("(%d+)"))
@@ -153,6 +157,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  /fatlas find scarlet   jump to a zone, dungeon or flight master        /fatlas mark 45.2 61.8 Name   drop a marker        /fatlas handin   arrow to the nearest finished quest")
     print("  /fatlas tracked   only the quests you're tracking on the map, on or off")
     print("  /fatlas crossings   how many ways between zones are exact, built in or still a guess")
+    print("  /fatlas crossings builtin | mine   put your hand-placed arrows aside and use the built-in ones, or bring yours back")
     print("  /fatlas log   the Forge quest log beside the map on or off")
     print("  /fatlas questarrow | corpse   right-click quest arrow and the corpse arrow on or off")
     print("  /fatlas size 120   the map's size, 50 to 200 (per cent)")
