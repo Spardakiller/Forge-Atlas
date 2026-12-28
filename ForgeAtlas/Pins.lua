@@ -196,6 +196,7 @@ function ns.LayoutPins()
   if not (canvas and layer) then return end
   local cs = canvas:GetScale()
   if not cs or cs <= 0 then cs = 1 end
+  cs = cs * (ns.WindowScale and ns.WindowScale() or 1)   -- zoom, and how far the window itself is enlarged
   local w, h = canvas:GetWidth(), canvas:GetHeight()
   for i = 1, used do place(pins[i], cs, w, h) end
   for _, set in ipairs(lineSets) do
@@ -207,6 +208,7 @@ function placeOne(p)
   if not canvas then return end
   local cs = canvas:GetScale()
   if not cs or cs <= 0 then cs = 1 end
+  cs = cs * (ns.WindowScale and ns.WindowScale() or 1)   -- zoom, and how far the window itself is enlarged
   place(p, cs, canvas:GetWidth(), canvas:GetHeight())
 end
 

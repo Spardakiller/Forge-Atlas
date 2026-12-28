@@ -139,6 +139,7 @@ end
 function ns.ToggleSearch(anchor)
   if box and box:IsShown() then close(); return end
   if not box then make(anchor or ForgeAtlasBar or WorldMapFrame) end
+  box:SetScale(1 / (ns.WindowScale and ns.WindowScale() or 1))
   box:Show(); box.edit:SetText(""); box.edit:SetFocus(); fill()
 end
 -- /fatlas find <words>: straight to the top result

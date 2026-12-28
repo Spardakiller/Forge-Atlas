@@ -465,6 +465,7 @@ local function showCard(pin)
   local id = num(pin.questID)
   if not (id and fillCard(id)) then if card then card:Hide() end; return end
   -- up and to the right of the icon, at the same size on screen however far the map is zoomed
+  card:SetScale(1 / (ns.WindowScale and ns.WindowScale() or 1))
   card:ClearAllPoints(); card:SetPoint("BOTTOMLEFT", pin, "TOPRIGHT", 4, 4)
   card:Show()
 end

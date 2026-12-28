@@ -340,7 +340,7 @@ local function fit()
   local scroll = ns.Scroll()
   local sw = scroll and scroll:GetWidth() or 0
   if sw <= 0 then return 1 end
-  return math.max(SMALLEST, math.min(1, sw / FULL_AT))
+  return math.max(SMALLEST, math.min(1, sw / FULL_AT)) / (ns.WindowScale and ns.WindowScale() or 1)
 end
 local function dock()
   local map = WorldMapFrame

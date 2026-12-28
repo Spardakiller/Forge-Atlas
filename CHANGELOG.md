@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.6.5] - 2026-12-28
+- Fixed: with Offhand, an enlarged windowed map carried its scale into full screen (cropped, oversized). The scale is set to 1 while maximised and handed back to Offhand when windowed again.
+- Fixed: enlarging the windowed map magnified our icons, labels, bar and cards with it. They now counter-scale by the window's enlargement (never when full screen, never for a window at or below normal size).
+
 ## [1.6.4] - 2026-12-28
 - Fixed: with Offhand installed the map opened oversized across both screens in combat. The 1.5.6 scale-owner registration is removed; when Offhand is running Forge Atlas no longer sizes or places the map itself, and the grip and size setting write to Offhand's own map scale.
 

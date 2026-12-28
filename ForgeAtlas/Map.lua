@@ -432,10 +432,27 @@ end
 ns.offhandScale = offhand
 local function canChange() return not (InCombatLockdown and InCombatLockdown()) or not (map.IsProtected and map:IsProtected()) end
 local function maximized() return map.IsMaximized and map:IsMaximized() and true or false end
+local windowedScale        -- the windowed size set aside while the map is full screen (Offhand only)
 function ns.ApplyScale()
   if not map then return end
   if grip then grip:SetShown(not maximized()) end
-  if offhand() then return end                       -- Offhand sizes and places the map: leave it be
+  local S = offhand()
+  if S then
+    -- Offhand sizes and places the windowed map. The one thing it leaves alone is full screen, and
+    -- the game lays the full-screen map out expecting the window to be at its plain size (1). An
+    -- enlarged window carried into full screen is far too big and the map is cropped, so the
+    -- enlargement is taken off while it's full screen and handed back to Offhand afterwards.
+    if not canChange() then scaleRetry = true; return end
+    local cur = map:GetScale()
+    if not cur or ns.IsSecret(cur) then return end
+    if maximized() then
+      if math.abs(cur - 1) > 0.0001 then windowedScale = cur; map:SetScale(1) end
+    elseif windowedScale then
+      local ok, done = pcall(S.Set, S, windowedScale)
+      if ok and done then windowedScale = nil else scaleRetry = true end
+    end
+    return
+  end
   if not canChange() then scaleRetry = true; return end
   local cur = map:GetScale()
   if not cur or ns.IsSecret(cur) then return end
@@ -539,10 +556,27 @@ end
 -- zone map everything is drawn afresh, when you zoom the icons are put back at their size, and
 -- the coordinates are read 20 times a second.
 ---------------------------------------------------------------------------------------
-local lastMap, lastScale, lastW, since = nil, nil, nil, 0
+-- How much bigger than normal the windowed map has been made (1 = normal size or smaller, and
+-- always 1 when it's full screen). Making the window bigger magnifies everything inside it, so the
+-- icons, their names, the bar and the cards are shrunk by this much to stay their usual size on
+-- screen: a bigger map then shows more room round them, not just bigger icons.
+function ns.WindowScale()
+  if not map or (map.IsMaximized and map:IsMaximized()) then return 1 end
+  local eff, ui = map:GetEffectiveScale(), UIParent:GetEffectiveScale()
+  if not eff or not ui or ui <= 0 or ns.IsSecret(eff) then return 1 end
+  return math.max(1, math.min(2.5, eff / ui))
+end
+local lastMap, lastScale, lastW, lastWin, since = nil, nil, nil, nil, 0
 local function tick(_, elapsed)
   if not canvas then return end
   local id, sc, w = ns.MapID(), canvas:GetScale(), canvas:GetWidth()
+  local win = ns.WindowScale()
+  if win ~= lastWin then                           -- the window was resized: keep our things their usual size
+    lastWin = win
+    if bar then bar:SetScale(1 / win) end
+    if ns.LayoutPins then ns.LayoutPins() end
+    if ns.RefreshCard then ns.RefreshCard() end
+  end
   if id ~= lastMap then
     lastMap, lastScale, lastW = id, sc, w
     local info = id and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
