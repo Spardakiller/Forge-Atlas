@@ -4,7 +4,7 @@ local ADDON, ns = ...
 
 local CHANGES = {
   { version = "1.5.6", items = {
-    { tag = "FIXED", title = "The map forgetting its size", text = "With the Offhand addon installed, the windowed map went back to Offhand's size each time it opened. Forge Atlas now tells Offhand it looks after the map's size, and puts its own size back if anything else changes it." },
+    { tag = "FIXED", title = "The map forgetting its size", text = "With the Offhand addon installed, the windowed map went back to Offhand's size each time it opened. Forge Atlas now tells Offhand it looks after the map's size." },
   } },
   { version = "1.5.5", items = {
     { tag = "FIXED", title = "Right-click a quest icon", text = "Right-clicking a quest icon now sets the arrow and keeps you on the same map. Before, the map stepped out to the bigger map and no arrow was set." },

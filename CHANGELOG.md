@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.5.7] - 2026-12-28
+- Removed the 1.5.6 safety net that re-applied the map size every moment: it fought the game as the map went full screen, so the full-screen button stopped working.
+
 ## [1.5.6] - 2026-12-28
 - Fixed: the windowed map lost its size when Offhand was installed (Offhand re-applied its own map scale on open). Forge Atlas registers with Offhand's bridge API as the map's scale owner, and re-applies its size if another addon changes it. `/fatlas status` shows the map size and the Offhand state.
 
