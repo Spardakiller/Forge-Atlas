@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.6.1] - 2026-12-28
+- Zone arrows learn the real crossings: crossing a border on foot or mount records the exact spot (account-wide, both zones' maps); learned arrows are bright and can be followed with the compass (right-click), guessed ones are faint. Flight paths, boats and teleports are not counted. `/fatlas forgetexits` clears them.
+
 ## [1.6.0] - 2026-12-28
 - Ways to the next zone: arrows on a zone map's borders pointing to each neighbouring zone, with name and level range; click to open that map. Worked out from the game's own zone areas (no stored data). Switch in settings and the Layers menu; `/fatlas exits`.
 

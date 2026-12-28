@@ -47,7 +47,7 @@ local function build()
   page:Section("Getting there")
   page:Note("Flight planner: on the map, click one flight master and then another for the route, its stops, cost and time. Arrow: right-click a flight master, dungeon or dock and an arrow on your screen points the way. Drag the arrow to move it; right-click it to put it away.")
   page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again; right-click it to rename it, give it a colour, share it in chat or remove it.")
-  page:Toggle("Ways to the next zone", get("exits"), set("exits"), "On a zone's map, an arrow on each border shared with a neighbouring zone, with its name and levels. Click one to open that zone's map. It marks where the zones meet, which isn't always the exact road.")
+  page:Toggle("Ways to the next zone", get("exits"), set("exits"), "On a zone's map, an arrow towards each neighbouring zone, with its name and levels. Click one to open that zone's map. A faint arrow is a rough guess; once you've crossed on foot or mount it turns bright and sits on the exact spot, and a right-click leads you there.")
   page:Toggle("Arrow to my corpse when I die", get("corpseArrow"), set("corpseArrow"), "While you're a ghost the arrow points to your corpse. It goes back to what it was pointing at once you're alive.")
   page:Note("Search: the Search button on the map finds a zone, dungeon, raid, flight master or one of your markers and jumps to it. /fatlas find scarlet does the same from chat.")
   page:Buttons({ { "Nearest flight master", function() if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end; ns.GuideNearestFlight() end },
@@ -124,6 +124,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     if kind == "color" then kind = "colour" end
     if kind == "colour" or kind == "white" or kind == "game" then ns.Set("questTint", kind) end
     ns.Say("quest areas: " .. (ns.db.questTint or "colour") .. "  (/fatlas pic colour | white | game; point at a quest icon again to see it)")
+  elseif cmd == "forgetexits" then ns.ForgetCrossings(); ns.Say("the zone crossings you'd made are forgotten.")
   elseif cmd == "edge" then
     local pct = tonumber((msg or ""):match("(%d+)"))
     if pct then ns.Set("questLine", math.max(1, math.min(100, pct)) / 100) end

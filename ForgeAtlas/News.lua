@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.6.1", items = {
+    { tag = "IMPROVED", title = "Zone arrows that learn", text = "A faint arrow is a rough guess at where two zones meet. Walk or ride across a border once and the arrow turns bright and moves to the exact spot, for all your characters. Right-click a bright one and the compass leads you there." },
+  } },
   { version = "1.6.0", items = {
     { tag = "NEW", title = "Ways to the next zone", text = "On a zone's map, an arrow sits on each border shared with a neighbouring zone, pointing out towards it, with the neighbour's name and level range. Click one to open that zone's map." },
   } },
