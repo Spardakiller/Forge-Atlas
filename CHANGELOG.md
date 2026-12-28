@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.5.2] - 2026-12-28
+- Quest outline drawn with the game's own plain white picture (the area-drawer shows addon pictures it can't read as bright green); the wash inside is tried as a .tga named with its file type. `/fatlas pic tga | blp | white | game` for testing.
+
 ## [1.5.1] - 2026-12-28
 - Fixed: quest outlines were far too thick and drew in the game's "missing picture" green: the area colours are now BLP files (the only format the game's area-drawer loads) and the line is about a sixth of the width.
 - Quest popup: shorter difficulty wording so the line under the name isn't cut off.

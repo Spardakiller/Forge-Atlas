@@ -26,7 +26,7 @@ local BANDS = {
   green  = { 0.38, 0.90, 0.44, "Easy" },
   grey   = { 0.78, 0.78, 0.80, "Too easy, no experience" },
 }
-local FILL_ALPHA, EDGE_ALPHA = 40, 235           -- out of 255: a faint wash, a firm line
+local FILL_ALPHA, EDGE_ALPHA = 36, 225           -- out of 255: a faint wash, a firm line
 local TEXT = { 0.96, 0.94, 0.90 }
 local MUTED = U.MUTED or { 0.74, 0.71, 0.66 }
 local DONE = { 0.40, 0.90, 0.46 }
@@ -155,8 +155,16 @@ local function edgeWidth()
   return s * (num(ns.db.questLine) or 0.07)
 end
 local function restyle(blob, b)
-  blob:SetFillTexture(MEDIA .. "Quest_Fill_" .. b)
-  blob:SetBorderTexture(MEDIA .. "Quest_Edge_" .. b)
+  -- The game's area-drawer is fussy about pictures: ones it can't read come out bright green.
+  -- So the line is a plain white picture that ships with the game, and the wash inside is ours,
+  -- named with its file type. /fatlas pic tga | blp | white | game switches the wash for testing.
+  local pic = ns.db.questPic or "tga"
+  if pic == "game" then
+    blob:SetFillTexture("Interface\\WorldMap\\UI-QuestBlob-Inside"); blob:SetBorderTexture("Interface\\WorldMap\\UI-QuestBlob-Outside")
+  else
+    blob:SetFillTexture(pic == "white" and "Interface\\Buttons\\WHITE8X8" or (MEDIA .. "Quest_Fill_" .. b .. "." .. pic))
+    blob:SetBorderTexture("Interface\\Buttons\\WHITE8X8")
+  end
   blob:SetFillAlpha(FILL_ALPHA); blob:SetBorderAlpha(EDGE_ALPHA)
   if blob.SetBorderScalar then blob:SetBorderScalar(edgeWidth()) end
   styled[blob] = b

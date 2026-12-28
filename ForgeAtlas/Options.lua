@@ -115,6 +115,10 @@ SlashCmdList.FORGEATLAS = function(msg)
     local px, py, name = (msg or ""):match("^%S+%s+([%d%.]+)[%s,]+([%d%.]+)%s*(.*)$")
     ns.MarkAt(tonumber(px), tonumber(py), name)
   elseif cmd == "handin" then ns.GuideNearestHandIn()
+  elseif cmd == "pic" then
+    local kind = (msg or ""):lower():match("^%S+%s+(%a+)")
+    if kind == "tga" or kind == "blp" or kind == "white" or kind == "game" then ns.Set("questPic", kind) end
+    ns.Say("quest area picture: " .. (ns.db.questPic or "tga") .. "  (/fatlas pic tga | blp | white | game; point at a quest icon again to see it)")
   elseif cmd == "edge" then
     local pct = tonumber((msg or ""):match("(%d+)"))
     if pct then ns.Set("questLine", math.max(1, math.min(100, pct)) / 100) end
