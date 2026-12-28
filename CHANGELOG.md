@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.5.5] - 2026-12-28
+- Fixed: right-clicking a quest icon did nothing but zoom the map out (the icon never receives the click). The mouse button is now watched directly, the arrow is set, and the map is put back.
+
 ## [1.5.4] - 2026-12-28
 - Quest areas coloured by difficulty using the game's own plain colour pictures (addon pictures are refused by the area-drawer); white fallback where a picture is missing; Outline colour choice in settings; `/fatlas pic colour | white | game`.
 

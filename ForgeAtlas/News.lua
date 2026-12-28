@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.5.5", items = {
+    { tag = "FIXED", title = "Right-click a quest icon", text = "Right-clicking a quest icon now sets the arrow and keeps you on the same map. Before, the map stepped out to the bigger map and no arrow was set." },
+  } },
   { version = "1.5.4", items = {
     { tag = "IMPROVED", title = "Quest areas in difficulty colours", text = "The outline and wash over a quest's area take the quest's colour for your level: red, yellow-orange, green or grey. White is a choice in settings." },
   } },

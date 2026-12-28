@@ -257,21 +257,15 @@ end
 -- Icons: a ring in the quest's colour round each one
 ---------------------------------------------------------------------------------------
 local rings = setmetatable({}, { __mode = "k" })
-local clicky = setmetatable({}, { __mode = "k" })
 local hovered
 -- QuestRing.tga holds 16 arcs in a 4 x 4 grid: cell k is k sixteenths of a circle from the top
 local function cell(tex, k)
   local col, row = (k - 1) % 4, math.floor((k - 1) / 4)
   tex:SetTexCoord(col / 4, (col + 1) / 4, row / 4, (row + 1) / 4)
 end
-local onPinClick
 local function paintRings()
   for i = 1, #questPins do
     local pin = questPins[i]
-    if not clicky[pin] and pin.HookScript then
-      clicky[pin] = true
-      pcall(pin.HookScript, pin, "OnMouseUp", function(self, button) pcall(onPinClick, self, button) end)
-    end
     local ring = rings[pin]
     if ns.db.questRings then
       if not ring then
@@ -334,8 +328,26 @@ local function guidePin(pin, quiet)
   if not quiet then ns.Say("arrow set to " .. (title or "that quest") .. (complete and " (ready to hand in)." or ".")) end
   return true
 end
-onPinClick = function(pin, button)
-  if button == "RightButton" and ns.db and ns.db.questCompass then guidePin(pin) end
+-- The game's quest icons never hear a right-click: the map takes it and steps out to the bigger
+-- map. So the loop below watches the mouse button itself. When it goes down over a quest icon
+-- the arrow is set, and once the map has stepped out it is put straight back where you were.
+local rightDown, putBack
+local function watchRightClick(over, elapsed)
+  local down = IsMouseButtonDown and IsMouseButtonDown("RightButton") and true or false
+  if down and not rightDown and over and ns.db.questCompass then
+    local mapID = ns.MapID()
+    if guidePin(over) and mapID then putBack = { map = mapID, t = 0 } end
+  end
+  rightDown = down
+  if putBack and not down then
+    putBack.t = putBack.t + (elapsed or 0)
+    if ns.MapID() ~= putBack.map then
+      if WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, putBack.map) end
+      putBack = nil
+    elseif putBack.t > 0.5 then
+      putBack = nil
+    end
+  end
 end
 -- the nearest quest on the open map that's ready to hand in
 function ns.GuideNearestHandIn()
@@ -465,12 +477,13 @@ local function tick(_, elapsed)
   if not ns.db then return end
   since = since + (elapsed or 0); refresh = refresh + (elapsed or 0)
   local over
-  if ns.db.questCard or ns.db.questRings then
+  if ns.db.questCard or ns.db.questRings or ns.db.questCompass then
     for i = 1, #questPins do
       local pin = questPins[i]
       if pin:IsVisible() and pin:IsMouseOver() then over = pin; break end
     end
   end
+  watchRightClick(over, elapsed)
   local changed = over ~= hovered
   hovered = over
   if since >= 0.4 or changed then
