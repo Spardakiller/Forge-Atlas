@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.13.0] - 2026-12-28
+- The page for one quest, beside the map, has the quest log's look (#25): Forge frame, suite font, light text on dark, level and tag at the top, a bar behind each goal, rewards on a dark plate, flat buttons. It's still the game's own page: its art is made see-through and its text restyled, and the text it shares with the quest giver window is put back whenever another window takes it. Same switch as the quest log. New file `QuestPage.lua`: restart the game fully.
+
 ## [1.12.1] - 2026-12-28
 - "Use built-in ways" (settings and `/fatlas crossings builtin`): hand-placed zone arrows are put aside wherever a built-in spot exists; walked ones stay. "Bring my arrows back" or `/fatlas crossings mine` undoes it (#16).
 

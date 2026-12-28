@@ -36,7 +36,7 @@ local function build()
   page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
   page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
   page:Section("Quests")
-  page:Toggle("Forge quest log", get("questLog"), set("questLog"), "The quest log beside the map looks like the Forge quest tracker: levels, XP and progress at a glance. Clicks and right-click menus are the game's own. Off: the game's look.")
+  page:Toggle("Forge quest log", get("questLog"), set("questLog"), "The quest log beside the map looks like the Forge quest tracker: levels, XP and progress at a glance. The page that opens when you click a quest matches. Clicks and right-click menus are the game's own. Off: the game's look.")
   page:Choice("Quest log size", { { 0.5, "50%" }, { 0.65, "65%" }, { 0.8, "80%" }, { 1, "100%" } },
     function() return ns.db.logSize end, function(v) ns.SetLogSize(v) end)
   page:Note("Or drag the bar between the map and the quest log: the smaller the log, the bigger the map (right-click the bar to reset). 100% is the game's own size.")
@@ -115,6 +115,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     end
     print("  map size " .. tostring(ns.db.scale) .. ", window scale now " .. tostring(WorldMapFrame and WorldMapFrame:GetScale()) .. ", Offhand: " .. ((ns.offhandScale and ns.offhandScale()) and "sizes the map (Forge Atlas hands it your size)" or "not running"))
     if ns.QuestLogReport then print("  quest log: " .. tostring(ns.QuestLogReport().state)) end
+    if ns.QuestPageReport then print("  quest page: " .. tostring(ns.QuestPageReport().state)) end
     local q = ns.QuestReport and ns.QuestReport()
     if q then
       local kinds = {}

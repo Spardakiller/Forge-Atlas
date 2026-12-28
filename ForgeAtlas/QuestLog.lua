@@ -64,6 +64,7 @@ local function tagOf(id, info)
   if group and group > 1 and (not name or name == "Group") then name = "Group " .. group end
   return name
 end
+ns.QuestLevelRGB, ns.QuestTag = levelRGB, tagOf      -- shared with the page for one quest (QuestPage.lua)
 -- how many quests a zone's line stands for, and their XP: everything up to the next zone line
 local function zoneSum(index)
   local n, xp = 0, 0

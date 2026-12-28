@@ -11,6 +11,7 @@
 --   Zones.lua    a glow on the zones that suit your level
 --   Quests.lua   quest areas as outlines in difficulty colours, rings on quest icons, the quest popup
 --   QuestLog.lua the quest log beside the map, drawn like the Forge UI quest tracker
+--   QuestPage.lua the page for one quest, in the same look
 --   Map.lua      the Forge frame round the map, and the bar along the bottom: your coordinates,
 --                the cursor's, the zone's levels and how many flight masters you've learned
 -- This file: settings, what's remembered for each character, and the helpers the others share.
@@ -117,5 +118,6 @@ f:SetScript("OnEvent", function(self, event, name)
     if ns.StartQuests then ns.StartQuests() end
     if ns.StartExits then ns.StartExits() end
     if ns.StartQuestLog then ns.StartQuestLog() end
+    if ns.StartQuestPage then ns.StartQuestPage() end
   end
 end)

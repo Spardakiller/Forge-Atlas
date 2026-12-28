@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.13.0", items = {
+    { tag = "IMPROVED", title = "The quest page matches the log", text = "Click a quest and its page now has the Forge look too: light text on dark, the quest's level and type at the top, a bar behind each goal for how far you are, and tidy rewards. The buttons, tooltips and scrolling work as before." },
+  } },
   { version = "1.12.1", items = {
     { tag = "NEW", title = "Use built-in ways", text = "Placed some zone arrows by hand before the built-in ones came along? Use built-in ways, in the settings under Getting there, puts yours aside and shows the built-in ones. You can bring yours back at any time." },
   } },

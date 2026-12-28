@@ -843,7 +843,7 @@ function ns.Apply(key)
   if ns.HideGameFlights then ns.HideGameFlights() end
   if ns.RefreshReveal then ns.RefreshReveal() end
   if ns.RefreshQuests then ns.RefreshQuests() end
-  if (key == nil or key == "questLog") and ns.RefreshQuestLog then ns.RefreshQuestLog() end
+  if (key == nil or key == "questLog") and ns.RefreshQuestLog then ns.RefreshQuestLog(); ns.RefreshQuestPage() end
   ns.Redraw()
   if ns.RefreshOptions then ns.RefreshOptions() end
 end
