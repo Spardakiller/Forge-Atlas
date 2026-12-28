@@ -445,6 +445,21 @@ function ns.ApplyScale()
     end
   end
 end
+-- Offhand (the two-screen addon) also sizes the windowed map, to its own saved size, each time the
+-- map opens: that put ours back to its size after every resize. Offhand has an official way for
+-- another addon to say "the map's size is mine" (its bridge list, role map.scaleOwner), and it
+-- then leaves the size alone. Its placing of the window, and everything else it does, is untouched.
+local function tellOffhand()
+  local O = rawget(_G, "Offhand")
+  local API = type(O) == "table" and O.API
+  if type(API) ~= "table" or type(API.RegisterBridge) ~= "function" or API.BRIDGE_CONTRACT == nil then return end
+  local ok, done, why = pcall(API.RegisterBridge, "ForgeAtlas", {
+    contract = API.BRIDGE_CONTRACT,
+    addons = { "ForgeAtlas" },
+    data = { ownership = { { role = "map.scaleOwner", name = "Forge Atlas", detect = { loaded = "ForgeAtlas" } } } },
+  })
+  ns.offhand = (ok and done) and "size handed to Forge Atlas" or ("not registered: " .. tostring(why or done))
+end
 function ns.SetScale(v)
   v = tonumber(v) or 1
   v = math.max(MIN_SCALE, math.min(MAX_SCALE, math.floor(v * 100 + 0.5) / 100))
@@ -520,6 +535,11 @@ local function tick(_, elapsed)
   if since >= 0.05 then
     since = 0
     if bar and bar:IsShown() then updateCoords() end
+    -- if anything else has changed the windowed map's size since we set it, put ours back
+    if (ns.db.scale or 1) ~= 1 and baseScale and not maximized() then
+      local cur = map:GetScale()
+      if cur and not ns.IsSecret(cur) and math.abs(cur - baseScale * ns.db.scale) > 0.0001 then ns.ApplyScale() end
+    end
   end
 end
 function ns.Redraw() lastMap = nil end      -- draw everything afresh on the next frame
@@ -560,6 +580,7 @@ function ns.StartMap()
     if C_Timer and C_Timer.After then C_Timer.After(0, function() if map:IsShown() then ns.ApplyScale() end end) end
   end)
   buildGrip()
+  pcall(tellOffhand)
   if map.SynchronizeDisplayState then hooksecurefunc(map, "SynchronizeDisplayState", function() ns.ApplyScale() end) end
   -- a size change asked for mid-fight is made when the fight ends; a new fishing skill recolours the bar
   local ev = CreateFrame("Frame")

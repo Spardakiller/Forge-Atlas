@@ -102,6 +102,7 @@ SlashCmdList.FORGEATLAS = function(msg)
         .. ", suit your level " .. tostring(z.suit) .. ", outlines " .. tostring(z.outlines) .. ", soft glows " .. tostring(z.soft))
       print("  outline sample (file / atlas): " .. tostring(z.sample) .. (z.why and ("; note: " .. z.why) or ""))
     end
+    print("  map size " .. tostring(ns.db.scale) .. ", window scale now " .. tostring(WorldMapFrame and WorldMapFrame:GetScale()) .. ", Offhand: " .. tostring(ns.offhand or "not found"))
     local q = ns.QuestReport and ns.QuestReport()
     if q then
       local kinds = {}

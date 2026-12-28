@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.5.6] - 2026-12-28
+- Fixed: the windowed map lost its size when Offhand was installed (Offhand re-applied its own map scale on open). Forge Atlas registers with Offhand's bridge API as the map's scale owner, and re-applies its size if another addon changes it. `/fatlas status` shows the map size and the Offhand state.
+
 ## [1.5.5] - 2026-12-28
 - Fixed: right-clicking a quest icon did nothing but zoom the map out (the icon never receives the click). The mouse button is now watched directly, the arrow is set, and the map is put back.
 
