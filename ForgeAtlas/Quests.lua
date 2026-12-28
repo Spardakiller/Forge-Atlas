@@ -7,6 +7,8 @@
 --           that's ready to hand in gets a full green ring.
 --   Arrow   right-click a quest icon and the arrow on your screen leads you there (for a finished
 --           quest the game puts the icon where you hand it in, so that's where it leads).
+--   Icons   the game's quest markers get a clean dark disc of ours over them: three dots while a
+--           quest is in progress, a tick when it's ready to hand in.
 --   Popup   point at a quest icon for a Forge card: name, level, how hard it is for you (in words
 --           as well as colour), and each objective with a progress bar.
 --
@@ -263,36 +265,66 @@ local function cell(tex, k)
   local col, row = (k - 1) % 4, math.floor((k - 1) / 4)
   tex:SetTexCoord(col / 4, (col + 1) / 4, row / 4, (row + 1) / 4)
 end
+-- The modern icon: our own dark disc laid over the game's quest marker, with a tick (ready to hand
+-- in) or three dots (in progress) in the middle and the progress ring round the edge. It sits on
+-- a small frame of ours on top of the game's marker and takes no clicks, so the marker underneath
+-- still works exactly as before: click, shift-click and hover are all the game's own.
+local function art(pin)
+  local r = rings[pin]
+  if r then return r end
+  local f = CreateFrame("Frame", nil, pin)
+  f:SetAllPoints(pin); f:EnableMouse(false)
+  r = { frame = f,
+    shade = f:CreateTexture(nil, "BACKGROUND"), disc = f:CreateTexture(nil, "BORDER"), glyph = f:CreateTexture(nil, "ARTWORK"),
+    base = f:CreateTexture(nil, "OVERLAY", nil, 6), arc = f:CreateTexture(nil, "OVERLAY", nil, 7) }
+  r.shade:SetTexture(MEDIA .. "Disc"); r.shade:SetPoint("CENTER", 0, -1.5); r.shade:SetVertexColor(0, 0, 0, 0.5)
+  r.disc:SetTexture(MEDIA .. "Disc"); r.disc:SetPoint("CENTER")
+  r.glyph:SetTexture(MEDIA .. "QuestGlyph"); r.glyph:SetPoint("CENTER")
+  r.base:SetTexture(MEDIA .. "QuestRing"); r.base:SetPoint("CENTER"); cell(r.base, 16)
+  r.arc:SetTexture(MEDIA .. "QuestRing"); r.arc:SetPoint("CENTER")
+  rings[pin] = r
+  return r
+end
 local function paintRings()
   for i = 1, #questPins do
     local pin = questPins[i]
-    local ring = rings[pin]
-    if ns.db.questRings then
-      if not ring then
-        ring = { base = pin:CreateTexture(nil, "OVERLAY", nil, 6), arc = pin:CreateTexture(nil, "OVERLAY", nil, 7) }
-        ring.base:SetTexture(MEDIA .. "QuestRing"); ring.base:SetPoint("CENTER"); cell(ring.base, 16)
-        ring.arc:SetTexture(MEDIA .. "QuestRing"); ring.arc:SetPoint("CENTER")
-        rings[pin] = ring
-      end
+    local icons, ringsOn = ns.db.questIcons, ns.db.questRings
+    if icons or ringsOn then
+      local r = art(pin)
+      r.frame:SetFrameLevel((num(pin:GetFrameLevel()) or 1) + 20); r.frame:Show()
       local id = num(pin.questID) or 0
       local _, level, complete = facts(id)
       local c = complete and DONE or BANDS[band(level)]
       local part = (not complete) and progress(objectives(id)) or nil
-      local w = (num(pin:GetWidth()) or 24) * ((pin == hovered) and 1.75 or 1.55)
-      ring.base:SetSize(w, w); ring.arc:SetSize(w, w)
-      ring.base:SetVertexColor(c[1], c[2], c[3]); ring.arc:SetVertexColor(c[1], c[2], c[3])
+      local over = pin == hovered
+      local pw = num(pin:GetWidth()) or 24
+      local w = pw * (over and 1.75 or 1.55)
+      r.base:SetSize(w, w); r.arc:SetSize(w, w)
+      r.base:SetVertexColor(c[1], c[2], c[3]); r.arc:SetVertexColor(c[1], c[2], c[3])
       if part and part < 1 then
         -- part done: a faint full ring with a bright arc for what's done so far
         local k = math.floor(part * 16 + 0.5)
         if part > 0 and k < 1 then k = 1 end
         if k > 15 then k = 15 end
-        ring.base:SetAlpha(0.38); ring.base:Show()
-        if k >= 1 then cell(ring.arc, k); ring.arc:SetAlpha(1); ring.arc:Show() else ring.arc:Hide() end
+        r.base:SetAlpha(icons and 0.30 or 0.38); r.base:Show()
+        if k >= 1 then cell(r.arc, k); r.arc:SetAlpha(1); r.arc:Show() else r.arc:Hide() end
       else
-        ring.base:SetAlpha(1); ring.base:Show(); ring.arc:Hide()
+        r.base:SetAlpha(1); r.base:Show(); r.arc:Hide()
       end
-    elseif ring then
-      ring.base:Hide(); ring.arc:Hide()
+      if icons then
+        local d = w * 0.86                               -- the disc reaches just under the ring
+        r.shade:SetSize(d * 1.12, d * 1.12); r.shade:Show()
+        r.disc:SetSize(d, d); r.disc:Show()
+        if over then r.disc:SetVertexColor(0.16, 0.15, 0.14, 1) else r.disc:SetVertexColor(0.07, 0.07, 0.08, 1) end
+        r.glyph:Show()                                   -- the sheet is two squares side by side
+        if complete then r.glyph:SetTexCoord(0, 0.5, 0, 1) else r.glyph:SetTexCoord(0.5, 1, 0, 1) end
+        r.glyph:SetSize(d * 0.74, d * 0.74)
+        r.glyph:SetVertexColor(c[1], c[2], c[3])
+      else
+        r.shade:Hide(); r.disc:Hide(); r.glyph:Hide()
+      end
+    elseif rings[pin] then
+      rings[pin].frame:Hide()
     end
   end
 end
@@ -478,7 +510,7 @@ local function tick(_, elapsed)
   if not ns.db then return end
   since = since + (elapsed or 0); refresh = refresh + (elapsed or 0)
   local over
-  if ns.db.questCard or ns.db.questRings or ns.db.questCompass then
+  if ns.db.questCard or ns.db.questRings or ns.db.questIcons or ns.db.questCompass then
     for i = 1, #questPins do
       local pin = questPins[i]
       if pin:IsVisible() and pin:IsMouseOver() then over = pin; break end

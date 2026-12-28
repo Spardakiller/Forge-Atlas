@@ -37,6 +37,7 @@ local function build()
   page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
   page:Section("Quests")
   page:Toggle("Quest areas as fine outlines", get("questAreas"), set("questAreas"), "A fine outline with a faint wash, in the quest's difficulty colour, in place of the game's solid blue area, so the map stays readable underneath.")
+  page:Toggle("Modern quest icons", get("questIcons"), set("questIcons"), "A clean dark icon over each of the game's quest markers: three dots while the quest is in progress, a tick when it's ready to hand in, coloured for how hard it is for you.")
   page:Toggle("Difficulty rings on quest icons", get("questRings"), set("questRings"), "Red, orange, yellow, green or grey for your level: the same colours as the quest log.")
   page:Toggle("Forge quest popup", get("questCard"), set("questCard"), "Point at a quest icon for its name, level, how hard it is for you and a progress bar for each objective.")
   page:Toggle("Right-click a quest icon for the arrow", get("questCompass"), set("questCompass"), "The arrow on your screen leads you to the quest. For a quest that's ready, the game puts its icon where you hand it in.")
@@ -79,7 +80,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")

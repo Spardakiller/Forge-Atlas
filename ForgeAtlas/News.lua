@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.7.0", items = {
+    { tag = "NEW", title = "Modern quest icons", text = "The game's quest markers get a clean dark icon of ours: three dots while a quest is in progress, a tick when it's ready to hand in, in the quest's difficulty colour, with the progress ring round the edge." },
+  } },
   { version = "1.6.5", items = {
     { tag = "FIXED", title = "Full screen after resizing", text = "With Offhand installed, an enlarged windowed map went into full screen far too big, with the map cropped. Full screen now always opens at its proper size and the windowed size comes back afterwards." },
     { tag = "FIXED", title = "A bigger map, not bigger icons", text = "When the windowed map is made larger, the icons, their names, the bar and the cards now stay their usual size, so a bigger map gives you more room to see." },

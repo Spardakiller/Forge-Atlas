@@ -333,6 +333,7 @@ local function layersMenu(anchor)
     { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click)", fn = flip("markersOn") },
     { text = "Quests", title = true },
     { text = "Area outlines: " .. (ns.db.questAreas and "on" or "off"), fn = flip("questAreas") },
+    { text = "Modern icons: " .. (ns.db.questIcons and "on" or "off"), fn = flip("questIcons") },
     { text = "Progress rings: " .. (ns.db.questRings and "on" or "off"), fn = flip("questRings") },
     { text = "Quest popup: " .. (ns.db.questCard and "on" or "off"), fn = flip("questCard") },
     { text = "Arrow to the nearest hand-in", fn = function() if ns.GuideNearestHandIn then ns.GuideNearestHandIn() end end },

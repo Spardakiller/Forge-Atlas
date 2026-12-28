@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.7.0] - 2026-12-28
+- Modern quest icons: our own dark disc, glyph (three dots in progress, tick when ready) and progress ring drawn on a non-clickable frame over each of the game's quest markers. Switch in settings and the Layers menu; `/fatlas icons`.
+
 ## [1.6.5] - 2026-12-28
 - Fixed: with Offhand, an enlarged windowed map carried its scale into full screen (cropped, oversized). The scale is set to 1 while maximised and handed back to Offhand when windowed again.
 - Fixed: enlarging the windowed map magnified our icons, labels, bar and cards with it. They now counter-scale by the window's enlargement (never when full screen, never for a window at or below normal size).
