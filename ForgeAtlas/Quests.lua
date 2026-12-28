@@ -26,7 +26,7 @@ local BANDS = {
   green  = { 0.38, 0.90, 0.44, "Easy" },
   grey   = { 0.78, 0.78, 0.80, "Too easy, no experience" },
 }
-local FILL_ALPHA, EDGE_ALPHA = 36, 225           -- out of 255: a faint wash, a firm line
+local FILL_ALPHA, EDGE_ALPHA = 30, 215           -- out of 255: a faint wash, a firm line
 local TEXT = { 0.96, 0.94, 0.90 }
 local MUTED = U.MUTED or { 0.74, 0.71, 0.66 }
 local DONE = { 0.40, 0.90, 0.46 }
@@ -156,9 +156,11 @@ local function edgeWidth()
 end
 local function restyle(blob, b)
   -- The game's area-drawer is fussy about pictures: ones it can't read come out bright green.
-  -- So the line is a plain white picture that ships with the game, and the wash inside is ours,
-  -- named with its file type. /fatlas pic tga | blp | white | game switches the wash for testing.
-  local pic = ns.db.questPic or "tga"
+  -- It turned out to refuse every picture an addon brings (.tga and .blp alike), and it can't be
+  -- tinted, so the line and the wash are both a plain white picture that ships with the game. The
+  -- difficulty colour is carried by the ring round the icon and by the popup.
+  -- (/fatlas pic tga | blp | white | game is kept for testing.)
+  local pic = ns.db.questPic or "white"
   if pic == "game" then
     blob:SetFillTexture("Interface\\WorldMap\\UI-QuestBlob-Inside"); blob:SetBorderTexture("Interface\\WorldMap\\UI-QuestBlob-Outside")
   else

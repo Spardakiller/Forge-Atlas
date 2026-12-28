@@ -36,7 +36,7 @@ local function build()
   page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
   page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
   page:Section("Quests")
-  page:Toggle("Quest areas as coloured outlines", get("questAreas"), set("questAreas"), "A thin outline in the quest's difficulty colour in place of the game's solid blue area, so the map stays readable underneath.")
+  page:Toggle("Quest areas as fine outlines", get("questAreas"), set("questAreas"), "A fine white outline with a faint wash in place of the game's solid blue area, so the map stays readable underneath.")
   page:Toggle("Difficulty rings on quest icons", get("questRings"), set("questRings"), "Red, orange, yellow, green or grey for your level: the same colours as the quest log.")
   page:Toggle("Forge quest popup", get("questCard"), set("questCard"), "Point at a quest icon for its name, level, how hard it is for you and a progress bar for each objective.")
   page:Toggle("Right-click a quest icon for the arrow", get("questCompass"), set("questCompass"), "The arrow on your screen leads you to the quest. For a quest that's ready, the game puts its icon where you hand it in.")
@@ -118,7 +118,7 @@ SlashCmdList.FORGEATLAS = function(msg)
   elseif cmd == "pic" then
     local kind = (msg or ""):lower():match("^%S+%s+(%a+)")
     if kind == "tga" or kind == "blp" or kind == "white" or kind == "game" then ns.Set("questPic", kind) end
-    ns.Say("quest area picture: " .. (ns.db.questPic or "tga") .. "  (/fatlas pic tga | blp | white | game; point at a quest icon again to see it)")
+    ns.Say("quest area picture: " .. (ns.db.questPic or "white") .. "  (/fatlas pic tga | blp | white | game; point at a quest icon again to see it)")
   elseif cmd == "edge" then
     local pct = tonumber((msg or ""):match("(%d+)"))
     if pct then ns.Set("questLine", math.max(1, math.min(100, pct)) / 100) end
