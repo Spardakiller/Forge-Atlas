@@ -168,10 +168,11 @@ local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
 local arrow, target
 local ARRIVE = 12               -- yards: close enough to call it found
 
--- The arrow is a small compass, drawn in layers so each part can take your theme's colours:
--- a dark dial, a metal bezel (the theme's metal), gems in its settings and the arrow itself (the
--- theme's gem colour), and a soft glow behind the arrow. Only the arrow and its glow turn.
-local SERIF = (U.media or "Interface\\AddOns\\ForgeLibrary\\Media\\") .. "Cardo-Bold.ttf"
+-- The arrow is a small compass on the end of a Forge plate that says where it leads and how far it is.
+-- The compass is drawn in layers so each part can take your theme's colours: a dark dial, a metal bezel
+-- (the theme's metal), gems in its settings and the arrow itself (the theme's gem colour), and a soft
+-- glow behind the arrow. Only the arrow and its glow turn.
+local DIAL, PLATE_H, TUCK = 54, 34, 22      -- the compass, the plate's height, how far it runs under the compass
 local function paintArrow()
   if not arrow then return end
   local r, g, b = ns.Gem()
@@ -186,31 +187,74 @@ local function paintArrow()
   arrow.name:SetTextColor(plate[1], plate[2], plate[3])
 end
 local function layerTex(file, layer, sub, size)
-  local t = arrow:CreateTexture(nil, layer, nil, sub or 0)
+  local t = arrow.face:CreateTexture(nil, layer, nil, sub or 0)
   t:SetTexture(MEDIA .. file); t:SetPoint("CENTER"); t:SetSize(size, size)
   return t
 end
+-- the plate is as wide as its words, and sits on whichever side of the compass has room for it
+local function fitPlate()
+  local w = math.max(84, math.ceil(math.max(arrow.name:GetStringWidth() or 0, arrow.dist:GetStringWidth() or 0)) + 12)
+  local x = arrow:GetCenter()
+  local left = x ~= nil and x * arrow:GetScale() + (DIAL / 2 + w + 14) * arrow:GetScale() > UIParent:GetWidth()
+  if arrow.plateW == w and arrow.plateLeft == left then return end
+  arrow.plateW, arrow.plateLeft = w, left
+  local p, pad = arrow.plate, TUCK + 5
+  p:SetSize(w + pad, PLATE_H)
+  p:ClearAllPoints(); arrow.name:ClearAllPoints(); arrow.dist:ClearAllPoints()
+  local side, far = left and "RIGHT" or "LEFT", left and "LEFT" or "RIGHT"
+  local s = left and -1 or 1
+  p:SetPoint(side, arrow, far, -TUCK * s, 0)
+  arrow.name:SetPoint("TOP" .. side, p, "TOP" .. side, pad * s, -2); arrow.name:SetJustifyH(side)
+  arrow.dist:SetPoint("BOTTOM" .. side, p, "BOTTOM" .. side, pad * s, 2); arrow.dist:SetJustifyH(side)
+  -- the plate belongs to the arrow: it's dragged by it, and stays on the screen with it
+  local over = w + 14
+  arrow:SetHitRectInsets(left and -over or 0, left and 0 or -over, 0, 0)
+end
+-- Its spot is kept as the middle of the compass in the screen's own units, so changing the arrow's size
+-- leaves it where it is. (Spots saved before 1.10.0 are a corner of the old, 92 wide arrow: the same sum
+-- finds the middle of that.)
+local function spot()
+  local pos, uw, uh = ns.db.arrowPos, UIParent:GetWidth(), UIParent:GetHeight()
+  if type(pos) ~= "table" or type(pos[1]) ~= "string" then return uw / 2, uh - 190 end
+  local function part(p) return p:find("LEFT") and 0 or p:find("RIGHT") and 1 or 0.5, p:find("BOTTOM") and 0 or p:find("TOP") and 1 or 0.5 end
+  local px, py = part(pos[1]); local rx, ry = part(pos[2] or pos[1])
+  return uw * rx + (tonumber(pos[3]) or 0) + (0.5 - px) * 92, uh * ry + (tonumber(pos[4]) or 0) + (0.5 - py) * 92
+end
+function ns.PlaceArrow()
+  if not arrow then return end
+  local s = math.max(0.6, math.min(2, tonumber(ns.db.arrowSize) or 1))
+  local x, y = spot()
+  local half = DIAL / 2 * s
+  x = math.max(half, math.min(UIParent:GetWidth() - half, x)); y = math.max(half, math.min(UIParent:GetHeight() - half, y))
+  arrow:SetScale(s)
+  arrow:ClearAllPoints(); arrow:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / s, y / s)
+  arrow.plateW = nil; fitPlate()
+  if U.PaintFrames then pcall(U.PaintFrames) end         -- sharp frame art for the new size
+end
 local function build()
   if arrow then return arrow end
-  local SIZE = 92
   arrow = CreateFrame("Frame", "ForgeAtlasArrow", UIParent)
-  arrow:SetSize(SIZE, SIZE); arrow:SetFrameStrata("MEDIUM"); arrow:SetClampedToScreen(true)
-  arrow.dial = layerTex("Compass_Dial", "BACKGROUND", 0, SIZE)
-  arrow.glow = layerTex("Compass_Glow", "BORDER", 0, SIZE); arrow.glow:SetBlendMode("ADD")
-  arrow.tip = layerTex("Arrow", "ARTWORK", 0, SIZE)
-  arrow.bezel = layerTex("Compass_Bezel", "ARTWORK", 2, SIZE)
-  arrow.gems = layerTex("Compass_Gems", "OVERLAY", 0, SIZE)
-  arrow.name = arrow:CreateFontString(nil, "OVERLAY")
-  arrow.name:SetFontObject(U.FontObj(17, "OUTLINE", SERIF)); arrow.name:SetPoint("TOP", arrow, "BOTTOM", 0, -2)
-  arrow.dist = U.Text(arrow, 13, "CENTER", "OVERLAY", "OUTLINE"); arrow.dist:SetPoint("TOP", arrow.name, "BOTTOM", 0, -2)
+  arrow:SetSize(DIAL, DIAL); arrow:SetFrameStrata("MEDIUM"); arrow:SetClampedToScreen(true)
+  arrow.plate = CreateFrame("Frame", nil, arrow); arrow.plate:EnableMouse(false)
+  U.Frame(arrow.plate, { scale = 0.3, dock = false })
+  arrow.face = CreateFrame("Frame", nil, arrow); arrow.face:EnableMouse(false); arrow.face:SetAllPoints(arrow)
+  arrow.face:SetFrameLevel(arrow.plate:GetFrameLevel() + 5)
+  arrow.dial = layerTex("Guide_Dial", "BACKGROUND", 0, DIAL)
+  arrow.glow = layerTex("Compass_Glow", "BORDER", 0, DIAL * 1.12); arrow.glow:SetBlendMode("ADD")
+  arrow.tip = layerTex("Arrow", "ARTWORK", 0, DIAL * 1.12)
+  arrow.bezel = layerTex("Guide_Bezel", "ARTWORK", 2, DIAL)
+  arrow.gems = layerTex("Guide_Gems", "OVERLAY", 0, DIAL)
+  arrow.name = U.Text(arrow.plate, 13, "LEFT")
+  arrow.dist = U.Text(arrow.plate, 12, "LEFT")
   arrow.dist:SetTextColor(0.94, 0.92, 0.88)
   -- drag it anywhere (it stays there, even after a /reload); right-click to put it away
   arrow:EnableMouse(true); arrow:SetMovable(true); arrow:RegisterForDrag("LeftButton")
   arrow:SetScript("OnDragStart", arrow.StartMoving)
   arrow:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
-    local p, _, rp, x, y = self:GetPoint(1)
-    ns.db.arrowPos = { p, rp, x, y }
+    local x, y = self:GetCenter()
+    if x then local s = self:GetScale(); ns.db.arrowPos = { "CENTER", "BOTTOMLEFT", x * s, y * s } end
+    ns.PlaceArrow()
   end)
   arrow:SetScript("OnMouseUp", function(_, button) if button == "RightButton" then ns.GuideTo(nil) end end)
   arrow:SetScript("OnEnter", function(self)
@@ -218,9 +262,7 @@ local function build()
     GameTooltip:AddLine("Drag to move. Right-click to put it away.", 1, 1, 1); GameTooltip:Show()
   end)
   arrow:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  local pos = ns.db.arrowPos
-  if type(pos) == "table" and pos[1] then arrow:SetPoint(pos[1], UIParent, pos[2] or pos[1], pos[3] or 0, pos[4] or 0)
-  else arrow:SetPoint("TOP", UIParent, "TOP", 0, -170) end
+  ns.PlaceArrow()
   local since = 0
   arrow:SetScript("OnUpdate", function(self, elapsed)
     since = since + elapsed
@@ -228,8 +270,11 @@ local function build()
     since = 0
     if not target then self:Hide(); return end
     local cont, wx, wy = whereAmI()
-    if not cont then self.tip:SetAlpha(0.3); self.glow:SetAlpha(0); self.dist:SetText("position not available here"); return end
-    if cont ~= target.cont then self.tip:SetAlpha(0.3); self.glow:SetAlpha(0); self.dist:SetText("on another continent"); return end
+    if not cont or cont ~= target.cont then
+      self.tip:SetAlpha(0.3); self.glow:SetAlpha(0)
+      self.dist:SetText(cont and "on another continent" or "position not available here"); fitPlate()
+      return
+    end
     -- world X runs north and world Y runs west; the game's facing is 0 for north and grows
     -- anticlockwise (towards west), and so does a texture's rotation: the three line up
     local dx, dy = target.x - wx, target.y - wy
@@ -242,6 +287,7 @@ local function build()
       self.glow:SetAlpha(1); self.glow:SetRotation(turn)
     else self.tip:SetAlpha(0.3); self.glow:SetAlpha(0) end
     self.dist:SetText(yards >= 1000 and string.format("%.1fk yards", yards / 1000) or (math.floor(yards + 0.5) .. " yards"))
+    fitPlate()
   end)
   paintArrow()
   return arrow
@@ -254,6 +300,7 @@ function ns.GuideTo(t)
   arrow.name:SetText((t.name:match("^%s*([^,]+)") or t.name))
   arrow.dist:SetText("")
   arrow:Show()
+  fitPlate()
 end
 function ns.WhereAmI() return whereAmI() end
 

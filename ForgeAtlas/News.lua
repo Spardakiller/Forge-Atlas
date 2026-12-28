@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.10.0", items = {
+    { tag = "IMPROVED", title = "A smaller arrow that matches", text = "The arrow that leads you to a flight master, quest or your corpse is much smaller, with the name and distance on a Forge plate beside it. Pick its size in the settings under Getting there. It stays where you put it." },
+  } },
   { version = "1.9.0", items = {
     { tag = "NEW", title = "Slide the bar between map and quests", text = "Drag the bar to share the room: a smaller quest log makes a bigger map. Right-click it to reset. There's a size setting too, and your choice is remembered." },
     { tag = "IMPROVED", title = "Smaller quest log", text = "The quest log beside the map starts at 80% of the game's size, so it takes less room and shows more quests at once." },

@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.10.0] - 2026-12-28
+- The on-screen arrow is smaller and matches the other Forge pieces (#26): a 54 wide compass (was 92) with plain small-size art, on the end of a framed plate with the name and distance in the suite font. New setting "Arrow size". The saved spot is the middle of the compass, so changing the size leaves it in place; older saved spots carry over. New art: `Guide_*.tga` (from `tools/make_compass_art.py`).
+
 ## [1.9.0] - 2026-12-28
 - The bar between the map and the quest log can be dragged: the log is scaled between 50% and 100% of the game's size and the window keeps its width, so the map gains what the log gives up. Right-click resets. Setting "Quest log size"; default 80%. If the game locks the map window in combat, its own layout is put back until the fight ends.
 - Fixed: goals without a count were cut to one line while the game's taller row left a gap. They wrap in full, and each row is made as tall as our own lines, with the rows below moved up.

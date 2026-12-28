@@ -51,6 +51,8 @@ local function build()
     function() return ns.db.questLine end, function(v) ns.Set("questLine", v) end)
   page:Section("Getting there")
   page:Note("Flight planner: on the map, click one flight master and then another for the route, its stops, cost and time. Arrow: right-click a flight master, dungeon or dock and an arrow on your screen points the way. Drag the arrow to move it; right-click it to put it away.")
+  page:Choice("Arrow size", { { 0.8, "Small" }, { 1, "Standard" }, { 1.3, "Large" }, { 1.7, "Extra large" } },
+    function() return ns.db.arrowSize end, function(v) ns.Set("arrowSize", v) end)
   page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again; right-click it to rename it, give it a colour, share it in chat or remove it.")
   page:Toggle("Ways to the next zone", get("exits"), set("exits"), "On a zone's map, an arrow towards each neighbouring zone, with its name and levels. Click one to open that zone's map. A faint arrow is a rough guess; once you've crossed on foot or mount it turns bright and sits on the exact spot, and a right-click leads you there.")
   page:Toggle("Arrow to my corpse when I die", get("corpseArrow"), set("corpseArrow"), "While you're a ghost the arrow points to your corpse. It goes back to what it was pointing at once you're alive.")

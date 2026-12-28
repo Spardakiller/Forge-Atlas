@@ -837,6 +837,7 @@ function ns.Apply(key)
     if bar then bar:SetShown(ns.db.coords) end
   end
   if key == nil or key == "scale" then ns.ApplyScale() end
+  if (key == nil or key == "arrowSize") and ns.PlaceArrow then ns.PlaceArrow() end
   if key == nil or key == "logSize" then ns.ApplyLogSize() end
   if ns.HideGameFlights then ns.HideGameFlights() end
   if ns.RefreshReveal then ns.RefreshReveal() end
