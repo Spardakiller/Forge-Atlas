@@ -535,11 +535,6 @@ local function tick(_, elapsed)
   if since >= 0.05 then
     since = 0
     if bar and bar:IsShown() then updateCoords() end
-    -- if anything else has changed the windowed map's size since we set it, put ours back
-    if (ns.db.scale or 1) ~= 1 and baseScale and not maximized() then
-      local cur = map:GetScale()
-      if cur and not ns.IsSecret(cur) and math.abs(cur - baseScale * ns.db.scale) > 0.0001 then ns.ApplyScale() end
-    end
   end
 end
 function ns.Redraw() lastMap = nil end      -- draw everything afresh on the next frame
