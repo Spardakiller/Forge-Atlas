@@ -416,11 +416,26 @@ end
 ---------------------------------------------------------------------------------------
 local MIN_SCALE, MAX_SCALE = 0.5, 2
 local baseScale, lastSet, scaleRetry, grip
+-- Offhand (the two-screen addon) sizes and places the windowed map itself, and has to: it knows
+-- where one screen ends and the next begins, and it can do it in combat, when an addon like this
+-- one is locked out of the map window. So when Offhand is running, Forge Atlas never sizes the map
+-- directly. The grip and the size setting hand the size you choose to Offhand's own map-size
+-- setting, which it remembers and applies every time the map opens.
+-- (1.5.6 tried the opposite, taking the size away from Offhand. That left nobody sizing the map in
+-- combat, so it opened huge across both screens, and it upset the full-screen button.)
+local function offhand()
+  local O = rawget(_G, "Offhand")
+  local S = type(O) == "table" and O.MapScale
+  if type(S) == "table" and type(S.Set) == "function" and type(S.GetState) == "function"
+    and not (type(O.db) == "table" and O.db.enabled == false) then return S end
+end
+ns.offhandScale = offhand
 local function canChange() return not (InCombatLockdown and InCombatLockdown()) or not (map.IsProtected and map:IsProtected()) end
 local function maximized() return map.IsMaximized and map:IsMaximized() and true or false end
 function ns.ApplyScale()
   if not map then return end
   if grip then grip:SetShown(not maximized()) end
+  if offhand() then return end                       -- Offhand sizes and places the map: leave it be
   if not canChange() then scaleRetry = true; return end
   local cur = map:GetScale()
   if not cur or ns.IsSecret(cur) then return end
@@ -446,23 +461,16 @@ function ns.ApplyScale()
     end
   end
 end
--- Offhand (the two-screen addon) also sizes the windowed map, to its own saved size, each time the
--- map opens: that put ours back to its size after every resize. Offhand has an official way for
--- another addon to say "the map's size is mine" (its bridge list, role map.scaleOwner), and it
--- then leaves the size alone. Its placing of the window, and everything else it does, is untouched.
-local function tellOffhand()
-  local O = rawget(_G, "Offhand")
-  local API = type(O) == "table" and O.API
-  if type(API) ~= "table" or type(API.RegisterBridge) ~= "function" or API.BRIDGE_CONTRACT == nil then return end
-  local ok, done, why = pcall(API.RegisterBridge, "ForgeAtlas", {
-    contract = API.BRIDGE_CONTRACT,
-    addons = { "ForgeAtlas" },
-    data = { ownership = { { role = "map.scaleOwner", name = "Forge Atlas", detect = { loaded = "ForgeAtlas" } } } },
-  })
-  ns.offhand = (ok and done) and "size handed to Forge Atlas" or ("not registered: " .. tostring(why or done))
-end
 function ns.SetScale(v)
   v = tonumber(v) or 1
+  local S = offhand()
+  if S then                                          -- hand the size to Offhand, which keeps it
+    v = math.max(0.5, math.min(2.5, math.floor(v * 100 + 0.5) / 100))
+    local ok, done = pcall(S.Set, S, v)
+    if ok and done then ns.db.scale = v
+    else ns.Say("the map can't be resized just now (not in combat or while it's full screen).") end
+    return
+  end
   v = math.max(MIN_SCALE, math.min(MAX_SCALE, math.floor(v * 100 + 0.5) / 100))
   ns.db.scale = v
   ns.ApplyScale()
@@ -481,7 +489,8 @@ local function buildGrip()
   grip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   local function tip(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT"); GameTooltip:SetText("Drag to resize the map")
-    GameTooltip:AddLine(math.floor((ns.db.scale or 1) * 100 + 0.5) .. "%   ·   right-click to reset", 1, 1, 1); GameTooltip:Show()
+    local shown = offhand() and map:GetScale() or ns.db.scale or 1
+    GameTooltip:AddLine(math.floor(shown * 100 + 0.5) .. "%   ·   right-click to reset", 1, 1, 1); GameTooltip:Show()
   end
   grip:SetScript("OnEnter", function(self) self:SetAlpha(1); tip(self) end)
   grip:SetScript("OnLeave", function(self) self:SetAlpha(0.7); GameTooltip:Hide() end)
@@ -493,6 +502,19 @@ local function buildGrip()
     -- where the window's top-left corner is on screen (that corner stays put while you drag), and how
     -- wide the window would be at 100%: the size is then simply how far right of the corner the cursor is
     start = { left = map:GetLeft() * eff / ui, top = map:GetTop() * eff / ui, width = map:GetWidth() * (baseScale or 1) }
+    if offhand() then
+      -- with Offhand: show the new size live while you drag, then give it to Offhand on release
+      start.width, start.offhand = map:GetWidth() * (eff / ui) / math.max(0.0001, map:GetScale()), true
+      self:SetScript("OnUpdate", function()
+        if not start or start.width <= 0 or not canChange() then return end
+        local x = GetCursorPosition() / ui
+        local s = math.max(0.5, math.min(2.5, (x - start.left) / start.width))
+        start.want = s
+        map:SetScale(s)
+        map:ClearAllPoints(); map:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", start.left / s, start.top / s)   -- corner stays put
+      end)
+      return
+    end
     ns.db.mapPos = { start.left, start.top }
     self:SetScript("OnUpdate", function()
       if not start or start.width <= 0 then return end
@@ -503,6 +525,7 @@ local function buildGrip()
   end)
   grip:SetScript("OnMouseUp", function(self, button)
     self:SetScript("OnUpdate", nil)
+    if start and start.offhand and start.want then ns.SetScale(start.want) end
     if button == "RightButton" and canChange() then ns.SetScale(1) end
     start = nil
     if U.PaintFrames then pcall(U.PaintFrames) end        -- sharp frame art for the new size
@@ -576,7 +599,6 @@ function ns.StartMap()
     if C_Timer and C_Timer.After then C_Timer.After(0, function() if map:IsShown() then ns.ApplyScale() end end) end
   end)
   buildGrip()
-  pcall(tellOffhand)
   if map.SynchronizeDisplayState then hooksecurefunc(map, "SynchronizeDisplayState", function() ns.ApplyScale() end) end
   -- a size change asked for mid-fight is made when the fight ends; a new fishing skill recolours the bar
   local ev = CreateFrame("Frame")

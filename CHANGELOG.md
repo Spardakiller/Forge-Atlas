@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.6.4] - 2026-12-28
+- Fixed: with Offhand installed the map opened oversized across both screens in combat. The 1.5.6 scale-owner registration is removed; when Offhand is running Forge Atlas no longer sizes or places the map itself, and the grip and size setting write to Offhand's own map scale.
+
 ## [1.6.3] - 2026-12-28
 - Fixed: while moving a zone arrow, a click near the border opened the neighbouring zone (the game's own click). A click-catching sheet now covers the map during placing, with an instruction band.
 

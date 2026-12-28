@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.6.4", items = {
+    { tag = "FIXED", title = "Map opening huge in combat", text = "With Offhand installed, the map could open across both screens in combat. Offhand is back in charge of sizing the map; the resize grip now hands your size to Offhand, which remembers it." },
+  } },
   { version = "1.6.3", items = {
     { tag = "FIXED", title = "Moving a zone arrow near the border", text = "Clicking close to the border while moving an arrow opened the zone next door. The map now waits for your click, with a line across the top saying what to do." },
   } },
