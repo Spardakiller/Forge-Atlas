@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.14.0", items = {
+    { tag = "NEW", title = "Quest icons spread apart", text = "Several quests in one town? Their icons now slide apart just enough to see and click each one. Zoom in and they return to their own spots. The arrow and the quest's area still use the real place. Switch it off in Layers, under Quests." },
+  } },
   { version = "1.13.0", items = {
     { tag = "IMPROVED", title = "The quest page matches the log", text = "Click a quest and its page now has the Forge look too: light text on dark, the quest's level and type at the top, a bar behind each goal for how far you are, and tidy rewards. The buttons, tooltips and scrolling work as before." },
   } },

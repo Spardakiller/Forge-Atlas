@@ -41,6 +41,7 @@ local function build()
     function() return ns.db.logSize end, function(v) ns.SetLogSize(v) end)
   page:Note("Or drag the bar between the map and the quest log: the smaller the log, the bigger the map (right-click the bar to reset). 100% is the game's own size.")
   page:Toggle("Show tracked quests only", get("questTracked"), set("questTracked"), "The map shows icons and areas only for the quests you've ticked in the quest log. The log still lists them all, and pointing at a quest there still shows its area. Quests you haven't picked up yet stay on the map.")
+  page:Toggle("Spread out overlapping quest icons", get("questSpread"), set("questSpread"), "When several quests share a spot, such as a town, their icons slide apart just enough to see and click each one. Zoom in and they return to their own spots. The arrow and the quest's area always use the real place.")
   page:Toggle("Quest areas as fine outlines", get("questAreas"), set("questAreas"), "A fine outline with a faint wash, in the quest's difficulty colour, in place of the game's solid blue area, so the map stays readable underneath.")
   page:Toggle("Modern quest icons", get("questIcons"), set("questIcons"), "A clean dark icon over each of the game's quest markers: three dots while the quest is in progress, a tick when it's ready to hand in, coloured for how hard it is for you.")
   page:Toggle("Difficulty rings on quest icons", get("questRings"), set("questRings"), "Red, orange, yellow, green or grey for your level: the same colours as the quest log.")
@@ -89,7 +90,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")
@@ -122,7 +123,7 @@ SlashCmdList.FORGEATLAS = function(msg)
       for k in pairs(q.kinds) do kinds[#kinds + 1] = k end
       print("  quests: area-drawers restyled " .. q.blobs .. " (kinds seen: " .. (#kinds > 0 and table.concat(kinds, ", ") or "none") .. "), areas drawn " .. q.draws
         .. ", quest icons found " .. q.pins .. ", last quest " .. tostring(q.lastQuest) .. " level " .. tostring(q.lastLevel) .. " " .. tostring(q.lastBand)
-        .. (q.tracked and (", tracked only: " .. q.tracked) or "") .. ", colour pictures: " .. tostring(q.pics) .. (q.err and ("; error: " .. q.err) or ""))
+        .. (q.tracked and (", tracked only: " .. q.tracked) or "") .. (q.moved and (", icons spread apart: " .. q.moved) or "") .. ", colour pictures: " .. tostring(q.pics) .. (q.err and ("; error: " .. q.err) or ""))
     end
   elseif cmd == "find" or cmd == "search" then
     local words = (msg or ""):match("^%S+%s+(.+)$")
@@ -157,6 +158,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  /fatlas areas | rings | popup   quest outlines, icon rings and the quest popup on or off        /fatlas edge 7   outline thickness")
     print("  /fatlas find scarlet   jump to a zone, dungeon or flight master        /fatlas mark 45.2 61.8 Name   drop a marker        /fatlas handin   arrow to the nearest finished quest")
     print("  /fatlas tracked   only the quests you're tracking on the map, on or off")
+    print("  /fatlas spread   overlapping quest icons slide apart, on or off")
     print("  /fatlas crossings   how many ways between zones are exact, built in or still a guess")
     print("  /fatlas crossings builtin | mine   put your hand-placed arrows aside and use the built-in ones, or bring yours back")
     print("  /fatlas log   the Forge quest log beside the map on or off")

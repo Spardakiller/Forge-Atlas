@@ -334,6 +334,7 @@ local function layersMenu(anchor)
     { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click)", fn = flip("markersOn") },
     { text = "Quests", title = true },
     { text = "Quests on the map: " .. (ns.db.questTracked and "tracked only" or "all"), fn = flip("questTracked") },
+    { text = "Spread out overlapping icons: " .. (ns.db.questSpread and "on" or "off"), fn = flip("questSpread") },
     { text = "Area outlines: " .. (ns.db.questAreas and "on" or "off"), fn = flip("questAreas") },
     { text = "Modern icons: " .. (ns.db.questIcons and "on" or "off"), fn = flip("questIcons") },
     { text = "Progress rings: " .. (ns.db.questRings and "on" or "off"), fn = flip("questRings") },

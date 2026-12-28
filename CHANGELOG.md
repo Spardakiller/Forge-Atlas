@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.14.0] - 2026-12-28
+- Overlapping quest icons slide apart on the map, just enough to see and click each one (#24). The game keeps them only about a third of an icon apart. The distance is in icon sizes, so zooming in brings them back to their own spots. Only where the icon is drawn changes: the arrow, the quest's area and the nearest hand-in still use the game's own spot. Icons left out by "Show tracked quests only" take no room. On by default; switch in the settings, the Layers menu and `/fatlas spread`. New-quest markers ("!") and other icons stay where they are.
+
 ## [1.13.0] - 2026-12-28
 - The page for one quest, beside the map, has the quest log's look (#25): Forge frame, suite font, light text on dark, level and tag at the top, a bar behind each goal, rewards on a dark plate, flat buttons. It's still the game's own page: its art is made see-through and its text restyled, and the text it shares with the quest giver window is put back whenever another window takes it. Same switch as the quest log. New file `QuestPage.lua`: restart the game fully.
 

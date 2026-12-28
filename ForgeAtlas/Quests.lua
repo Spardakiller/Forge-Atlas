@@ -16,7 +16,9 @@
 -- still draws them. We only hand its area-drawer different pictures (our own plain coloured
 -- ones), add a ring of our own on top of each icon, and show our card where its tooltip was.
 --   Tracked only (off to begin with) leaves the quests you aren't tracking off the map.
--- Nothing of Blizzard's is moved, hidden for good or replaced, and every switch is in settings.
+--   Spread (on to begin with) slides quest icons that lie on top of each other a little apart. The
+--           game keeps each icon's real spot, and the arrow and the area still use that.
+-- Nothing of Blizzard's is hidden for good or replaced, and every switch is in settings.
 local ADDON, ns = ...
 local U = ns.U
 local MEDIA = "Interface\\AddOns\\" .. ns.ADDON .. "\\Media\\"
@@ -346,6 +348,95 @@ local function filter()
 end
 
 ---------------------------------------------------------------------------------------
+-- Spreading icons apart (1.14.0). The game keeps quest icons only about a third of an icon apart, so
+-- in a town the top one covers the rest. Here the ones that overlap are pushed apart until each
+-- can be seen and clicked, and no further. Distances are in icon sizes, not map distances, so
+-- zooming in brings them back to their own spots as room appears.
+-- Only where the icon is drawn changes. Its own record of the spot (normalizedX, normalizedY) is the
+-- game's and is only read, so the arrow, the area and everything else still go by the real place.
+---------------------------------------------------------------------------------------
+local GAP = 27                               -- how far apart, centre to centre: the width of our dark disc
+local slide = {}                             -- [quest and spot] = { x, y }: how far its icon is moved
+local spreadKey, spreadHook = "", nil
+local function spot(pin)                     -- where the game has it, in the icon's own units
+  local id, x, y = num(pin.questID), num(pin.normalizedX), num(pin.normalizedY)
+  local canvas = ns.Canvas()
+  local s, w, h = num(pin:GetScale()), num(canvas:GetWidth()), num(canvas:GetHeight())
+  if pin.insetIndex or not (id and x and y and s and w and h) or s <= 0 then return end
+  return id .. "@" .. math.floor(x * 1e4) .. "," .. math.floor(y * 1e4), w * x / s, h * y / s, w / s, h / s
+end
+local function put(pin)
+  local key, x, y = spot(pin)
+  if not key then return end
+  local o = slide[key]
+  if o then x, y = x + o[1], y + o[2] end
+  pin:ClearAllPoints(); pin:SetPoint("CENTER", ns.Canvas(), "TOPLEFT", x, -y)
+end
+-- list = { { key, bx, by, w, h } }: fills in x, y so that no two are closer than GAP
+local function spread(list)
+  table.sort(list, function(a, b) return a.key < b.key end)      -- the same icons always land the same way
+  for i, a in ipairs(list) do a.x, a.y = a.bx, a.by; a.turn = i * 2.39996 end
+  for pass = 1, 80 do
+    local clash
+    for i = 1, #list do
+      local a = list[i]
+      for j = i + 1, #list do
+        local b = list[j]
+        local dx, dy = b.x - a.x, b.y - a.y
+        local d = math.sqrt(dx * dx + dy * dy)
+        if d < GAP - 0.25 then
+          clash = true
+          if d < 0.5 then dx, dy, d = math.cos(b.turn), math.sin(b.turn), 1; end
+          local push = (GAP - math.min(d, GAP - 0.5)) / 2 / d
+          a.x, a.y, b.x, b.y = a.x - dx * push, a.y - dy * push, b.x + dx * push, b.y + dy * push
+        end
+      end
+    end
+    for _, a in ipairs(list) do
+      if pass <= 50 and (a.x ~= a.bx or a.y ~= a.by) then        -- drawn back home while there's room, so none wanders
+        a.x, a.y = a.x + (a.bx - a.x) * 0.08, a.y + (a.by - a.y) * 0.08
+      end
+      a.x, a.y = math.max(12, math.min(a.w - 12, a.x)), math.max(12, math.min(a.h - 12, a.y))
+    end
+    if not clash then break end
+  end
+end
+local function spreadIcons()
+  local map = WorldMapFrame
+  if not map.EnumeratePinsByTemplate then return end
+  if not ns.db.questSpread and not next(slide) then return end
+  if not spreadHook and map.ApplyPinPosition then
+    -- the game puts its icons back on their spots as you zoom: move them again in the same moment
+    spreadHook = true
+    hooksecurefunc(map, "ApplyPinPosition", function(_, pin)
+      if next(slide) and pin and pin.pinTemplate == PIN then pcall(put, pin) end
+    end)
+  end
+  local list, pins, names = {}, {}, {}
+  for pin in map:EnumeratePinsByTemplate(PIN) do
+    local key, x, y, w, h = spot(pin)
+    if key then
+      pins[#pins + 1] = pin
+      if ns.db.questSpread and pin:IsShown() then
+        list[#list + 1] = { key = key, bx = x, by = y, w = w, h = h }
+        names[#names + 1] = key .. ":" .. math.floor(w)
+      end
+    end
+  end
+  table.sort(names)
+  local all = table.concat(names, " ")
+  if all == spreadKey and #pins == (report.spreadOf or 0) then return end
+  spreadKey, report.spreadOf = all, #pins
+  spread(list)
+  wipe(slide)
+  report.moved = 0
+  for _, a in ipairs(list) do
+    if math.abs(a.x - a.bx) > 0.5 or math.abs(a.y - a.by) > 0.5 then slide[a.key] = { a.x - a.bx, a.y - a.by }; report.moved = report.moved + 1 end
+  end
+  for _, pin in ipairs(pins) do put(pin) end
+end
+
+---------------------------------------------------------------------------------------
 -- Finding the game's quest icons and its area-drawer among the things on the map
 ---------------------------------------------------------------------------------------
 local hooked = setmetatable({}, { __mode = "k" })
@@ -631,6 +722,7 @@ local function tick(_, elapsed)
   if not ns.db then return end
   since = since + (elapsed or 0); refresh = refresh + (elapsed or 0)
   filter()                                   -- first, so an icon that's left out is never pointed at
+  spreadIcons()                              -- after it, so a left-out icon takes no room
   local over
   if ns.db.questCard or ns.db.questRings or ns.db.questIcons or ns.db.questCompass then
     for i = 1, #questPins do
