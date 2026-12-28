@@ -10,6 +10,7 @@
 --   Markers.lua  your own markers (Alt + click the map), which the arrow can lead you to
 --   Zones.lua    a glow on the zones that suit your level
 --   Quests.lua   quest areas as outlines in difficulty colours, rings on quest icons, the quest popup
+--   QuestLog.lua the quest log beside the map, drawn like the Forge UI quest tracker
 --   Map.lua      the Forge frame round the map, and the bar along the bottom: your coordinates,
 --                the cursor's, the zone's levels and how many flight masters you've learned
 -- This file: settings, what's remembered for each character, and the helpers the others share.
@@ -55,10 +56,11 @@ local DEFAULTS = {
   questCard = true,     -- the Forge quest popup
   questCompass = true,  -- right-click a quest icon: the arrow points to it
   corpseArrow = true,   -- when you die, the arrow points to your corpse
+  questLog = true,      -- the quest log beside the map in the quest tracker's look
   questLine = 0.07,     -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}
@@ -111,5 +113,6 @@ f:SetScript("OnEvent", function(self, event, name)
     if ns.StartMarkers then ns.StartMarkers() end
     if ns.StartQuests then ns.StartQuests() end
     if ns.StartExits then ns.StartExits() end
+    if ns.StartQuestLog then ns.StartQuestLog() end
   end
 end)

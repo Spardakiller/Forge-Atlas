@@ -36,6 +36,7 @@ local function build()
   page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
   page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
   page:Section("Quests")
+  page:Toggle("Forge quest log", get("questLog"), set("questLog"), "The quest log beside the map looks like the Forge quest tracker: levels, XP and progress at a glance. Clicks and right-click menus are the game's own. Off: the game's look.")
   page:Toggle("Quest areas as fine outlines", get("questAreas"), set("questAreas"), "A fine outline with a faint wash, in the quest's difficulty colour, in place of the game's solid blue area, so the map stays readable underneath.")
   page:Toggle("Modern quest icons", get("questIcons"), set("questIcons"), "A clean dark icon over each of the game's quest markers: three dots while the quest is in progress, a tick when it's ready to hand in, coloured for how hard it is for you.")
   page:Toggle("Difficulty rings on quest icons", get("questRings"), set("questRings"), "Red, orange, yellow, green or grey for your level: the same colours as the quest log.")
@@ -80,7 +81,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")
@@ -105,6 +106,7 @@ SlashCmdList.FORGEATLAS = function(msg)
       print("  outline sample (file / atlas): " .. tostring(z.sample) .. (z.why and ("; note: " .. z.why) or ""))
     end
     print("  map size " .. tostring(ns.db.scale) .. ", window scale now " .. tostring(WorldMapFrame and WorldMapFrame:GetScale()) .. ", Offhand: " .. ((ns.offhandScale and ns.offhandScale()) and "sizes the map (Forge Atlas hands it your size)" or "not running"))
+    if ns.QuestLogReport then print("  quest log: " .. tostring(ns.QuestLogReport().state)) end
     local q = ns.QuestReport and ns.QuestReport()
     if q then
       local kinds = {}
@@ -142,6 +144,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  /fatlas reveal | tint | coords | flights | dungeons | boats | fishing | card   switch one on or off")
     print("  /fatlas areas | rings | popup   quest outlines, icon rings and the quest popup on or off        /fatlas edge 7   outline thickness")
     print("  /fatlas find scarlet   jump to a zone, dungeon or flight master        /fatlas mark 45.2 61.8 Name   drop a marker        /fatlas handin   arrow to the nearest finished quest")
+    print("  /fatlas log   the Forge quest log beside the map on or off")
     print("  /fatlas questarrow | corpse   right-click quest arrow and the corpse arrow on or off")
     print("  /fatlas size 120   the map's size, 50 to 200 (per cent)")
     print("  /fatlas nearest   arrow to the nearest flight master        /fatlas arrow   put the arrow away        /fatlas clear   clear the flight plan")

@@ -134,6 +134,9 @@ local function progress(list)
   if need > 0 then return have / need end
 end
 
+-- shared with the quest log beside the map (QuestLog.lua)
+ns.SplitObjective, ns.QuestObjectives, ns.QuestProgress = objective, objectives, progress
+
 -- how hard a quest of this level is for you: the game's own rule
 local function band(level)
   local mine = num(UnitLevel and UnitLevel("player"))

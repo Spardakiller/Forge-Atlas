@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.8.0", items = {
+    { tag = "NEW", title = "Forge quest log", text = "The quest log beside the map now matches the Forge quest tracker: each quest's level, type, XP and progress at a glance, with finished quests in green. Clicking, tracking, searching and the right-click menu work as before. Switch it off under Layers on the map." },
+  } },
   { version = "1.7.2", items = {
     { tag = "FIXED", title = "Full screen fits its frame", text = "The full-screen map was as tall as the screen, so the top and bottom of its frame were cut off. It's now a touch smaller, so the whole frame shows." },
     { tag = "NEW", title = "Move the map", text = "Drag the windowed map by its title to put it where you like. It stays there. (With Offhand installed, Offhand still moves the map.)" },

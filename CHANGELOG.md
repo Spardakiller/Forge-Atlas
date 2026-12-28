@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.8.0] - 2026-12-28
+- Forge quest log: the quest log beside the map is drawn in the quest tracker's look (ornate frame, zone lines with quest count and XP, level, tag, XP, progress bar and notches, finished quests in green). The game's own list stays underneath, see-through, and still takes every click; ours is drawn over it and takes none. Falls back to the game's look if the list holds something it can't draw. Switch in settings and the Layers menu; `/fatlas log`.
+
 ## [1.7.2] - 2026-12-28
 - Fixed: the full-screen map filled the screen's height, so the Forge frame round it was cut off at the top and bottom. Without Offhand it's scaled to fit with its whole frame and centred.
 - Added: the windowed map can be dragged by its title (without Offhand, which moves the map itself). The spot is remembered.

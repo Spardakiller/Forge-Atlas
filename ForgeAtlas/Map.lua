@@ -336,6 +336,7 @@ local function layersMenu(anchor)
     { text = "Modern icons: " .. (ns.db.questIcons and "on" or "off"), fn = flip("questIcons") },
     { text = "Progress rings: " .. (ns.db.questRings and "on" or "off"), fn = flip("questRings") },
     { text = "Quest popup: " .. (ns.db.questCard and "on" or "off"), fn = flip("questCard") },
+    { text = "Quest log: " .. (ns.db.questLog and "Forge" or "the game's own"), fn = flip("questLog") },
     { text = "Arrow to the nearest hand-in", fn = function() if ns.GuideNearestHandIn then ns.GuideNearestHandIn() end end },
     { text = "", title = true },
     { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
@@ -679,6 +680,7 @@ function ns.Apply(key)
   if ns.HideGameFlights then ns.HideGameFlights() end
   if ns.RefreshReveal then ns.RefreshReveal() end
   if ns.RefreshQuests then ns.RefreshQuests() end
+  if (key == nil or key == "questLog") and ns.RefreshQuestLog then ns.RefreshQuestLog() end
   ns.Redraw()
   if ns.RefreshOptions then ns.RefreshOptions() end
 end
