@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.5.1", items = {
+    { tag = "FIXED", title = "Quest outlines", text = "The outline round a quest's area is now a fine line in the quest's difficulty colour. It was far too thick, and showed bright green whatever the difficulty." },
+  } },
   { version = "1.5.0", items = {
     { tag = "NEW", title = "Quest progress rings", text = "The ring round each quest icon fills as you go: 7 of 10 is about three-quarters of the way round. A quest that's ready to hand in gets a full green ring." },
     { tag = "NEW", title = "Arrow to a quest", text = "Right-click a quest icon and the arrow leads you there. For a finished quest that's where you hand it in. The Layers menu and /fatlas handin point it at the nearest finished quest on the open map." },

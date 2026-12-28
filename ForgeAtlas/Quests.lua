@@ -20,13 +20,13 @@ local MEDIA = "Interface\\AddOns\\" .. ns.ADDON .. "\\Media\\"
 
 -- one colour per difficulty, each with its meaning in words (never colour alone)
 local BANDS = {
-  red    = { 1.00, 0.33, 0.27, "Very hard for your level" },
-  orange = { 1.00, 0.60, 0.20, "Hard for your level" },
-  yellow = { 1.00, 0.86, 0.22, "Right for your level" },
-  green  = { 0.38, 0.90, 0.44, "Easy for your level" },
-  grey   = { 0.78, 0.78, 0.80, "Too easy: little or no experience" },
+  red    = { 1.00, 0.33, 0.27, "Very hard" },
+  orange = { 1.00, 0.60, 0.20, "Hard" },
+  yellow = { 1.00, 0.86, 0.22, "Right for you" },
+  green  = { 0.38, 0.90, 0.44, "Easy" },
+  grey   = { 0.78, 0.78, 0.80, "Too easy, no experience" },
 }
-local FILL_ALPHA, EDGE_ALPHA = 46, 245           -- out of 255: a faint wash, a firm line
+local FILL_ALPHA, EDGE_ALPHA = 40, 235           -- out of 255: a faint wash, a firm line
 local TEXT = { 0.96, 0.94, 0.90 }
 local MUTED = U.MUTED or { 0.74, 0.71, 0.66 }
 local DONE = { 0.40, 0.90, 0.46 }
@@ -152,7 +152,7 @@ local styled = setmetatable({}, { __mode = "k" })
 local function edgeWidth()
   local canvas = ns.Canvas()
   local s = canvas and num(canvas:GetScale()) or 1
-  return s * (num(ns.db.questEdge) or 0.4)
+  return s * (num(ns.db.questLine) or 0.07)
 end
 local function restyle(blob, b)
   blob:SetFillTexture(MEDIA .. "Quest_Fill_" .. b)
@@ -354,6 +354,7 @@ local function build()
   card.title:SetJustifyH("LEFT"); card.title:SetTextColor(TEXT[1], TEXT[2], TEXT[3])
   card.sub = U.Text(card, 11, "LEFT"); card.sub:SetPoint("TOPLEFT", card.title, "BOTTOMLEFT", 0, -4)
   card.sub:SetWidth(WIDTH - PAD * 2 - 4)
+  if card.sub.SetWordWrap then card.sub:SetWordWrap(true) end
   card.foot = U.Text(card, 12, "LEFT")
   card.hint = U.Text(card, 11, "LEFT"); card.hint:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
   card:Hide()

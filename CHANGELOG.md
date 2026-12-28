@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.5.1] - 2026-12-28
+- Fixed: quest outlines were far too thick and drew in the game's "missing picture" green: the area colours are now BLP files (the only format the game's area-drawer loads) and the line is about a sixth of the width.
+- Quest popup: shorter difficulty wording so the line under the name isn't cut off.
+
 ## [1.5.0] - 2026-12-27
 - Quest progress rings: the ring round each quest icon fills with the quest's progress; a full green ring when it's ready to hand in.
 - Right-click a quest icon for the compass arrow (the hand-in spot for a finished quest); "Arrow to the nearest hand-in" in the Layers menu and `/fatlas handin`.
