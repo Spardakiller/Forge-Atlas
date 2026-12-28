@@ -3,6 +3,10 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.12.0", items = {
+    { tag = "NEW", title = "Built-in ways between zones", text = "Most roads between zones are now on the map from the start. Gold arrows are exact, pale blue ones are built in but not confirmed, and faint ones are a guess. Cross on foot or mount and the arrow turns gold on the exact spot. Or right-click a pale blue one and choose This spot is right." },
+    { tag = "NEW", title = "See what's still a guess", text = "Type /fatlas crossings for a count, and a list of the borders with no known crossing yet." },
+  } },
   { version = "1.11.0", items = {
     { tag = "NEW", title = "Tracked quests only", text = "A busy map? Show only the quests you've ticked in the quest log. Click Layers on the map, then Quests on the map. It's off until you turn it on, and the log still lists every quest." },
   } },
@@ -118,6 +122,7 @@ local COMMANDS = {
   { "/fatlas settings", "The settings page" },
   { "/fatlas reveal | flights | dungeons | boats", "Switch one on or off" },
   { "/fatlas tracked", "Only the quests you're tracking on the map, on or off" },
+  { "/fatlas crossings", "How many ways between zones are exact, built in or a guess" },
   { "/fatlas size 120", "The map's size, 50 to 200 per cent" },
   { "/fatlas nearest", "Arrow to the nearest flight master you've learned" },
   { "/fatlas arrow", "Put the arrow away" },

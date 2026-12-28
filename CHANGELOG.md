@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.12.0] - 2026-12-28
+- Built-in zone crossings (#16): `Data/Crossings.lua` is filled in for 56 pairs of neighbouring zones. Most come from Waypoint Tracker, out of Mapzeroth (both MIT, licences and credits added); 6 spots were crossed in the game with Forge Atlas. Order: your own spots, then these, then the guess. Spots not crossed yet are pale blue and say "not confirmed"; crossing there, or "This spot is right" in the right-click menu, makes them yours. Eight spots (four borders) where the source's two sides are over 200 yards apart are shown as a guess.
+- A second pass to the same neighbour still shows when you've only crossed the first.
+- `/fatlas crossings` counts exact, built-in and guessed ways, and lists the borders still a guess. `tools/make_crossings.py` rebuilds the list and can take in newly walked spots from a saved settings file.
+
 ## [1.11.0] - 2026-12-28
 - New switch "Show tracked quests only" (#18; settings, the Layers menu and `/fatlas tracked`; off by default): the map leaves out the icons, rings and areas of quests that aren't tracked. The game's icons are hidden, not removed, and are checked every frame while the map is open, so tracking or untracking a quest shows at once. A quest opened or pointed at in the log still shows. When every quest on the map is left out, a note says so, and clicking it shows them all.
 

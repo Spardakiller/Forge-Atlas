@@ -55,7 +55,7 @@ local function build()
   page:Choice("Arrow size", { { 0.8, "Small" }, { 1, "Standard" }, { 1.3, "Large" }, { 1.7, "Extra large" } },
     function() return ns.db.arrowSize end, function(v) ns.Set("arrowSize", v) end)
   page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again; right-click it to rename it, give it a colour, share it in chat or remove it.")
-  page:Toggle("Ways to the next zone", get("exits"), set("exits"), "On a zone's map, an arrow towards each neighbouring zone, with its name and levels. Click one to open that zone's map. A faint arrow is a rough guess; once you've crossed on foot or mount it turns bright and sits on the exact spot, and a right-click leads you there.")
+  page:Toggle("Ways to the next zone", get("exits"), set("exits"), "On a zone's map, an arrow towards each neighbouring zone, with its name and levels. Click one to open that zone's map; right-click for the compass. Gold is exact: you crossed there or placed it. Pale blue is built in but not confirmed. Faint is a guess. Cross on foot or mount and the arrow turns gold on the exact spot.")
   page:Toggle("Arrow to my corpse when I die", get("corpseArrow"), set("corpseArrow"), "While you're a ghost the arrow points to your corpse. It goes back to what it was pointing at once you're alive.")
   page:Note("Search: the Search button on the map finds a zone, dungeon, raid, flight master or one of your markers and jumps to it. /fatlas find scarlet does the same from chat.")
   page:Buttons({ { "Nearest flight master", function() if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end; ns.GuideNearestFlight() end },
@@ -65,7 +65,7 @@ local function build()
   page:Buttons({ { "Reset map size and place", function() ns.db.mapPos = nil; ns.SetScale(1); ns.Say("map size reset. Close and reopen the map and the game puts it back in its usual place.") end } })
   page:Buttons({ { "Forget and re-learn", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end } })
   page:Section("Credits")
-  page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Everything that draws it is Forge Atlas's own.")
+  page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). Everything that draws it is Forge Atlas's own.")
   page:Finish()
 end
 function ns.RefreshOptions() if page and page.Refresh then pcall(page.Refresh, page) end end
@@ -133,6 +133,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     if kind == "color" then kind = "colour" end
     if kind == "colour" or kind == "white" or kind == "game" then ns.Set("questTint", kind) end
     ns.Say("quest areas: " .. (ns.db.questTint or "colour") .. "  (/fatlas pic colour | white | game; point at a quest icon again to see it)")
+  elseif cmd == "crossings" then ns.ReportCrossings()
   elseif cmd == "forgetexits" then ns.ForgetCrossings(); ns.Say("the zone crossings you'd made are forgotten.")
   elseif cmd == "edge" then
     local pct = tonumber((msg or ""):match("(%d+)"))
@@ -151,6 +152,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  /fatlas areas | rings | popup   quest outlines, icon rings and the quest popup on or off        /fatlas edge 7   outline thickness")
     print("  /fatlas find scarlet   jump to a zone, dungeon or flight master        /fatlas mark 45.2 61.8 Name   drop a marker        /fatlas handin   arrow to the nearest finished quest")
     print("  /fatlas tracked   only the quests you're tracking on the map, on or off")
+    print("  /fatlas crossings   how many ways between zones are exact, built in or still a guess")
     print("  /fatlas log   the Forge quest log beside the map on or off")
     print("  /fatlas questarrow | corpse   right-click quest arrow and the corpse arrow on or off")
     print("  /fatlas size 120   the map's size, 50 to 200 (per cent)")

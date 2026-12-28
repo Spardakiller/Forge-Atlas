@@ -1,0 +1,1476 @@
+{
+ "1457": {
+  "1438": [
+   {
+    "x": 0.8854,
+    "y": 0.3577,
+    "cont": 1,
+    "wx": 9985.9,
+    "wy": 2001.3,
+    "source_id": "ENTRANCE_C1457_885_358",
+    "gap_yards": 4.4
+   }
+  ]
+ },
+ "1438": {
+  "1457": [
+   {
+    "x": 0.357,
+    "y": 0.5438,
+    "cont": 1,
+    "wx": 9985.7,
+    "wy": 1996.9,
+    "source_id": "ENTRANCE_C1438_357_544",
+    "gap_yards": 4.4
+   }
+  ]
+ },
+ "1454": {
+  "1411": [
+   {
+    "x": 0.517,
+    "y": 0.858,
+    "cont": 1,
+    "wx": 1471.3,
+    "wy": -4405.7,
+    "source_id": "ENTRANCE_C1454_517_858",
+    "gap_yards": 90.5
+   }
+  ]
+ },
+ "1411": {
+  "1454": [
+   {
+    "x": 0.455,
+    "y": 0.119,
+    "cont": 1,
+    "wx": 1388.9,
+    "wy": -4368.3,
+    "source_id": "ENTRANCE_C1411_455_119",
+    "gap_yards": 90.5
+   }
+  ],
+  "1413": [
+   {
+    "x": 0.349,
+    "y": 0.434,
+    "cont": 1,
+    "wx": 278.5,
+    "wy": -3807.8,
+    "source_id": "BORDER_DUROTAR_TO_THE_BARRENS",
+    "gap_yards": 0.3
+   },
+   {
+    "x": 0.36879,
+    "y": 0.12648,
+    "cont": 1,
+    "wx": 1362.5,
+    "wy": -3912.5,
+    "source_id": "BORDER_DUROTAR_TO_THE_BARRENS_ORGRIMMAR_WEST",
+    "gap_yards": 17.7
+   }
+  ]
+ },
+ "1453": {
+  "1429": [
+   {
+    "x": 0.7413,
+    "y": 0.92595,
+    "cont": 0,
+    "wx": -9068.4,
+    "wy": 434.9,
+    "source_id": "ENTRANCE_C1453_741_922",
+    "gap_yards": 5.1
+   }
+  ]
+ },
+ "1429": {
+  "1453": [
+   {
+    "x": 0.318,
+    "y": 0.48943,
+    "cont": 0,
+    "wx": -9072.4,
+    "wy": 431.7,
+    "source_id": "ENTRANCE_C1429_318_488",
+    "gap_yards": 5.1
+   }
+  ],
+  "1436": [
+   {
+    "x": 0.19298,
+    "y": 0.80243,
+    "cont": 0,
+    "wx": -9796.9,
+    "wy": 865.6,
+    "source_id": "BORDER_ELWYNN_FOREST_TO_WESTFALL",
+    "gap_yards": 4.4
+   }
+  ],
+  "1433": [
+   {
+    "x": 0.938,
+    "y": 0.721,
+    "cont": 0,
+    "wx": -9608.4,
+    "wy": -1720.2,
+    "source_id": "BORDER_ELWYNN_FOREST_TO_REDRIDGE_MOUNTAINS",
+    "gap_yards": 30.1
+   }
+  ]
+ },
+ "1456": {
+  "1412": [
+   {
+    "x": 0.607,
+    "y": 0.1727,
+    "cont": 1,
+    "wx": -970.2,
+    "wy": -116.9,
+    "source_id": "ENTRANCE_C1456_607_173",
+    "gap_yards": 5.5
+   }
+  ]
+ },
+ "1412": {
+  "1456": [
+   {
+    "x": 0.4222,
+    "y": 0.3003,
+    "cont": 1,
+    "wx": -965.2,
+    "wy": -119.1,
+    "source_id": "ENTRANCE_C1412_422_300",
+    "gap_yards": 5.5
+   }
+  ],
+  "1413": [
+   {
+    "x": 0.655,
+    "y": 0.6371,
+    "cont": 1,
+    "wx": -2346.8,
+    "wy": -1551.8,
+    "source_id": "BORDER_MULGORE_TO_THE_BARRENS",
+    "gap_yards": 0.2
+   }
+  ],
+  "1442": [
+   {
+    "x": 0.413,
+    "y": 0.128,
+    "cont": 1,
+    "wx": -258.4,
+    "wy": -62.5,
+    "source_id": "BORDER_MULGORE_TO_STONETALON_MOUNTAINS",
+    "gap_yards": 7.4
+   }
+  ],
+  "1443": [
+   {
+    "x": 0.311,
+    "y": 0.232,
+    "cont": 1,
+    "wx": -685.0,
+    "wy": 565.2,
+    "source_id": "BORDER_MULGORE_TO_DESOLACE",
+    "gap_yards": 4.1
+   }
+  ]
+ },
+ "1458": {
+  "1420": [
+   {
+    "x": 0.657,
+    "y": 0.024,
+    "cont": 0,
+    "wx": 1862.6,
+    "wy": 242.9,
+    "source_id": "ENTRANCE_C1458_657_24",
+    "gap_yards": 29.6
+   },
+   {
+    "x": 0.127,
+    "y": 0.2848,
+    "cont": 0,
+    "wx": 1695.6,
+    "wy": 751.4,
+    "source_id": "ENTRANCE_UNDERCITY_SEWERS_INNER",
+    "gap_yards": 0.0
+   }
+  ]
+ },
+ "1420": {
+  "1458": [
+   {
+    "x": 0.619,
+    "y": 0.646,
+    "cont": 0,
+    "wx": 1891.4,
+    "wy": 236.2,
+    "source_id": "ENTRANCE_C1420_619_646",
+    "gap_yards": 29.6
+   },
+   {
+    "x": 0.505,
+    "y": 0.711,
+    "cont": 0,
+    "wx": 1695.6,
+    "wy": 751.4,
+    "source_id": "ENTRANCE_UNDERCITY_SEWERS_TIRISFAL",
+    "gap_yards": 0.0
+   }
+  ],
+  "1421": [
+   {
+    "x": 0.539,
+    "y": 0.764,
+    "cont": 0,
+    "wx": 1535.9,
+    "wy": 597.7,
+    "source_id": "BORDER_TIRISFAL_GLADES_TO_SILVERPINE_FOREST",
+    "gap_yards": 7.9
+   }
+  ],
+  "1422": [
+   {
+    "x": 0.851,
+    "y": 0.698,
+    "cont": 0,
+    "wx": 1734.8,
+    "wy": -812.1,
+    "source_id": "BORDER_TIRISFAL_GLADES_TO_WESTERN_PLAGUELANDS",
+    "gap_yards": 0.2
+   }
+  ]
+ },
+ "1413": {
+  "1411": [
+   {
+    "x": 0.6346,
+    "y": 0.1974,
+    "cont": 1,
+    "wx": 278.8,
+    "wy": -3807.7,
+    "source_id": "BORDER_THE_BARRENS_TO_DUROTAR",
+    "gap_yards": 0.3
+   },
+   {
+    "x": 0.64371,
+    "y": 0.03515,
+    "cont": 1,
+    "wx": 1375.0,
+    "wy": -3900.0,
+    "source_id": "BORDER_THE_BARRENS_TO_DUROTAR_ORGRIMMAR_WEST",
+    "gap_yards": 17.7
+   }
+  ],
+  "1412": [
+   {
+    "x": 0.412,
+    "y": 0.586,
+    "cont": 1,
+    "wx": -2346.7,
+    "wy": -1552.0,
+    "source_id": "BORDER_THE_BARRENS_TO_MULGORE",
+    "gap_yards": 0.2
+   }
+  ],
+  "1442": [
+   {
+    "x": 0.362,
+    "y": 0.278,
+    "cont": 1,
+    "wx": -265.7,
+    "wy": -1045.4,
+    "source_id": "BORDER_THE_BARRENS_TO_STONETALON_MOUNTAINS",
+    "gap_yards": 0.2
+   }
+  ],
+  "1440": [
+   {
+    "x": 0.4781,
+    "y": 0.0505,
+    "cont": 1,
+    "wx": 1271.3,
+    "wy": -2221.8,
+    "source_id": "BORDER_THE_BARRENS_TO_ASHENVALE",
+    "gap_yards": 0.5
+   }
+  ],
+  "1445": [
+   {
+    "x": 0.5105,
+    "y": 0.7836,
+    "cont": 1,
+    "wx": -3681.7,
+    "wy": -2550.1,
+    "source_id": "BORDER_THE_BARRENS_TO_DUSTWALLOW_MARSH",
+    "gap_yards": 0.1
+   }
+  ]
+ },
+ "1442": {
+  "1412": [
+   {
+    "x": 0.679,
+    "y": 0.975,
+    "cont": 1,
+    "wx": -258.2,
+    "wy": -69.9,
+    "source_id": "BORDER_STONETALON_MOUNTAINS_TO_MULGORE",
+    "gap_yards": 7.4
+   }
+  ],
+  "1413": [
+   {
+    "x": 0.8787,
+    "y": 0.9773,
+    "cont": 1,
+    "wx": -265.7,
+    "wy": -1045.2,
+    "source_id": "BORDER_STONETALON_MOUNTAINS_TO_THE_BARRENS",
+    "gap_yards": 0.2
+   }
+  ],
+  "1443": [
+   {
+    "x": 0.29,
+    "y": 0.809,
+    "cont": 1,
+    "wx": 282.4,
+    "wy": 1829.7,
+    "source_id": "BORDER_STONETALON_CHARRED_VALE_TO_DESOLACE",
+    "gap_yards": 3.1
+   }
+  ],
+  "1440": [
+   {
+    "x": 0.7814,
+    "y": 0.4284,
+    "cont": 1,
+    "wx": 1521.7,
+    "wy": -570.0,
+    "source_id": "BORDER_STONETALON_MOUNTAINS_TO_ASHENVALE",
+    "gap_yards": 446.6
+   }
+  ]
+ },
+ "1443": {
+  "1412": [
+   {
+    "x": 0.815,
+    "y": 0.379,
+    "cont": 1,
+    "wx": -684.1,
+    "wy": 569.2,
+    "source_id": "BORDER_DESOLACE_TO_MULGORE",
+    "gap_yards": 4.1
+   }
+  ],
+  "1444": [
+   {
+    "x": 0.4253,
+    "y": 0.9789,
+    "cont": 1,
+    "wx": -2482.6,
+    "wy": 2321.3,
+    "source_id": "BORDER_DESOLACE_TO_FERALAS",
+    "gap_yards": 0.2
+   }
+  ],
+  "2652": [
+   {
+    "x": 0.66636,
+    "y": 0.84295,
+    "cont": 1,
+    "wx": -2075.0,
+    "wy": 1237.5,
+    "source_id": "BORDER_DESOLACE_TO_SHENDRALAS",
+    "gap_yards": 53.0
+   },
+   {
+    "x": 0.58295,
+    "y": 0.90132,
+    "cont": 1,
+    "wx": -2250.0,
+    "wy": 1612.5,
+    "source_id": "BORDER_DESOLACE_TO_SHENDRALAS_2",
+    "gap_yards": 12.5
+   }
+  ],
+  "1442": [
+   {
+    "x": 0.534,
+    "y": 0.057,
+    "cont": 1,
+    "wx": 281.2,
+    "wy": 1832.6,
+    "source_id": "BORDER_DESOLACE_TO_STONETALON_MOUNTAINS",
+    "gap_yards": 3.1
+   }
+  ]
+ },
+ "1440": {
+  "1413": [
+   {
+    "x": 0.68,
+    "y": 0.885,
+    "cont": 1,
+    "wx": 1271.2,
+    "wy": -2221.3,
+    "source_id": "BORDER_ASHENVALE_TO_THE_BARRENS",
+    "gap_yards": 0.5
+   }
+  ],
+  "1439": [
+   {
+    "x": 0.27529,
+    "y": 0.13279,
+    "cont": 1,
+    "wx": 4162.5,
+    "wy": 112.5,
+    "source_id": "BORDER_ASHENVALE_TO_DARKSHORE",
+    "gap_yards": 12.5
+   },
+   {
+    "x": 0.205,
+    "y": 0.164,
+    "cont": 1,
+    "wx": 4042.5,
+    "wy": 517.8,
+    "source_id": "BORDER_ASHENVALE_TO_DARKSHORE_TWILIGHT_VALE",
+    "gap_yards": 0.3
+   },
+   {
+    "x": 0.095,
+    "y": 0.107,
+    "cont": 1,
+    "wx": 4261.6,
+    "wy": 1152.2,
+    "source_id": "BORDER_ASHENVALE_TO_DARKSHORE_TWILIGHT_SHORE",
+    "gap_yards": 0.3
+   }
+  ],
+  "1448": [
+   {
+    "x": 0.559,
+    "y": 0.268,
+    "cont": 1,
+    "wx": 3642.8,
+    "wy": -1523.6,
+    "source_id": "BORDER_ASHENVALE_TO_FELWOOD",
+    "gap_yards": 0.1
+   }
+  ],
+  "1447": [
+   {
+    "x": 0.945,
+    "y": 0.474,
+    "cont": 1,
+    "wx": 2851.0,
+    "wy": -3749.5,
+    "source_id": "BORDER_ASHENVALE_TO_AZSHARA",
+    "gap_yards": 0.2
+   }
+  ],
+  "1442": [
+   {
+    "x": 0.423,
+    "y": 0.7123,
+    "cont": 1,
+    "wx": 1935.0,
+    "wy": -739.3,
+    "source_id": "BORDER_ASHENVALE_TO_STONETALON_MOUNTAINS",
+    "gap_yards": 446.6
+   }
+  ]
+ },
+ "1445": {
+  "1413": [
+   {
+    "x": 0.3,
+    "y": 0.471,
+    "cont": 1,
+    "wx": -3681.8,
+    "wy": -2550.0,
+    "source_id": "BORDER_DUSTWALLOW_MARSH_TO_THE_BARRENS",
+    "gap_yards": 0.1
+   }
+  ]
+ },
+ "1439": {
+  "1440": [
+   {
+    "x": 0.43384,
+    "y": 0.95515,
+    "cont": 1,
+    "wx": 4162.5,
+    "wy": 100.0,
+    "source_id": "BORDER_DARKSHORE_TO_ASHENVALE",
+    "gap_yards": 12.5
+   },
+   {
+    "x": 0.3701,
+    "y": 0.9826,
+    "cont": 1,
+    "wx": 4042.6,
+    "wy": 517.5,
+    "source_id": "BORDER_DARKSHORE_TO_ASHENVALE_TWILIGHT_VALE",
+    "gap_yards": 0.3
+   },
+   {
+    "x": 0.2732,
+    "y": 0.9324,
+    "cont": 1,
+    "wx": 4261.9,
+    "wy": 1152.2,
+    "source_id": "BORDER_DARKSHORE_TO_ASHENVALE_TWILIGHT_SHORE",
+    "gap_yards": 0.3
+   }
+  ]
+ },
+ "1448": {
+  "1440": [
+   {
+    "x": 0.5505,
+    "y": 0.9106,
+    "cont": 1,
+    "wx": 3642.7,
+    "wy": -1523.7,
+    "source_id": "BORDER_FELWOOD_TO_ASHENVALE",
+    "gap_yards": 0.1
+   }
+  ],
+  "1452": [
+   {
+    "x": 0.66812,
+    "y": 0.08696,
+    "cont": 1,
+    "wx": 6800.0,
+    "wy": -2200.0,
+    "source_id": "BORDER_FELWOOD_TO_WINTERSPRING",
+    "gap_yards": 35.4
+   }
+  ],
+  "1450": [
+   {
+    "x": 0.63768,
+    "y": 0.02174,
+    "cont": 1,
+    "wx": 7050.0,
+    "wy": -2025.0,
+    "source_id": "BORDER_FELWOOD_TO_MOONGLADE",
+    "gap_yards": 35.4
+   }
+  ]
+ },
+ "1447": {
+  "1440": [
+   {
+    "x": 0.0932,
+    "y": 0.7366,
+    "cont": 1,
+    "wx": 2851.0,
+    "wy": -3749.7,
+    "source_id": "BORDER_AZSHARA_TO_ASHENVALE",
+    "gap_yards": 0.2
+   }
+  ]
+ },
+ "1452": {
+  "1448": [
+   {
+    "x": 0.26878,
+    "y": 0.37148,
+    "cont": 1,
+    "wx": 6775.0,
+    "wy": -2225.0,
+    "source_id": "BORDER_WINTERSPRING_TO_FELWOOD",
+    "gap_yards": 35.4
+   }
+  ],
+  "1450": [
+   {
+    "x": 0.30047,
+    "y": 0.31338,
+    "cont": 1,
+    "wx": 7050.0,
+    "wy": -2450.0,
+    "source_id": "BORDER_WINTERSPRING_TO_MOONGLADE",
+    "gap_yards": 25.0
+   }
+  ],
+  "2482": [
+   {
+    "x": 0.51174,
+    "y": 0.84155,
+    "cont": 1,
+    "wx": 4550.0,
+    "wy": -3950.0,
+    "source_id": "BORDER_WINTERSPRING_DARKWHISPER_TO_MOUNT_HYJAL",
+    "gap_yards": 35.4
+   }
+  ]
+ },
+ "1450": {
+  "1448": [
+   {
+    "x": 0.26805,
+    "y": 0.92016,
+    "cont": 1,
+    "wx": 7075.0,
+    "wy": -2000.0,
+    "source_id": "BORDER_MOONGLADE_TO_FELWOOD",
+    "gap_yards": 35.4
+   }
+  ],
+  "1452": [
+   {
+    "x": 0.463,
+    "y": 0.92016,
+    "cont": 1,
+    "wx": 7075.0,
+    "wy": -2450.0,
+    "source_id": "BORDER_MOONGLADE_TO_WINTERSPRING",
+    "gap_yards": 25.0
+   }
+  ]
+ },
+ "1444": {
+  "1443": [
+   {
+    "x": 0.449,
+    "y": 0.025,
+    "cont": 1,
+    "wx": -2482.5,
+    "wy": 2321.1,
+    "source_id": "BORDER_FERALAS_TO_DESOLACE",
+    "gap_yards": 0.2
+   }
+  ],
+  "1441": [
+   {
+    "x": 0.8871,
+    "y": 0.4308,
+    "cont": 1,
+    "wx": -4362.7,
+    "wy": -723.7,
+    "source_id": "BORDER_FERALAS_TO_THOUSAND_NEEDLES",
+    "gap_yards": 0.0
+   }
+  ]
+ },
+ "2652": {
+  "1443": [
+   {
+    "x": 0.36585,
+    "y": 0.10061,
+    "cont": 1,
+    "wx": -2037.5,
+    "wy": 1275.0,
+    "source_id": "BORDER_SHENDRALAS_TO_DESOLACE",
+    "gap_yards": 53.0
+   },
+   {
+    "x": 0.20732,
+    "y": 0.2561,
+    "cont": 1,
+    "wx": -2250.0,
+    "wy": 1600.0,
+    "source_id": "BORDER_SHENDRALAS_TO_DESOLACE_2",
+    "gap_yards": 12.5
+   }
+  ]
+ },
+ "1441": {
+  "1446": [
+   {
+    "x": 0.75,
+    "y": 0.958,
+    "cont": 1,
+    "wx": -6776.8,
+    "wy": -3733.3,
+    "source_id": "BORDER_THOUSAND_NEEDLES_TO_TANARIS",
+    "gap_yards": 0.4
+   }
+  ],
+  "1444": [
+   {
+    "x": 0.066,
+    "y": 0.135,
+    "cont": 1,
+    "wx": -4362.7,
+    "wy": -723.7,
+    "source_id": "BORDER_THOUSAND_NEEDLES_TO_FERALAS",
+    "gap_yards": 0.0
+   }
+  ]
+ },
+ "1446": {
+  "1441": [
+   {
+    "x": 0.5094,
+    "y": 0.196,
+    "cont": 1,
+    "wx": -6776.6,
+    "wy": -3733.6,
+    "source_id": "BORDER_TANARIS_TO_THOUSAND_NEEDLES",
+    "gap_yards": 0.4
+   }
+  ],
+  "1449": [
+   {
+    "x": 0.26902,
+    "y": 0.52989,
+    "cont": 1,
+    "wx": -8312.5,
+    "wy": -2075.0,
+    "source_id": "BORDER_TANARIS_TO_UNGORO_CRATER",
+    "gap_yards": 276.1
+   }
+  ]
+ },
+ "1449": {
+  "1451": [
+   {
+    "x": 0.2237,
+    "y": 0.152,
+    "cont": 1,
+    "wx": -6341.6,
+    "wy": -294.4,
+    "source_id": "BORDER_UNGORO_CRATER_TO_SILITHUS",
+    "gap_yards": 0.1
+   }
+  ],
+  "1446": [
+   {
+    "x": 0.71171,
+    "y": 0.83953,
+    "cont": 1,
+    "wx": -8037.5,
+    "wy": -2100.0,
+    "source_id": "BORDER_UNGORO_CRATER_TO_TANARIS",
+    "gap_yards": 276.1
+   }
+  ]
+ },
+ "1451": {
+  "1449": [
+   {
+    "x": 0.813,
+    "y": 0.165,
+    "cont": 1,
+    "wx": -6341.6,
+    "wy": -294.5,
+    "source_id": "BORDER_SILITHUS_TO_UNGORO_CRATER",
+    "gap_yards": 0.1
+   }
+  ]
+ },
+ "1436": {
+  "1429": [
+   {
+    "x": 0.61548,
+    "y": 0.17143,
+    "cont": 0,
+    "wx": -9800.0,
+    "wy": 862.5,
+    "source_id": "BORDER_WESTFALL_TO_ELWYNN_FOREST",
+    "gap_yards": 4.4
+   }
+  ],
+  "1431": [
+   {
+    "x": 0.67976,
+    "y": 0.64286,
+    "cont": 0,
+    "wx": -10900.0,
+    "wy": 637.5,
+    "source_id": "BORDER_WESTFALL_TO_DUSKWOOD",
+    "gap_yards": 17.7
+   }
+  ]
+ },
+ "1433": {
+  "1429": [
+   {
+    "x": 0.028,
+    "y": 0.728,
+    "cont": 0,
+    "wx": -9629.1,
+    "wy": -1742.0,
+    "source_id": "BORDER_REDRIDGE_MOUNTAINS_TO_ELWYNN_FOREST",
+    "gap_yards": 30.1
+   }
+  ],
+  "2548": [
+   {
+    "x": 0.44626,
+    "y": 0.08633,
+    "cont": 0,
+    "wx": -8700.0,
+    "wy": -2650.0,
+    "source_id": "BORDER_REDRIDGE_NORTH_ROAD_TO_RIVERGLADES",
+    "gap_yards": 35.4
+   }
+  ],
+  "1431": [
+   {
+    "x": 0.07239,
+    "y": 0.90371,
+    "cont": 0,
+    "wx": -9883.5,
+    "wy": -1838.4,
+    "source_id": "BORDER_REDRIDGE_MOUNTAINS_TO_DUSKWOOD",
+    "gap_yards": 170.0
+   }
+  ]
+ },
+ "1431": {
+  "1436": [
+   {
+    "x": 0.07716,
+    "y": 0.66435,
+    "cont": 0,
+    "wx": -10912.5,
+    "wy": 625.0,
+    "source_id": "BORDER_DUSKWOOD_TO_WESTFALL",
+    "gap_yards": 17.7
+   }
+  ],
+  "1434": [
+   {
+    "x": 0.44753,
+    "y": 0.86574,
+    "cont": 0,
+    "wx": -11275.0,
+    "wy": -375.0,
+    "source_id": "BORDER_DUSKWOOD_TO_STRANGLETHORN_VALE",
+    "gap_yards": 25.0
+   }
+  ],
+  "1430": [
+   {
+    "x": 0.8966,
+    "y": 0.40046,
+    "cont": 0,
+    "wx": -10437.5,
+    "wy": -1587.5,
+    "source_id": "BORDER_DUSKWOOD_TO_DEADWIND_PASS",
+    "gap_yards": 55.9
+   }
+  ],
+  "1433": [
+   {
+    "x": 0.93031,
+    "y": 0.12469,
+    "cont": 0,
+    "wx": -9941.1,
+    "wy": -1678.5,
+    "source_id": "BORDER_DUSKWOOD_TO_REDRIDGE_MOUNTAINS",
+    "gap_yards": 170.0
+   }
+  ]
+ },
+ "1434": {
+  "1431": [
+   {
+    "x": 0.40679,
+    "y": 0.03085,
+    "cont": 0,
+    "wx": -11300.0,
+    "wy": -375.0,
+    "source_id": "BORDER_STRANGLETHORN_VALE_TO_DUSKWOOD",
+    "gap_yards": 25.0
+   }
+  ]
+ },
+ "1430": {
+  "1435": [
+   {
+    "x": 0.59667,
+    "y": 0.4175,
+    "cont": 0,
+    "wx": -10562.5,
+    "wy": -2325.0,
+    "source_id": "BORDER_DEADWIND_PASS_TO_SWAMP_OF_SORROWS",
+    "gap_yards": 12.5
+   }
+  ],
+  "1431": [
+   {
+    "x": 0.32167,
+    "y": 0.3575,
+    "cont": 0,
+    "wx": -10462.5,
+    "wy": -1637.5,
+    "source_id": "BORDER_DEADWIND_PASS_TO_DUSKWOOD",
+    "gap_yards": 55.9
+   }
+  ]
+ },
+ "1435": {
+  "1430": [
+   {
+    "x": 0.04995,
+    "y": 0.6158,
+    "cont": 0,
+    "wx": -10562.5,
+    "wy": -2337.5,
+    "source_id": "BORDER_SWAMP_OF_SORROWS_TO_DEADWIND_PASS",
+    "gap_yards": 12.5
+   }
+  ],
+  "1419": [
+   {
+    "x": 0.33333,
+    "y": 0.6812,
+    "cont": 0,
+    "wx": -10662.5,
+    "wy": -2987.5,
+    "source_id": "BORDER_SWAMP_OF_SORROWS_TO_BLASTED_LANDS",
+    "gap_yards": 12.5
+   }
+  ],
+  "2548": [
+   {
+    "x": 0.68211,
+    "y": -0.01362,
+    "cont": 0,
+    "wx": -9600.0,
+    "wy": -3787.5,
+    "source_id": "BORDER_SWAMP_OF_SORROWS_TO_RIVERGLADES",
+    "gap_yards": 624.7
+   }
+  ]
+ },
+ "1419": {
+  "1435": [
+   {
+    "x": 0.52114,
+    "y": 0.04851,
+    "cont": 0,
+    "wx": -10675.0,
+    "wy": -2987.5,
+    "source_id": "BORDER_BLASTED_LANDS_TO_SWAMP_OF_SORROWS",
+    "gap_yards": 12.5
+   }
+  ]
+ },
+ "1418": {
+  "1432": [
+   {
+    "x": 0.47069,
+    "y": 0.06658,
+    "cont": 0,
+    "wx": -6000.0,
+    "wy": -3250.0,
+    "source_id": "BORDER_BADLANDS_TO_LOCH_MODAN",
+    "gap_yards": 17.7
+   }
+  ],
+  "2548": [
+   {
+    "x": 0.55109,
+    "y": 0.9108,
+    "cont": 0,
+    "wx": -7400.0,
+    "wy": -3450.0,
+    "source_id": "BORDER_BADLANDS_TO_RIVERGLADES",
+    "gap_yards": 50.0
+   }
+  ],
+  "1427": [
+   {
+    "x": 0.04858,
+    "y": 0.61683,
+    "cont": 0,
+    "wx": -6912.5,
+    "wy": -2200.0,
+    "source_id": "BORDER_BADLANDS_TO_SEARING_GORGE",
+    "gap_yards": 142.5
+   }
+  ]
+ },
+ "1432": {
+  "1418": [
+   {
+    "x": 0.45997,
+    "y": 0.8154,
+    "cont": 0,
+    "wx": -5987.5,
+    "wy": -3262.5,
+    "source_id": "BORDER_LOCH_MODAN_TO_BADLANDS",
+    "gap_yards": 17.7
+   }
+  ],
+  "1426": [
+   {
+    "x": 0.1966,
+    "y": 0.6286,
+    "cont": 0,
+    "wx": -5643.9,
+    "wy": -2536.0,
+    "source_id": "BORDER_LOCH_MODAN_TO_DUN_MOROGH",
+    "gap_yards": 123.6
+   },
+   {
+    "x": 0.15181,
+    "y": 0.20385,
+    "cont": 0,
+    "wx": -4862.5,
+    "wy": -2412.5,
+    "source_id": "BORDER_LOCH_MODAN_TO_DUN_MOROGH_NORTH_GATE",
+    "gap_yards": 17.7
+   }
+  ],
+  "1437": [
+   {
+    "x": 0.2529,
+    "y": 0.0012,
+    "cont": 0,
+    "wx": -4489.7,
+    "wy": -2691.3,
+    "source_id": "BORDER_LOCH_MODAN_TO_WETLANDS_ALGAZ",
+    "gap_yards": 0.1
+   }
+  ],
+  "1427": [
+   {
+    "x": 0.16541,
+    "y": 0.85617,
+    "cont": 0,
+    "wx": -6062.5,
+    "wy": -2450.0,
+    "source_id": "BORDER_LOCH_MODAN_TO_SEARING_GORGE",
+    "gap_yards": 328.9
+   }
+  ]
+ },
+ "2548": {
+  "1418": [
+   {
+    "x": 0.32131,
+    "y": 0.30412,
+    "cont": 0,
+    "wx": -7450.0,
+    "wy": -3450.0,
+    "source_id": "BORDER_RIVERGLADES_TO_BADLANDS",
+    "gap_yards": 50.0
+   }
+  ],
+  "1428": [
+   {
+    "x": 0.16151,
+    "y": 0.66753,
+    "cont": 0,
+    "wx": -8625.0,
+    "wy": -2675.0,
+    "source_id": "BORDER_RIVERGLADES_TO_BURNING_STEPPES",
+    "gap_yards": 35.4
+   }
+  ],
+  "1433": [
+   {
+    "x": 0.16151,
+    "y": 0.68299,
+    "cont": 0,
+    "wx": -8675.0,
+    "wy": -2675.0,
+    "source_id": "BORDER_RIVERGLADES_TO_REDRIDGE_MOUNTAINS",
+    "gap_yards": 35.4
+   }
+  ],
+  "1435": [
+   {
+    "x": 0.34708,
+    "y": 0.78737,
+    "cont": 0,
+    "wx": -9012.5,
+    "wy": -3575.0,
+    "source_id": "BORDER_RIVERGLADES_TO_SWAMP_OF_SORROWS",
+    "gap_yards": 624.7
+   }
+  ]
+ },
+ "1428": {
+  "2548": [
+   {
+    "x": 0.83073,
+    "y": 0.80363,
+    "cont": 0,
+    "wx": -8600.0,
+    "wy": -2700.0,
+    "source_id": "BORDER_BURNING_STEPPES_TO_RIVERGLADES",
+    "gap_yards": 35.4
+   }
+  ],
+  "1427": [
+   {
+    "x": 0.285,
+    "y": 0.191,
+    "cont": 0,
+    "wx": -7404.1,
+    "wy": -1101.5,
+    "source_id": "BORDER_BLACKROCK_MOUNTAIN_TO_SEARING_GORGE",
+    "gap_yards": 10.0
+   }
+  ]
+ },
+ "1426": {
+  "1432": [
+   {
+    "x": 0.8622,
+    "y": 0.5129,
+    "cont": 0,
+    "wx": -5561.1,
+    "wy": -2444.3,
+    "source_id": "BORDER_DUN_MOROGH_TO_LOCH_MODAN",
+    "gap_yards": 123.6
+   },
+   {
+    "x": 0.85321,
+    "y": 0.30393,
+    "cont": 0,
+    "wx": -4875.0,
+    "wy": -2400.0,
+    "source_id": "BORDER_DUN_MOROGH_TO_LOCH_MODAN_NORTH_GATE",
+    "gap_yards": 17.7
+   }
+  ],
+  "1455": [
+   {
+    "x": 0.53551,
+    "y": 0.34959,
+    "cont": 0,
+    "wx": -5024.9,
+    "wy": -835.3,
+    "source_id": "ENTRANCE_IRONFORGE_DUN_MOROGH_APPROACH",
+    "gap_yards": 5.6
+   }
+  ]
+ },
+ "1437": {
+  "1417": [
+   {
+    "x": 0.57078,
+    "y": 0.06878,
+    "cont": 0,
+    "wx": -2337.5,
+    "wy": -2750.0,
+    "source_id": "BORDER_WETLANDS_TO_ARATHI_HIGHLANDS",
+    "gap_yards": 17.7
+   }
+  ],
+  "1432": [
+   {
+    "x": 0.5566,
+    "y": 0.8496,
+    "cont": 0,
+    "wx": -4489.6,
+    "wy": -2691.4,
+    "source_id": "BORDER_WETLANDS_TO_LOCH_MODAN_ALGAZ",
+    "gap_yards": 0.1
+   }
+  ]
+ },
+ "1417": {
+  "1437": [
+   {
+    "x": 0.51968,
+    "y": 0.91319,
+    "cont": 0,
+    "wx": -2325.0,
+    "wy": -2737.5,
+    "source_id": "BORDER_ARATHI_HIGHLANDS_TO_WETLANDS",
+    "gap_yards": 17.7
+   }
+  ],
+  "1424": [
+   {
+    "x": 0.199,
+    "y": 0.2923,
+    "cont": 0,
+    "wx": -834.9,
+    "wy": -1583.1,
+    "source_id": "BORDER_ARATHI_HIGHLANDS_TO_HILLSBRAD_FOOTHILLS",
+    "gap_yards": 8.6
+   }
+  ]
+ },
+ "1424": {
+  "1417": [
+   {
+    "x": 0.826,
+    "y": 0.5763,
+    "cont": 0,
+    "wx": -829.4,
+    "wy": -1576.5,
+    "source_id": "BORDER_HILLSBRAD_FOOTHILLS_TO_ARATHI_HIGHLANDS",
+    "gap_yards": 8.6
+   }
+  ],
+  "1421": [
+   {
+    "x": 0.1425,
+    "y": 0.4654,
+    "cont": 0,
+    "wx": -592.9,
+    "wy": 610.7,
+    "source_id": "BORDER_HILLSBRAD_FOOTHILLS_TO_SILVERPINE_FOREST",
+    "gap_yards": 0.1
+   }
+  ],
+  "1416": [
+   {
+    "x": 0.537,
+    "y": 0.081,
+    "cont": 0,
+    "wx": 227.2,
+    "wy": -651.7,
+    "source_id": "BORDER_HILLSBRAD_FOOTHILLS_TO_ALTERAC_MOUNTAINS",
+    "gap_yards": 0.1
+   },
+   {
+    "x": 0.2802,
+    "y": 0.2089,
+    "cont": 0,
+    "wx": -45.7,
+    "wy": 170.0,
+    "source_id": "BORDER_HILLSBRAD_FOOTHILLS_TO_ALTERAC_MOUNTAINS_DALARAN",
+    "gap_yards": 0.1
+   },
+   {
+    "x": 0.772,
+    "y": 0.201,
+    "cont": 0,
+    "wx": -28.8,
+    "wy": -1403.7,
+    "source_id": "BORDER_HILLSBRAD_FOOTHILLS_TO_ALTERAC_MOUNTAINS_RAVENHOLDT",
+    "gap_yards": 0.0
+   }
+  ],
+  "1425": [
+   {
+    "x": 0.89193,
+    "y": 0.24023,
+    "cont": 0,
+    "wx": -112.5,
+    "wy": -1787.5,
+    "source_id": "BORDER_HILLSBRAD_FOOTHILLS_TO_HINTERLANDS",
+    "gap_yards": 17.7
+   }
+  ]
+ },
+ "1421": {
+  "1424": [
+   {
+    "x": 0.676,
+    "y": 0.807,
+    "cont": 0,
+    "wx": -592.9,
+    "wy": 610.8,
+    "source_id": "BORDER_SILVERPINE_FOREST_TO_HILLSBRAD_FOOTHILLS",
+    "gap_yards": 0.1
+   }
+  ],
+  "1420": [
+   {
+    "x": 0.678,
+    "y": 0.049,
+    "cont": 0,
+    "wx": 1529.5,
+    "wy": 602.4,
+    "source_id": "BORDER_SILVERPINE_FOREST_TO_TIRISFAL_GLADES",
+    "gap_yards": 7.9
+   }
+  ]
+ },
+ "1416": {
+  "1424": [
+   {
+    "x": 0.5125,
+    "y": 0.6819,
+    "cont": 0,
+    "wx": 227.1,
+    "wy": -651.7,
+    "source_id": "BORDER_ALTERAC_MOUNTAINS_TO_HILLSBRAD_FOOTHILLS",
+    "gap_yards": 0.1
+   },
+   {
+    "x": 0.219,
+    "y": 0.828,
+    "cont": 0,
+    "wx": -45.6,
+    "wy": 170.1,
+    "source_id": "BORDER_ALTERAC_MOUNTAINS_TO_HILLSBRAD_FOOTHILLS_DALARAN",
+    "gap_yards": 0.1
+   },
+   {
+    "x": 0.7811,
+    "y": 0.819,
+    "cont": 0,
+    "wx": -28.8,
+    "wy": -1403.7,
+    "source_id": "BORDER_ALTERAC_MOUNTAINS_TO_HILLSBRAD_FOOTHILLS_RAVENHOLDT",
+    "gap_yards": 0.0
+   }
+  ],
+  "1422": [
+   {
+    "x": 0.802,
+    "y": 0.309,
+    "cont": 0,
+    "wx": 923.2,
+    "wy": -1462.3,
+    "source_id": "BORDER_ALTERAC_MOUNTAINS_TO_WESTERN_PLAGUELANDS",
+    "gap_yards": 0.1
+   }
+  ]
+ },
+ "1425": {
+  "1422": [
+   {
+    "x": 0.236,
+    "y": 0.262,
+    "cont": 0,
+    "wx": 794.2,
+    "wy": -2483.6,
+    "source_id": "BORDER_HINTERLANDS_TO_WESTERN_PLAGUELANDS",
+    "gap_yards": 0.1
+   }
+  ],
+  "1424": [
+   {
+    "x": 0.05844,
+    "y": 0.62013,
+    "cont": 0,
+    "wx": -125.0,
+    "wy": -1800.0,
+    "source_id": "BORDER_HINTERLANDS_TO_HILLSBRAD_FOOTHILLS",
+    "gap_yards": 17.7
+   }
+  ]
+ },
+ "1422": {
+  "1425": [
+   {
+    "x": 0.6745,
+    "y": 0.8974,
+    "cont": 0,
+    "wx": 794.1,
+    "wy": -2483.7,
+    "source_id": "BORDER_WESTERN_PLAGUELANDS_TO_HINTERLANDS",
+    "gap_yards": 0.1
+   }
+  ],
+  "1416": [
+   {
+    "x": 0.437,
+    "y": 0.8524,
+    "cont": 0,
+    "wx": 923.1,
+    "wy": -1462.4,
+    "source_id": "BORDER_WESTERN_PLAGUELANDS_TO_ALTERAC_MOUNTAINS",
+    "gap_yards": 0.1
+   }
+  ],
+  "1420": [
+   {
+    "x": 0.2858,
+    "y": 0.5693,
+    "cont": 0,
+    "wx": 1734.7,
+    "wy": -812.3,
+    "source_id": "BORDER_WESTERN_PLAGUELANDS_TO_TIRISFAL_GLADES",
+    "gap_yards": 0.2
+   }
+  ],
+  "1423": [
+   {
+    "x": 0.697,
+    "y": 0.503,
+    "cont": 0,
+    "wx": 1924.7,
+    "wy": -2580.4,
+    "source_id": "BORDER_WESTERN_PLAGUELANDS_TO_EASTERN_PLAGUELANDS",
+    "gap_yards": 0.2
+   }
+  ]
+ },
+ "1423": {
+  "1422": [
+   {
+    "x": 0.0754,
+    "y": 0.6164,
+    "cont": 0,
+    "wx": 1924.7,
+    "wy": -2580.6,
+    "source_id": "BORDER_EASTERN_PLAGUELANDS_TO_WESTERN_PLAGUELANDS",
+    "gap_yards": 0.2
+   }
+  ]
+ },
+ "1455": {
+  "1426": [
+   {
+    "x": 0.15938,
+    "y": 0.85681,
+    "cont": 0,
+    "wx": -5021.3,
+    "wy": -839.6,
+    "source_id": "ENTRANCE_C1455_152_857",
+    "gap_yards": 5.6
+   }
+  ]
+ },
+ "1427": {
+  "1428": [
+   {
+    "x": 0.349,
+    "y": 0.87,
+    "cont": 0,
+    "wx": -7394.1,
+    "wy": -1101.6,
+    "source_id": "BORDER_SEARING_GORGE_TO_BLACKROCK_MOUNTAIN",
+    "gap_yards": 10.0
+   }
+  ],
+  "1418": [
+   {
+    "x": 0.77965,
+    "y": 0.57143,
+    "cont": 0,
+    "wx": -6950.0,
+    "wy": -2062.5,
+    "source_id": "BORDER_SEARING_GORGE_TO_BADLANDS",
+    "gap_yards": 142.5
+   }
+  ],
+  "1432": [
+   {
+    "x": 0.83847,
+    "y": 0.11345,
+    "cont": 0,
+    "wx": -6268.8,
+    "wy": -2193.8,
+    "source_id": "BORDER_SEARING_GORGE_TO_LOCH_MODAN",
+    "gap_yards": 328.9
+   }
+  ]
+ },
+ "2482": {
+  "1452": [
+   {
+    "x": 0.86443,
+    "y": 0.74707,
+    "cont": 1,
+    "wx": 4575.0,
+    "wy": -3925.0,
+    "source_id": "BORDER_MOUNT_HYJAL_TO_WINTERSPRING",
+    "gap_yards": 35.4
+   }
+  ]
+ }
+}

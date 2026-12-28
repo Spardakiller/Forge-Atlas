@@ -16,9 +16,14 @@
 -- counted: only a crossing made on foot or mount.
 -- You can also put an arrow right yourself: right-click it, choose "Move this arrow", then click
 -- the map where the road crosses. (Other map addons do this the same way underneath: there is no
--- road data in the game, so somebody places every arrow by hand. Ours are placed by you, by
--- playing or by clicking, and the ones that ship with the addon in Data\Crossings.lua are spots
--- gathered that way, never copied from another addon.)
+-- road data in the game, so somebody places every arrow by hand.)
+-- Until you've crossed, a border uses the spot that ships with the addon (Data\Crossings.lua: a few
+-- we've crossed ourselves, the rest from Waypoint Tracker and Mapzeroth, both MIT licensed). So there
+-- are three kinds of arrow, told apart by colour, brightness and the words in their popup:
+--   gold         exact: you crossed or placed it, or we crossed it ourselves
+--   pale blue    built in, but not confirmed. Crossing there turns it gold; so does "This spot is right"
+--   faint        a guess at the middle of the border
+-- /fatlas crossings counts them and lists the borders that are still a guess.
 local ADDON, ns = ...
 local U = ns.U
 local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
@@ -201,8 +206,13 @@ local function enter(self)
     GameTooltip:AddLine("Roughly here. Cross on foot or mount once, or move it", 0.74, 0.71, 0.66)
     GameTooltip:AddLine("yourself, and it sits on the exact spot.", 0.74, 0.71, 0.66)
   else
-    GameTooltip:AddLine("Right-click: compass, move or forget", 0.6, 0.85, 1)
-    GameTooltip:AddLine(e.spot and (e.spot.hand and "You placed this" or "You crossed here") or "Known crossing", 0.40, 0.90, 0.46)
+    GameTooltip:AddLine(e.spot and "Right-click: compass, move or forget" or "Right-click: compass, move or confirm", 0.6, 0.85, 1)
+    if e.unsure then
+      GameTooltip:AddLine("Built in, not confirmed. Cross here on foot or mount", 0.62, 0.84, 1)
+      GameTooltip:AddLine("and it moves to the exact spot.", 0.62, 0.84, 1)
+    else
+      GameTooltip:AddLine(e.spot and (e.spot.hand and "You placed this" or "You crossed here") or "Exact: crossed in the game", 0.40, 0.90, 0.46)
+    end
   end
   GameTooltip:Show()
 end
@@ -262,6 +272,16 @@ placeAt = function()
   ns.Say("arrow to " .. job.name .. " placed. Right-click it for the compass, or to move it again.")
   if ns.Redraw then ns.Redraw() end
 end
+-- "This spot is right": a built-in spot becomes one of your own
+local function confirmSpot(e)
+  ns.db.crossings = type(ns.db.crossings) == "table" and ns.db.crossings or {}
+  local zone = ns.db.crossings[e.from] or {}
+  ns.db.crossings[e.from] = zone
+  zone[e.map] = zone[e.map] or {}
+  table.insert(zone[e.map], { x = e.x, y = e.y, cont = e.cont, wx = e.wx, wy = e.wy, hand = true })
+  ns.Say("the way to " .. e.name .. " is confirmed.")
+  if ns.Redraw then ns.Redraw() end
+end
 local function forgetSpot(e)
   local zone = ns.db.crossings and ns.db.crossings[e.from]
   local list = zone and zone[e.map]
@@ -276,6 +296,7 @@ local function menu(self)
     { text = "Open that zone's map", fn = function() if WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, e.map) end end },
   }
   if e.cont then items[#items + 1] = { text = "Lead me there with the arrow", fn = function() if ns.GuideTo then ns.GuideTo({ name = "Way to " .. e.name, cont = e.cont, x = e.wx, y = e.wy }) end end } end
+  if e.unsure then items[#items + 1] = { text = "This spot is right", fn = function() confirmSpot(e) end } end
   items[#items + 1] = { text = "Move this arrow (then click the road)", fn = function()
     placing = { from = e.from, to = e.map, name = e.name, spot = e.spot }
     showSheet("Click where the road to " .. e.name .. " crosses   ·   right-click to cancel")
@@ -298,35 +319,99 @@ local function draw(e)
   local p = ns.AddPin(e.x, e.y, e.guess and 22 or 26, nil, MEDIA .. "Exit", false)
   p.exit, p.enter, p.click = e, enter, click
   p.icon:SetRotation(e.rot)
-  p.icon:SetVertexColor(1, 0.90, 0.62)
+  if e.unsure then p.icon:SetVertexColor(0.62, 0.84, 1) else p.icon:SetVertexColor(1, 0.90, 0.62) end
   p.label:SetText(e.name); p.label:SetTextColor(1, 0.92, 0.72)
   local lv = ns.LEVELS and ns.LEVELS[e.map]
   if lv then p.sub:SetText(lv[1] .. "-" .. lv[2]); p.sub:SetTextColor(ns.RangeRGB(lv[1], lv[2])) end
   if e.guess then p:SetAlpha(0.6) end                 -- a guess is fainter than a crossing you've made
 end
-function ns.DrawExits(mapID, kind)
-  if not (ns.db.exits and ns.AddPin) or kind ~= 3 then return end
-  if placing and placing.from ~= mapID then stopPlacing() end
-  local list = find(mapID) or {}
-  local mx, my = list.mx or 0.5, list.my or 0.5
-  local done = {}
-  -- yours first (walked or placed), then the ones that ship with the addon, then a guess for the rest
-  local function spots(source, mine)
-    for other, set in pairs(source or {}) do
-      local info = C_Map.GetMapInfo(other)
-      if not done[other] and info and type(info.name) == "string" and #set > 0 then
-        for _, c in ipairs(set) do
-          local dx, dy = c.x - mx, c.y - my
-          draw({ from = mapID, map = other, name = info.name, x = c.x, y = c.y, rot = math.atan2(-dx, -dy), cont = c.cont, wx = c.wx, wy = c.wy, spot = mine and c or nil })
+-- Every way out of a zone, best first: yours (walked or placed), then the built-in spots, then a
+-- guess for any border left. Each of your spots stands in for the built-in one nearest to it, so a
+-- second pass to the same neighbour that you haven't crossed yet still shows.
+local function far(a, b) return a.cont == b.cont and (a.wx - b.wx) ^ 2 + (a.wy - b.wy) ^ 2 or 1e18 end
+local function ways(mapID)
+  local out, done = {}, {}
+  local own, built, guess = learned(mapID) or {}, shipped(mapID) or {}, find(mapID) or {}
+  local names = {}
+  local function name(id)
+    if names[id] == nil then
+      local info = C_Map.GetMapInfo(id)
+      names[id] = info and type(info.name) == "string" and info.name or false
+    end
+    return names[id]
+  end
+  local taken = {}
+  for other, set in pairs(own) do
+    if name(other) then
+      for _, c in ipairs(set) do
+        out[#out + 1] = { from = mapID, map = other, name = name(other), x = c.x, y = c.y, cont = c.cont, wx = c.wx, wy = c.wy, spot = c, kind = "own" }
+        done[other] = true
+        local best, bd
+        for _, s in ipairs(built[other] or {}) do
+          local d = (c.wx and c.wy) and far(c, s) or 0
+          if not bd or d < bd then best, bd = s, d end
+        end
+        if best then taken[best] = true end
+      end
+    end
+  end
+  for other, set in pairs(built) do
+    if name(other) then
+      for _, s in ipairs(set) do
+        if not taken[s] and not (s.rough and done[other]) then
+          out[#out + 1] = { from = mapID, map = other, name = name(other), cont = s.cont, wx = s.wx, wy = s.wy,
+            x = math.max(0.02, math.min(0.98, s.x)), y = math.max(0.03, math.min(0.96, s.y)),
+            guess = s.rough, unsure = not s.rough and not s.walked, kind = s.rough and "guess" or (s.walked and "own" or "built") }
+          done[other] = true
         end
       end
     end
-    for other, set in pairs(source or {}) do if #set > 0 then done[other] = true end end
   end
-  spots(learned(mapID), true)
-  spots(shipped(mapID), false)
-  for _, e in ipairs(list) do
-    if not done[e.map] then e.from = mapID; draw(e) end
+  local mx, my = guess.mx or 0.5, guess.my or 0.5
+  for _, e in ipairs(out) do e.rot = math.atan2(-(e.x - mx), -(e.y - my)) end
+  for _, e in ipairs(guess) do
+    if not done[e.map] then e.from, e.kind = mapID, "guess"; out[#out + 1] = e end
   end
+  return out
+end
+ns.WaysOut = ways
+function ns.DrawExits(mapID, kind)
+  if not (ns.db.exits and ns.AddPin) or kind ~= 3 then return end
+  if placing and placing.from ~= mapID then stopPlacing() end
+  for _, e in ipairs(ways(mapID)) do draw(e) end
+end
+-- /fatlas crossings: how many are exact, built in or a guess, and where the guesses are. Looking at
+-- every zone's border takes the game a moment, so it's done a zone at a time.
+local counting
+function ns.ReportCrossings()
+  if counting then return end
+  local zones = {}
+  for id in pairs(ns.LEVELS or {}) do if isZone(id) then zones[#zones + 1] = id end end
+  for id in pairs(ns.CROSSINGS or {}) do if not (ns.LEVELS and ns.LEVELS[id]) and isZone(id) then zones[#zones + 1] = id end end
+  local n, open, i = { own = 0, built = 0, guess = 0 }, {}, 0
+  counting = CreateFrame("Frame")
+  ns.Say("checking every zone's borders...")
+  counting:SetScript("OnUpdate", function(self)
+    i = i + 1
+    local id = zones[i]
+    if id then
+      local ok, list = pcall(ways, id)
+      local miss = {}
+      for _, e in ipairs(ok and list or {}) do
+        n[e.kind] = n[e.kind] + 1
+        if e.kind == "guess" then miss[#miss + 1] = e.name end
+      end
+      if #miss > 0 then
+        table.sort(miss)
+        open[#open + 1] = C_Map.GetMapInfo(id).name .. ": " .. table.concat(miss, ", ")
+      end
+      return
+    end
+    self:SetScript("OnUpdate", nil); self:Hide(); counting = nil
+    ns.Say("ways between zones: " .. n.own .. " exact, " .. n.built .. " built in but not confirmed, " .. n.guess .. " still a guess.")
+    table.sort(open)
+    for _, line in ipairs(open) do print("  still a guess from " .. line) end
+    if #open > 0 then print("  Some of these borders are mountains or sea with no way across.") end
+  end)
 end
 function ns.ForgetCrossings() ns.db.crossings = {}; if ns.Redraw then ns.Redraw() end end

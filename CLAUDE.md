@@ -6,7 +6,7 @@ WoW: Forever addon, part of the Forge UI suite. Owner: Spardakiller. Addon folde
 - Requires **Forge Library** (repo Spardakiller/forge-library, folder `ForgeLibrary`, 1.15.0 or newer: it lists Forge Atlas in the hub and minimap menu). Themes, fonts, frames, What's New and the settings kit live there. Don't copy them in.
 
 ## Data
-- `ForgeAtlas/Data/*` comes from OpenMap (MIT, `Licenses/OpenMap-LICENSE.txt`). Keep the credit. Never copy from Leatrix Maps, Forever Fishing or other all-rights-reserved addons.
+- `ForgeAtlas/Data/*` comes from OpenMap (MIT, `Licenses/OpenMap-LICENSE.txt`). Keep the credit. `Data/Crossings.lua` is written by `tools/make_crossings.py` (Waypoint Tracker and Mapzeroth, MIT, plus spots walked in game). Never copy from Leatrix Maps, Forever Fishing or other all-rights-reserved addons.
 
 ## Branches
 - `dev`: all work happens here first. `main`: what's live. Only merge `dev` into `main` when the owner says so.
