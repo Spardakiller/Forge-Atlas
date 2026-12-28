@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.9.0] - 2026-12-28
+- The bar between the map and the quest log can be dragged: the log is scaled between 50% and 100% of the game's size and the window keeps its width, so the map gains what the log gives up. Right-click resets. Setting "Quest log size"; default 80%. If the game locks the map window in combat, its own layout is put back until the fight ends.
+- Fixed: goals without a count were cut to one line while the game's taller row left a gap. They wrap in full, and each row is made as tall as our own lines, with the rows below moved up.
+
 ## [1.8.0] - 2026-12-28
 - Forge quest log: the quest log beside the map is drawn in the quest tracker's look (ornate frame, zone lines with quest count and XP, level, tag, XP, progress bar and notches, finished quests in green). The game's own list stays underneath, see-through, and still takes every click; ours is drawn over it and takes none. Falls back to the game's look if the list holds something it can't draw. Switch in settings and the Layers menu; `/fatlas log`.
 

@@ -57,10 +57,11 @@ local DEFAULTS = {
   questCompass = true,  -- right-click a quest icon: the arrow points to it
   corpseArrow = true,   -- when you die, the arrow points to your corpse
   questLog = true,      -- the quest log beside the map in the quest tracker's look
+  logSize = 0.8,        -- the quest log's size beside the map (1 = the game's own); drag the bar between them
   questLine = 0.07,     -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}

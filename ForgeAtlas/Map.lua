@@ -2,7 +2,8 @@
 -- bottom (coordinates, zone levels, flight masters learned, the Layers menu) and the one small
 -- loop that keeps everything Forge Atlas draws in step with the map while it's open.
 --
--- Nothing of Blizzard's is rebuilt or moved. Its art is only made see-through, and ours is drawn
+-- Nothing of Blizzard's is rebuilt. The one thing given another size is the quest log beside the map
+-- (see "The quest log's size"). Its art is only made see-through, and ours is drawn
 -- beside it, so the quest log, the zoom, the zone buttons and every Blizzard icon keep working.
 local ADDON, ns = ...
 local U = ns.U
@@ -623,6 +624,165 @@ local function buildGrip()
 end
 
 ---------------------------------------------------------------------------------------
+-- The quest log's size (1.9.0). The game gives the log a third of the window and large text. It's
+-- scaled as a whole (text, lines and tabs together) and the window is made narrower to match, so the
+-- map picture itself keeps its size and more quests fit. The bar between the two can be dragged: the
+-- window keeps its width, and what the log gives up the map gains.
+--
+-- The map picture hangs off the strip above it, which the game moves whenever the log opens or shuts,
+-- working out the zoom from it there and then. So the picture is given an edge of our own that's right
+-- in every case (the same place with the log open or shut), and the game never sees a wrong width.
+-- None of the game's own numbers are written to, and none of its code is called.
+---------------------------------------------------------------------------------------
+local LOG_MIN, LOG_MAX, LOG_USUAL = 0.5, 1, 0.8
+local pictureEdge, divider, logRetry, logNow, detailsMore
+local function logSize() return math.max(LOG_MIN, math.min(LOG_MAX, tonumber(ns.db.logSize) or LOG_USUAL)) end
+local function gamepad()
+  if not (InputUtil and InputUtil.IsGamepadUIEnabled) then return false end
+  local ok, on = pcall(InputUtil.IsGamepadUIEnabled)
+  return ok and on and true or false
+end
+local function placeEdge(full)
+  pictureEdge:ClearAllPoints()
+  if full then pictureEdge:SetPoint("TOPRIGHT", map, "TOPRIGHT", -3, 0)
+  else pictureEdge:SetPoint("TOPRIGHT", map, "TOPLEFT", map.minimizedWidth - 3, 0) end
+end
+-- the log at a size s: 1 is exactly the game's own layout
+local function layoutLog(s)
+  local log, wide = map.QuestLog, map.questLogWidth
+  local list = QuestScrollFrame
+  if logNow ~= s then
+    logNow = s
+    log:SetScale(s)
+    -- its places are counted in its own scaled units. (Offhand may lift the bottom one: it's only
+    -- set when the size changes, and Offhand sees to it again from there.)
+    log:SetPoint("TOPRIGHT", map, "TOPRIGHT", -3 / s, -25 / s)
+    log:SetPoint("BOTTOMRIGHT", map, "BOTTOMRIGHT", -3 / s, 3 / s)
+    if s < 1 and list and list.Background then list.Background:SetPoint("BOTTOMLEFT", list, "BOTTOMLEFT", 0, 0) end
+    -- the page for one quest is a set height: it's given the room the smaller scale leaves below it
+    local page = log.DetailsFrame
+    if page and page.ScrollFrame then
+      detailsMore = (map.minimizedHeight - 28) * (1 / s - 1)
+      page:SetHeight(502 + detailsMore); page.ScrollFrame:SetHeight(430 + detailsMore)
+      if page:IsVisible() and page.Bg then page.Bg:SetHeight(440 + detailsMore) end
+    end
+  end
+  if log:IsShown() and not maximized() then
+    map:SetWidth(map.minimizedWidth + wide * s)
+    map.TitleCanvasSpacerFrame:SetPoint("BOTTOMRIGHT", map, "TOPRIGHT", -3 - wide * s, -67)
+  end
+end
+function ns.ApplyLogSize()
+  if not pictureEdge then return end
+  if not canChange() then logRetry = true; return end
+  scroll:SetPoint("RIGHT", pictureEdge, "RIGHT", 0, 0)
+  layoutLog(gamepad() and 1 or logSize())
+end
+function ns.SetLogSize(v)
+  ns.db.logSize = math.max(LOG_MIN, math.min(LOG_MAX, math.floor((tonumber(v) or LOG_USUAL) * 100 + 0.5) / 100))
+  ns.ApplyLogSize()
+  if ns.RefreshCard then ns.RefreshCard() end
+  if ns.RefreshOptions then ns.RefreshOptions() end
+end
+local function buildDivider()
+  divider = CreateFrame("Frame", "ForgeAtlasDivider", map.QuestLog)      -- (the log's own: it hides with it)
+  divider:SetPoint("TOPLEFT", scroll, "TOPRIGHT", -3, 0); divider:SetPoint("BOTTOMRIGHT", scroll, "BOTTOMRIGHT", 6, 26)
+  divider:SetFrameLevel(math.min(9000, map.QuestLog:GetFrameLevel() + 300))
+  divider:EnableMouse(true)
+  divider.line = U.Solid(divider, "OVERLAY", 1); divider.line:SetPoint("TOP"); divider.line:SetPoint("BOTTOM"); divider.line:SetWidth(2)
+  divider.knob = U.Solid(divider, "OVERLAY", 2); divider.knob:SetPoint("CENTER"); divider.knob:SetSize(6, 54)
+  local over, start
+  local function paint()
+    local r, g, b = ns.Gem()
+    divider.line:SetVertexColor(r, g, b, (over or start) and 0.9 or 0)
+    divider.knob:SetVertexColor(r, g, b, (over or start) and 1 or 0.6)
+  end
+  local function tip()
+    GameTooltip:SetOwner(divider, "ANCHOR_CURSOR_RIGHT", 16, 0); GameTooltip:SetText("Drag to share the room between map and quests")
+    GameTooltip:AddLine("Quest log " .. math.floor(logSize() * 100 + 0.5) .. "%   ·   right-click to reset", 1, 1, 1); GameTooltip:Show()
+  end
+  divider.paint = paint
+  divider:SetScript("OnEnter", function() over = true; paint(); tip() end)
+  divider:SetScript("OnLeave", function() over = nil; paint(); GameTooltip:Hide() end)
+  local function drop()
+    divider:SetScript("OnUpdate", nil)
+    local done = start
+    start = nil; paint()
+    if not (done and done.size) then return end
+    ns.SetLogSize(done.size)
+    -- the map's own new size, kept the same way the corner grip keeps it (Offhand is told, if it's there)
+    ns.SetScale(done.scale / (offhand() and 1 or baseScale or 1))
+    if U.PaintFrames then pcall(U.PaintFrames) end
+    if ns.RefreshOptions then ns.RefreshOptions() end
+  end
+  divider:SetScript("OnMouseDown", function(_, button)
+    if button ~= "LeftButton" or not canChange() or maximized() or gamepad() then return end
+    local s, ui = map:GetScale(), UIParent:GetEffectiveScale()
+    local per = map:GetEffectiveScale() / ui / s                  -- one of the window's units on screen, at scale 1
+    local small, large = MIN_SCALE * (baseScale or 1), MAX_SCALE * (baseScale or 1)
+    if offhand() then small, large = 0.5, 2.5 end
+    start = { left = map:GetLeft() * s * per, top = map:GetTop() * s * per, whole = map:GetWidth() * s,
+      off = (map.minimizedWidth - 3) * s * per - GetCursorPosition() / ui }
+    divider:SetScript("OnUpdate", function()
+      if not start then return end
+      if not canChange() then return drop() end
+      -- the bar goes where the cursor is; the window's width on screen stays as it was
+      local want = (GetCursorPosition() / ui + start.off) / per / (map.minimizedWidth - 3)
+      want = math.max(start.whole / (map.minimizedWidth + map.questLogWidth * LOG_MAX), math.min(start.whole / (map.minimizedWidth + map.questLogWidth * LOG_MIN), want))
+      want = math.max(small, math.min(large, want))
+      local size = math.max(LOG_MIN, math.min(LOG_MAX, (start.whole / want - map.minimizedWidth) / map.questLogWidth))
+      if start.scale and math.abs(want - start.scale) < 0.001 then return end
+      if not start.scale and math.abs(want - s) < 0.002 then return end          -- a click, not a drag
+      start.scale, start.size = want, size
+      ns.db.logSize = size
+      if not offhand() then ns.db.mapPos = { start.left, start.top } end
+      map:SetScale(want)
+      layoutLog(size)
+      map:ClearAllPoints(); map:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", start.left / (want * per), start.top / (want * per))
+      if GameTooltip:IsOwned(divider) then tip() end
+    end)
+  end)
+  divider:SetScript("OnMouseUp", function(_, button)
+    drop()
+    if button == "RightButton" and canChange() then ns.SetLogSize(LOG_USUAL) end
+  end)
+  divider:SetScript("OnHide", drop)
+  paint()
+end
+local function startLogSize()
+  local log = map.QuestLog
+  if not (log and map.TitleCanvasSpacerFrame and map.UpdateSpacerFrameAnchoring and EventRegistry and EventRegistry.RegisterCallback
+    and type(map.minimizedWidth) == "number" and type(map.minimizedHeight) == "number" and type(map.questLogWidth) == "number") then return end
+  pictureEdge = CreateFrame("Frame", nil, map); pictureEdge:SetSize(1, 1)
+  placeEdge(maximized())
+  -- both are told before the window changes size, so the picture's edge is right by the time it does
+  local owner = {}
+  EventRegistry:RegisterCallback("WorldMapMaximized", function() placeEdge(true) end, owner)
+  EventRegistry:RegisterCallback("WorldMapMinimized", function() placeEdge(false) end, owner)
+  hooksecurefunc(map, "UpdateSpacerFrameAnchoring", function() ns.ApplyLogSize() end)
+  local page = log.DetailsFrame
+  if page and page.AdjustBackgroundTexture then
+    hooksecurefunc(page, "AdjustBackgroundTexture", function(_, t)
+      if t == page.Bg and (detailsMore or 0) > 0 then t:SetHeight(440 + detailsMore) end
+    end)
+  end
+  buildDivider()
+  ns.ApplyLogSize()
+  local ev = CreateFrame("Frame")
+  ev:RegisterEvent("PLAYER_REGEN_DISABLED"); ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+  ev:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_REGEN_ENABLED" then
+      if logRetry then logRetry = nil; placeEdge(maximized()); ns.ApplyLogSize() end
+    elseif map.IsProtected and map:IsProtected() then
+      -- a locked map can't be laid out by us in a fight: the game's own layout goes back for its length
+      logRetry = true
+      layoutLog(1)
+      scroll:SetPoint("RIGHT", map.TitleCanvasSpacerFrame, "RIGHT", 0, 0)
+    end
+  end)
+end
+
+---------------------------------------------------------------------------------------
 -- Keeping in step with the map. One loop, running only while the map is open: when you change
 -- zone map everything is drawn afresh, when you zoom the icons are put back at their size, and
 -- the coordinates are read 20 times a second.
@@ -677,6 +837,7 @@ function ns.Apply(key)
     if bar then bar:SetShown(ns.db.coords) end
   end
   if key == nil or key == "scale" then ns.ApplyScale() end
+  if key == nil or key == "logSize" then ns.ApplyLogSize() end
   if ns.HideGameFlights then ns.HideGameFlights() end
   if ns.RefreshReveal then ns.RefreshReveal() end
   if ns.RefreshQuests then ns.RefreshQuests() end
@@ -706,6 +867,7 @@ function ns.StartMap()
   end)
   buildGrip()
   buildMover()
+  startLogSize()
   if map.SynchronizeDisplayState then hooksecurefunc(map, "SynchronizeDisplayState", function() ns.ApplyScale() end) end
   -- a size change asked for mid-fight is made when the fight ends; a new fishing skill recolours the bar
   local ev = CreateFrame("Frame")
@@ -721,6 +883,7 @@ function ns.StartMap()
   if U.On then
     U.On("THEME_CHANGED", "atlas", function()
       pcall(Skin); pcall(tintStrip); paintBar(); ns.RefreshBarInfo()
+      if divider then divider.paint() end
       if ns.RefreshCard then ns.RefreshCard() end
       if ns.PaintPins then ns.PaintPins() end
     end)

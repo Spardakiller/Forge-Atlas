@@ -3,6 +3,11 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.9.0", items = {
+    { tag = "NEW", title = "Slide the bar between map and quests", text = "Drag the bar to share the room: a smaller quest log makes a bigger map. Right-click it to reset. There's a size setting too, and your choice is remembered." },
+    { tag = "IMPROVED", title = "Smaller quest log", text = "The quest log beside the map starts at 80% of the game's size, so it takes less room and shows more quests at once." },
+    { tag = "FIXED", title = "Gaps in the quest log", text = "Long quest instructions were cut short with a big empty space below. They now show in full, and the gaps are gone." },
+  } },
   { version = "1.8.0", items = {
     { tag = "NEW", title = "Forge quest log", text = "The quest log beside the map now matches the Forge quest tracker: each quest's level, type, XP and progress at a glance, with finished quests in green. Clicking, tracking, searching and the right-click menu work as before. Switch it off under Layers on the map." },
   } },

@@ -6,8 +6,9 @@
 --   Edge      a bright edge and a ticked box on the quests you track
 --
 -- How it's done, and why it's safe: the game's own quest log stays exactly where it is and keeps
--- doing the work. Its list is only made see-through, and ours is drawn over it, each line hung on the
--- game's own line. Ours takes no clicks, so opening a quest, tracking, the right-click menu, folding a
+-- doing the work. Its list is only made see-through, and ours is drawn over it, each quest hung on the
+-- game's own line for it. The game's lines are only made as tall as ours need, and moved up to close
+-- the gaps that leaves (1.9.0). Ours takes no clicks, so opening a quest, tracking, the right-click menu, folding a
 -- zone, searching and pointing at a quest to light it up on the map are all still the game's own.
 -- If the list ever holds something this file doesn't know how to draw, or drawing fails, the game's
 -- own look comes straight back.
@@ -107,7 +108,7 @@ local function take()
   for _, p in ipairs(r.pips) do p:Hide() end
   r.tick:Hide()
   r:ClearAllPoints(); r.text:ClearAllPoints(); r.right:ClearAllPoints(); r.lvl:ClearAllPoints()
-  r.right:SetWidth(0); r.text:SetWordWrap(false); r.text:SetJustifyV("MIDDLE"); font(r.right, 12)
+  r.right:SetWidth(0); r.text:SetWidth(0); r.text:SetHeight(0); r.text:SetWordWrap(false); r.text:SetJustifyV("MIDDLE"); font(r.right, 12)
   r:Show()
   return r
 end
@@ -136,6 +137,8 @@ local function drawZone(b)
   byButton[b] = r
 end
 
+-- a quest's own line; gives back how far down its button the line reaches
+local TOP = 4                               -- the line starts this far down, level with the game's round button
 local function drawQuest(b, focusID)
   local id, info = num(b.questID), b.info
   if not id or type(info) ~= "table" then return end
@@ -144,10 +147,8 @@ local function drawQuest(b, focusID)
   local complete = yes(try(C_QuestLog.IsComplete, id))
   local failed = yes(try(C_QuestLog.IsFailed, id))
   local tracked = try(C_QuestLog.GetQuestWatchType, id) ~= nil
-  -- the game gives a long title a second line: ours may use it too
-  local textH = b.Text and num(b.Text:GetHeight()) or 14
   local r = take()
-  r:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -4); r:SetPoint("TOPRIGHT", b, "TOPRIGHT", 0, -4);
+  r:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -TOP); r:SetPoint("TOPRIGHT", b, "TOPRIGHT", 0, -TOP)
   byButton[b] = r
 
   -- where the game's own round button is (click it to follow the quest): the level, lit when followed
@@ -188,15 +189,16 @@ local function drawQuest(b, focusID)
   local tagW = tag and (r.tagbg:GetWidth() + 6) or 0
   -- the XP, unless a one-line title needs its room: the name matters more
   local xp = xpOf(id)
-  local tall = textH > 20 and need > width + edge - tagW          -- only when the name can't fit on one
-  r:SetHeight(tall and textH + 7 or 21)
+  local tall = need > width + edge - tagW                -- a name too long for one line gets another
   if xp > 0 then
     r.right:SetText(short(xp) .. " xp"); r.right:SetTextColor(XP[1], XP[2], XP[3])
     local w = (r.right:GetStringWidth() or 40) + 8
     if tall or need <= width + edge - tagW - w then r.right:Show(); r.right:SetPoint("RIGHT", edge, 0); edge = edge - w end
   end
   if tag then r.tagbg:ClearAllPoints(); r.tagbg:SetPoint("RIGHT", edge, 0); edge = edge - tagW end
-  r.text:SetPoint("LEFT", 32, 0); r.text:SetPoint("RIGHT", edge, 0); r.text:SetWordWrap(tall)
+  r.text:SetPoint("LEFT", 32, 0); r.text:SetWidth(width + edge); r.text:SetWordWrap(tall)
+  local high = tall and math.max(21, (num(r.text:GetStringHeight()) or 28) + 7) or 21
+  r:SetHeight(high)
 
   -- the faint bar behind the title: how far the whole quest is, full and green when it's ready
   local part = complete and 1 or ns.QuestProgress(ns.QuestObjectives(id))
@@ -213,18 +215,20 @@ local function drawQuest(b, focusID)
   end
   -- pointed at on the map: the game lights its line, so we light ours
   if num(sf.calloutQuestID) == id then r.hl:Show() end
+  return TOP + high
 end
 
--- a goal: hung on the game's own line for it, whose words it reads
-local function drawGoal(f, b)
+-- a goal, in the words of the game's own line for it, `down` from the top of its quest's button.
+-- Gives back how tall it is.
+local function drawGoal(f, b, down)
   local raw = f.Text and str(f.Text:GetText())
-  if not raw then return end
+  if not raw then return 0 end
   local T = ns.Theme()
   local gr, gg, gb = ns.Gem()
   local o = ns.SplitObjective(raw)
   local r = take()
-  r:SetPoint("TOPLEFT", f, "TOPLEFT", 1, 1); r:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 1, -1)
-  r:SetWidth((num(b:GetWidth()) or 290) - 32)
+  local width = (num(b:GetWidth()) or 290) - 32
+  r:SetPoint("TOPLEFT", b, "TOPLEFT", 32, -down); r:SetWidth(width)
   r.text:Show(); font(r.text, 13); r.text:SetJustifyV("TOP")
   local edge = -4
   if o and o.need then
@@ -248,10 +252,73 @@ local function drawGoal(f, b)
       edge = edge - BLOCK - 8
     end
   else
-    r.text:SetText(raw); r.text:SetWordWrap(true)
+    r.text:SetText(raw)
   end
   r.text:SetTextColor(NOTE[1], NOTE[2], NOTE[3])
-  r.text:SetPoint("TOPLEFT", 0, 0); r.text:SetPoint("RIGHT", edge, 0)
+  -- (a set width and no bottom: the game only wraps a text, and says how tall it is, when it's given both)
+  r.text:SetPoint("TOPLEFT", 0, 0); r.text:SetWidth(width + edge); r.text:SetWordWrap(true)
+  local high = math.max(15, math.ceil(num(r.text:GetStringHeight()) or 15))
+  r:SetHeight(high); r.text:SetHeight(high)
+  return high
+end
+
+-- a quest's goals from the top down: the game hangs each one under the one before it
+local function inOrder(list)
+  if #list < 2 then return list end
+  local after, known, first = {}, {}, nil
+  for _, f in ipairs(list) do known[f] = true end
+  for _, f in ipairs(list) do
+    local _, rel = f:GetPoint(1)
+    if rel and known[rel] then after[rel] = f else first = first or f end
+  end
+  local out, f = {}, first
+  while f and #out < #list do out[#out + 1] = f; f = after[f] end
+  return #out == #list and out or list
+end
+
+---------------------------------------------------------------------------------------
+-- Row heights. The game leaves room for its own larger, narrower text. Its lines are made as tall as
+-- ours are, and everything below moves up. Only heights and places are changed, never the game's own
+-- notes about its list, and the game sets them afresh each time it fills the list.
+---------------------------------------------------------------------------------------
+local sizes = {}                            -- the game's line -> { its own height, ours }
+local function near(a, b) return math.abs(a - b) < 0.1 end
+local function restack(want)
+  if InCombatLockdown and InCombatLockdown() and contents.IsProtected and contents:IsProtected() then return end
+  local rows = {}
+  for _, c in ipairs({ contents:GetChildren() }) do
+    if c:IsShown() then
+      local p, rel, rp, x, y = c:GetPoint(1)
+      if p == "TOPLEFT" and (rel == nil or rel == contents) and (rp == nil or rp == "TOPLEFT") and num(y) then
+        rows[#rows + 1] = { c, num(x) or 0, y }
+      end
+    end
+  end
+  table.sort(rows, function(a, b) return a[3] > b[3] end)
+  local up = 0
+  for _, row in ipairs(rows) do
+    local c, h = row[1], want[row[1]]
+    if up ~= 0 then c:SetPoint("TOPLEFT", contents, "TOPLEFT", row[2], row[3] + up) end
+    local was = h and num(c:GetHeight())
+    if was and not near(was, h) then c:SetHeight(h); up = up + was - h end
+  end
+  if up ~= 0 then contents:SetHeight(math.max(1, (num(contents:GetHeight()) or 1) - up)) end
+end
+local function fit(ours)
+  local now = {}
+  for b, h in pairs(ours) do
+    local had, cur = sizes[b], num(b:GetHeight()) or h
+    now[b] = { had and near(cur, had[2]) and had[1] or cur, h }
+  end
+  sizes = now
+  restack(ours)
+end
+local function unfit()
+  if not next(sizes) then return end
+  local own = {}
+  for b, s in pairs(sizes) do if near(num(b:GetHeight()) or 0, s[2]) then own[b] = s[1] end end
+  sizes = {}
+  restack(own)
 end
 
 ---------------------------------------------------------------------------------------
@@ -352,16 +419,20 @@ local function paint()
   release()
   build(); gather()
   local focusID = C_SuperTrack and num(try(C_SuperTrack.GetSuperTrackedQuestID))
-  local quests, zones, buttons = 0, 0, {}
+  local quests, zones, goals, ours = 0, 0, {}, {}
   each(sf.headerFramePool, function(b) hover(b); drawZone(b); zones = zones + 1 end)
-  each(sf.titleFramePool, function(b)
-    hover(b); drawQuest(b, focusID); quests = quests + 1
-    if num(b.questID) then buttons[b.questID] = b end
-  end)
   each(sf.objectiveFramePool, function(f)
-    local b = num(f.questID) and buttons[f.questID]
-    if b then drawGoal(f, b) end
+    local id = num(f.questID)
+    if id then goals[id] = goals[id] or {}; table.insert(goals[id], f) end
   end)
+  each(sf.titleFramePool, function(b)
+    hover(b); quests = quests + 1
+    local down = drawQuest(b, focusID)
+    if not down then return end
+    for _, f in ipairs(inOrder(goals[b.questID] or {})) do down = down + 1 + drawGoal(f, b, down) end
+    ours[b] = down + 5
+  end)
+  fit(ours)
   for b, r in pairs(byButton) do if b.IsMouseOver and b:IsMouseOver() and b:IsVisible() then r.hl:Show() end end
   dress(true)
   report.state = "Forge look, " .. zones .. " zones, " .. quests .. " quests"
@@ -378,7 +449,7 @@ function ns.RefreshQuestLog()
     why = "error: " .. tostring(err)
   end
   report.state = "the game's own look (" .. why .. ")"
-  pcall(release); pcall(dress, false)
+  pcall(release); pcall(dress, false); pcall(unfit)
 end
 
 function ns.StartQuestLog()
