@@ -416,7 +416,7 @@ end
 -- screen. If you never change the size, the map's scale is never touched.
 ---------------------------------------------------------------------------------------
 local MIN_SCALE, MAX_SCALE = 0.5, 2
-local baseScale, lastSet, scaleRetry, grip
+local baseScale, lastSet, scaleRetry, grip, mover
 -- Offhand (the two-screen addon) sizes and places the windowed map itself, and has to: it knows
 -- where one screen ends and the next begins, and it can do it in combat, when an addon like this
 -- one is locked out of the map window. So when Offhand is running, Forge Atlas never sizes the map
@@ -437,17 +437,30 @@ local function maximized() return map.IsMaximized and map:IsMaximized() and true
 -- map sat beyond the right-hand edge and only the zone card could be seen (1.7.1). When too little of
 -- the window would show, it's brought fully onto the screen. The saved spot itself is left as it is, so
 -- it's right again when the second screen is back. All in screen units; left and top as from GetLeft/GetTop.
-function ns.OnScreen(left, top, w, h, sw, sh)
+-- m is the room the Forge frame needs outside the window (see frameRoom), in the same units.
+local NO_ROOM = { l = 0, r = 0, t = 0, b = 0 }
+function ns.KeepOn(left, top, w, h, sw, sh, m)
+  m = m or NO_ROOM
+  return math.max(m.l, math.min(left, sw - w - m.r)), math.min(sh - m.t, math.max(top, h + m.b))
+end
+function ns.OnScreen(left, top, w, h, sw, sh, m)
   if not (w and h and sw and sh) or w <= 0 or h <= 0 or sw <= 0 or sh <= 0 then return left, top end
   local seenW = math.min(left + w, sw) - math.max(left, 0)
   local seenH = math.min(top, sh) - math.max(top - h, 0)
   if seenW >= math.min(w, sw) * 0.6 and seenH >= math.min(h, sh) * 0.6 and top <= sh + 20 then return left, top end
-  return math.max(0, math.min(left, sw - w)), math.min(sh, math.max(top, h))
+  return ns.KeepOn(left, top, w, h, sw, sh, m)
+end
+-- The Forge frame is drawn outside the window's own edges. These are its rails, in the window's units
+-- times s (Forge Library's painted frame at the 0.8 used in Skin); nothing when the frame is off.
+local function frameRoom(s)
+  if not skinned or (U.ThemeKey and U.ThemeKey() == "blizzard") then return NO_ROOM end
+  return { l = 18 * s, r = 18 * s, t = 20 * s, b = 23 * s }
 end
 local windowedScale        -- the windowed size set aside while the map is full screen (Offhand only)
 function ns.ApplyScale()
   if not map then return end
   if grip then grip:SetShown(not maximized()) end
+  if mover then mover:SetShown(not maximized() and not offhand()) end      -- Offhand has its own way to move the map
   local S = offhand()
   if S then
     -- Offhand sizes and places the windowed map. The one thing it leaves alone is full screen, and
@@ -471,8 +484,17 @@ function ns.ApplyScale()
   baseScale = baseScale or cur
   local want
   if maximized() then
-    -- only put back what we set ourselves
-    if lastSet and lastSet ~= baseScale and math.abs(cur - lastSet) < 0.0001 then want = baseScale end
+    -- The game makes the full-screen map exactly as tall as the screen, so the Forge frame round it
+    -- was cut off at the top and bottom (1.7.2). It's drawn just small enough for the whole frame to
+    -- show, in the middle of the screen. (With Offhand the size is left to Offhand and the game.)
+    local m = frameRoom(1)
+    local w, h, sw, sh = map:GetWidth(), map:GetHeight(), UIParent:GetWidth(), UIParent:GetHeight()
+    if m ~= NO_ROOM and w > 0 and h > 0 and sw > 0 and sh > 0 then
+      want = math.min(baseScale, sw / (w + m.l + m.r), sh / (h + m.t + m.b))
+      map:ClearAllPoints()
+      map:SetPoint("CENTER", UIParent, "CENTER", 0, (m.b - m.t) / 2)
+    -- without the frame: only put back what we set ourselves
+    elseif lastSet and lastSet ~= baseScale and math.abs(cur - lastSet) < 0.0001 then want = baseScale end
   else
     want = baseScale * (ns.db.scale or 1)
   end
@@ -485,7 +507,7 @@ function ns.ApplyScale()
   if not maximized() and type(pos) == "table" and pos[1] and pos[2] then
     local s = map:GetScale()
     if s and s > 0 then
-      local left, top = ns.OnScreen(pos[1], pos[2], map:GetWidth() * s, map:GetHeight() * s, UIParent:GetWidth(), UIParent:GetHeight())
+      local left, top = ns.OnScreen(pos[1], pos[2], map:GetWidth() * s, map:GetHeight() * s, UIParent:GetWidth(), UIParent:GetHeight(), frameRoom(s))
       map:ClearAllPoints()
       map:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / s, top / s)
     end
@@ -504,6 +526,41 @@ function ns.SetScale(v)
   v = math.max(MIN_SCALE, math.min(MAX_SCALE, math.floor(v * 100 + 0.5) / 100))
   ns.db.scale = v
   ns.ApplyScale()
+end
+-- Moving the windowed map: drag it by its title. The game keeps the map where it likes; with Offhand
+-- installed Offhand moves it, so this handle is only there without it (1.7.2).
+local function buildMover()
+  if mover then return end
+  local over = map.BorderFrame or map
+  mover = CreateFrame("Frame", "ForgeAtlasMover", map)
+  mover:SetPoint("TOPLEFT", map, "TOPLEFT", 0, 0); mover:SetPoint("TOPRIGHT", map, "TOPRIGHT", -60, 0)   -- clear of the window's buttons
+  mover:SetHeight(22)
+  mover:SetFrameLevel(math.min(9000, over:GetFrameLevel() + 60))
+  mover:EnableMouse(true)
+  local held
+  local function drop(self)
+    self:SetScript("OnUpdate", nil)
+    if not held then return end
+    held = nil
+    if ns.RefreshCard then ns.RefreshCard() end      -- the zone card may fit on the other side now
+  end
+  mover:SetScript("OnMouseDown", function(self, button)
+    if button ~= "LeftButton" or not canChange() or maximized() then return end
+    local ui, eff = UIParent:GetEffectiveScale(), map:GetEffectiveScale()
+    local cx, cy = GetCursorPosition()
+    held = { x = map:GetLeft() * eff / ui - cx / ui, y = map:GetTop() * eff / ui - cy / ui }
+    self:SetScript("OnUpdate", function()
+      if not held or not canChange() then return drop(self) end
+      local x, y = GetCursorPosition()
+      local s = map:GetScale()
+      local left, top = ns.KeepOn(x / ui + held.x, y / ui + held.y, map:GetWidth() * s, map:GetHeight() * s, UIParent:GetWidth(), UIParent:GetHeight(), frameRoom(s))
+      ns.db.mapPos = { left, top }
+      map:ClearAllPoints()
+      map:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / s, top / s)
+    end)
+  end)
+  mover:SetScript("OnMouseUp", drop)
+  mover:SetScript("OnHide", drop)
 end
 local function buildGrip()
   if grip then return end
@@ -646,6 +703,7 @@ function ns.StartMap()
     if C_Timer and C_Timer.After then C_Timer.After(0, function() if map:IsShown() then ns.ApplyScale() end end) end
   end)
   buildGrip()
+  buildMover()
   if map.SynchronizeDisplayState then hooksecurefunc(map, "SynchronizeDisplayState", function() ns.ApplyScale() end) end
   -- a size change asked for mid-fight is made when the fight ends; a new fishing skill recolours the bar
   local ev = CreateFrame("Frame")

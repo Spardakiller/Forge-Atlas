@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.2] - 2026-12-28
+- Fixed: the full-screen map filled the screen's height, so the Forge frame round it was cut off at the top and bottom. Without Offhand it's scaled to fit with its whole frame and centred.
+- Added: the windowed map can be dragged by its title (without Offhand, which moves the map itself). The spot is remembered.
+- A map brought back onto the screen (1.7.1) now leaves room for its frame.
+
 ## [1.7.1] - 2026-12-28
 - Fixed: a windowed map placed on a second screen opened off screen when only one was in use (without Offhand, which places the map itself): only the zone card showed. The remembered spot is checked against the screen each time the map opens and brought fully into view when too little of it would show; the saved spot is kept for when both screens are back.
 

@@ -3,6 +3,10 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.7.2", items = {
+    { tag = "FIXED", title = "Full screen fits its frame", text = "The full-screen map was as tall as the screen, so the top and bottom of its frame were cut off. It's now a touch smaller, so the whole frame shows." },
+    { tag = "NEW", title = "Move the map", text = "Drag the windowed map by its title to put it where you like. It stays there. (With Offhand installed, Offhand still moves the map.)" },
+  } },
   { version = "1.7.1", items = {
     { tag = "FIXED", title = "Map opening off the screen", text = "If you'd placed the map on a second screen, opening it with only one screen put it out of sight, with just the zone card showing. It now comes back onto the screen you have, and keeps your old spot for when the second screen is back." },
   } },
