@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.6.3", items = {
+    { tag = "FIXED", title = "Moving a zone arrow near the border", text = "Clicking close to the border while moving an arrow opened the zone next door. The map now waits for your click, with a line across the top saying what to do." },
+  } },
   { version = "1.6.2", items = {
     { tag = "NEW", title = "Put a zone arrow on the road", text = "Right-click a zone arrow and choose Move this arrow, then click the map where the road crosses. You can add a second way to the same zone, follow a placed arrow with the compass, or forget it." },
   } },

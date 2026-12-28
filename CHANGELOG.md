@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.6.3] - 2026-12-28
+- Fixed: while moving a zone arrow, a click near the border opened the neighbouring zone (the game's own click). A click-catching sheet now covers the map during placing, with an instruction band.
+
 ## [1.6.2] - 2026-12-28
 - Zone arrows can be placed by hand: right-click an arrow for a menu (open map, compass, move, add another way, forget). `Data/Crossings.lua` added for crossings that ship with the addon (empty for now; to be filled from our own play, never from another addon).
 

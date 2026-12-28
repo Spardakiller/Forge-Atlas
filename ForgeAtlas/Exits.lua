@@ -207,15 +207,40 @@ local function enter(self)
   GameTooltip:Show()
 end
 -- Placing an arrow by hand: after "Move this arrow" the next click on the map sets the spot
-local placing
+-- While you're placing, a see-through sheet lies over the map and takes the click. Without it the
+-- game treats a click near the border as "open the zone next door" and changes the map instead.
+local placing, sheet
+local function hideSheet() if sheet then sheet:Hide() end end
 local function stopPlacing(why)
   if placing and why then ns.Say(why) end
   placing = nil
+  hideSheet()
 end
-local function placeAt()
+local placeAt
+local function showSheet(text)
+  local scroll = ns.Scroll and ns.Scroll()
+  if not scroll then return end
+  if not sheet then
+    sheet = CreateFrame("Button", "ForgeAtlasPlaceSheet", scroll)
+    sheet:SetAllPoints(scroll); sheet:SetFrameStrata("FULLSCREEN_DIALOG"); sheet:EnableMouse(true)
+    sheet:RegisterForClicks("AnyUp")
+    sheet.band = U.Solid(sheet, "BACKGROUND"); sheet.band:SetPoint("TOPLEFT"); sheet.band:SetPoint("TOPRIGHT")
+    sheet.band:SetHeight(34); sheet.band:SetVertexColor(0.03, 0.03, 0.04, 0.82)
+    sheet.text = U.Text(sheet, 14, "CENTER"); sheet.text:SetPoint("CENTER", sheet.band, "CENTER", 0, 0)
+    sheet.text:SetTextColor(1, 0.90, 0.62)
+    sheet:SetScript("OnClick", function(_, button)
+      if button == "LeftButton" then pcall(placeAt) else stopPlacing("arrow left where it was.") end
+    end)
+    sheet:SetScript("OnHide", function() placing = nil end)
+  end
+  sheet.text:SetText(text)
+  sheet:Show()
+end
+placeAt = function()
   local scroll, mapID = ns.Scroll(), ns.MapID()
   local job = placing
   placing = nil
+  hideSheet()
   if not (job and scroll and mapID == job.from and scroll.GetNormalizedCursorPosition) then
     if job then ns.Say("that click was on a different map, so the arrow stays where it was.") end
     return
@@ -253,11 +278,11 @@ local function menu(self)
   if e.cont then items[#items + 1] = { text = "Lead me there with the arrow", fn = function() if ns.GuideTo then ns.GuideTo({ name = "Way to " .. e.name, cont = e.cont, x = e.wx, y = e.wy }) end end } end
   items[#items + 1] = { text = "Move this arrow (then click the road)", fn = function()
     placing = { from = e.from, to = e.map, name = e.name, spot = e.spot }
-    ns.Say("now click the map where the road to " .. e.name .. " crosses the border. Right-click to cancel.")
+    showSheet("Click where the road to " .. e.name .. " crosses   ·   right-click to cancel")
   end }
   items[#items + 1] = { text = "Add another way to " .. e.name, fn = function()
     placing = { from = e.from, to = e.map, name = e.name }
-    ns.Say("now click the map where the other road to " .. e.name .. " crosses. Right-click to cancel.")
+    showSheet("Click where the other road to " .. e.name .. " crosses   ·   right-click to cancel")
   end }
   if e.spot then items[#items + 1] = { text = "Forget this spot", fn = function() forgetSpot(e) end } end
   U.Menu(self, items)
@@ -268,15 +293,6 @@ local function click(self, button)
   if button == "RightButton" then menu(self); return end
   if WorldMapFrame and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, e.map) end
 end
-function ns.StartExits()
-  local scroll = ns.Scroll and ns.Scroll()
-  if not (scroll and scroll.HookScript) then return end
-  scroll:HookScript("OnMouseUp", function(_, button)
-    if not placing then return end
-    if button == "LeftButton" then pcall(placeAt) else stopPlacing("arrow left where it was.") end
-  end)
-end
-
 -- the arrows on the map being shown (called as the map's icons are drawn)
 local function draw(e)
   local p = ns.AddPin(e.x, e.y, e.guess and 22 or 26, nil, MEDIA .. "Exit", false)
@@ -290,7 +306,7 @@ local function draw(e)
 end
 function ns.DrawExits(mapID, kind)
   if not (ns.db.exits and ns.AddPin) or kind ~= 3 then return end
-  if placing and placing.from ~= mapID then placing = nil end
+  if placing and placing.from ~= mapID then stopPlacing() end
   local list = find(mapID) or {}
   local mx, my = list.mx or 0.5, list.my or 0.5
   local done = {}
