@@ -109,5 +109,6 @@ f:SetScript("OnEvent", function(self, event, name)
     if ns.StartMap then ns.StartMap() end
     if ns.StartMarkers then ns.StartMarkers() end
     if ns.StartQuests then ns.StartQuests() end
+    if ns.StartExits then ns.StartExits() end
   end
 end)

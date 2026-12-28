@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.6.2", items = {
+    { tag = "NEW", title = "Put a zone arrow on the road", text = "Right-click a zone arrow and choose Move this arrow, then click the map where the road crosses. You can add a second way to the same zone, follow a placed arrow with the compass, or forget it." },
+  } },
   { version = "1.6.1", items = {
     { tag = "IMPROVED", title = "Zone arrows that learn", text = "A faint arrow is a rough guess at where two zones meet. Walk or ride across a border once and the arrow turns bright and moves to the exact spot, for all your characters. Right-click a bright one and the compass leads you there." },
   } },

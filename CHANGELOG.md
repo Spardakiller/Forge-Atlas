@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.6.2] - 2026-12-28
+- Zone arrows can be placed by hand: right-click an arrow for a menu (open map, compass, move, add another way, forget). `Data/Crossings.lua` added for crossings that ship with the addon (empty for now; to be filled from our own play, never from another addon).
+
 ## [1.6.1] - 2026-12-28
 - Zone arrows learn the real crossings: crossing a border on foot or mount records the exact spot (account-wide, both zones' maps); learned arrows are bright and can be followed with the compass (right-click), guessed ones are faint. Flight paths, boats and teleports are not counted. `/fatlas forgetexits` clears them.
 

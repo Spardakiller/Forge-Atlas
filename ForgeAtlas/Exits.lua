@@ -14,6 +14,11 @@
 -- learned crossing is drawn bright and can be followed with the compass; a guessed one is faint.
 -- Flying over a border on a flight path, or arriving by boat, hearthstone or portal, isn't
 -- counted: only a crossing made on foot or mount.
+-- You can also put an arrow right yourself: right-click it, choose "Move this arrow", then click
+-- the map where the road crosses. (Other map addons do this the same way underneath: there is no
+-- road data in the game, so somebody places every arrow by hand. Ours are placed by you, by
+-- playing or by clicking, and the ones that ship with the addon in Data\Crossings.lua are spots
+-- gathered that way, never copied from another addon.)
 local ADDON, ns = ...
 local U = ns.U
 local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
@@ -119,6 +124,7 @@ local function learned(mapID)
   local all = ns.db and ns.db.crossings
   return type(all) == "table" and all[mapID] or nil
 end
+local function shipped(mapID) return ns.CROSSINGS and ns.CROSSINGS[mapID] or nil end
 local function isZone(id)
   local info = id and C_Map.GetMapInfo(id)
   return info and info.mapType == 3 and type(info.name) == "string"
@@ -191,22 +197,84 @@ local function enter(self)
   end
   GameTooltip:AddLine("Click: open that zone's map", 0.6, 0.85, 1)
   if e.guess then
-    GameTooltip:AddLine("Roughly here. Cross on foot or mount once and", 0.74, 0.71, 0.66)
-    GameTooltip:AddLine("the arrow moves to the exact spot.", 0.74, 0.71, 0.66)
+    GameTooltip:AddLine("Right-click: move it onto the road", 0.6, 0.85, 1)
+    GameTooltip:AddLine("Roughly here. Cross on foot or mount once, or move it", 0.74, 0.71, 0.66)
+    GameTooltip:AddLine("yourself, and it sits on the exact spot.", 0.74, 0.71, 0.66)
   else
-    GameTooltip:AddLine("Right-click: lead me there with the arrow", 0.6, 0.85, 1)
-    GameTooltip:AddLine("You crossed here", 0.40, 0.90, 0.46)
+    GameTooltip:AddLine("Right-click: compass, move or forget", 0.6, 0.85, 1)
+    GameTooltip:AddLine(e.spot and (e.spot.hand and "You placed this" or "You crossed here") or "Known crossing", 0.40, 0.90, 0.46)
   end
   GameTooltip:Show()
+end
+-- Placing an arrow by hand: after "Move this arrow" the next click on the map sets the spot
+local placing
+local function stopPlacing(why)
+  if placing and why then ns.Say(why) end
+  placing = nil
+end
+local function placeAt()
+  local scroll, mapID = ns.Scroll(), ns.MapID()
+  local job = placing
+  placing = nil
+  if not (job and scroll and mapID == job.from and scroll.GetNormalizedCursorPosition) then
+    if job then ns.Say("that click was on a different map, so the arrow stays where it was.") end
+    return
+  end
+  local ok, x, y = pcall(scroll.GetNormalizedCursorPosition, scroll)
+  if not ok or not x or ns.IsSecret(x) or x < 0 or x > 1 or y < 0 or y > 1 then return end
+  local ok2, cont, v = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(x, y))
+  local wx, wy = ns.XY(ok2 and v or nil)
+  if not wx or not cont or ns.IsSecret(cont) then ns.Say("couldn't place the arrow there."); return end
+  ns.db.crossings = type(ns.db.crossings) == "table" and ns.db.crossings or {}
+  local zone = ns.db.crossings[job.from] or {}
+  ns.db.crossings[job.from] = zone
+  local list = zone[job.to] or {}
+  zone[job.to] = list
+  if job.spot then                                   -- moving one you'd already placed or walked
+    for i = #list, 1, -1 do if list[i] == job.spot then table.remove(list, i) end end
+  end
+  list[#list + 1] = { x = x, y = y, cont = cont, wx = wx, wy = wy, hand = true }
+  ns.Say("arrow to " .. job.name .. " placed. Right-click it for the compass, or to move it again.")
+  if ns.Redraw then ns.Redraw() end
+end
+local function forgetSpot(e)
+  local zone = ns.db.crossings and ns.db.crossings[e.from]
+  local list = zone and zone[e.map]
+  if list then for i = #list, 1, -1 do if list[i] == e.spot then table.remove(list, i) end end end
+  if ns.Redraw then ns.Redraw() end
+end
+local function menu(self)
+  local e = self.exit
+  if not U.Menu then return end
+  local items = {
+    { text = "To " .. e.name, title = true },
+    { text = "Open that zone's map", fn = function() if WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, e.map) end end },
+  }
+  if e.cont then items[#items + 1] = { text = "Lead me there with the arrow", fn = function() if ns.GuideTo then ns.GuideTo({ name = "Way to " .. e.name, cont = e.cont, x = e.wx, y = e.wy }) end end } end
+  items[#items + 1] = { text = "Move this arrow (then click the road)", fn = function()
+    placing = { from = e.from, to = e.map, name = e.name, spot = e.spot }
+    ns.Say("now click the map where the road to " .. e.name .. " crosses the border. Right-click to cancel.")
+  end }
+  items[#items + 1] = { text = "Add another way to " .. e.name, fn = function()
+    placing = { from = e.from, to = e.map, name = e.name }
+    ns.Say("now click the map where the other road to " .. e.name .. " crosses. Right-click to cancel.")
+  end }
+  if e.spot then items[#items + 1] = { text = "Forget this spot", fn = function() forgetSpot(e) end } end
+  U.Menu(self, items)
 end
 local function click(self, button)
   GameTooltip:Hide()
   local e = self.exit
-  if button == "RightButton" then
-    if not e.guess and e.cont and ns.GuideTo then ns.GuideTo({ name = "Way to " .. e.name, cont = e.cont, x = e.wx, y = e.wy }) end
-    return
-  end
+  if button == "RightButton" then menu(self); return end
   if WorldMapFrame and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, e.map) end
+end
+function ns.StartExits()
+  local scroll = ns.Scroll and ns.Scroll()
+  if not (scroll and scroll.HookScript) then return end
+  scroll:HookScript("OnMouseUp", function(_, button)
+    if not placing then return end
+    if button == "LeftButton" then pcall(placeAt) else stopPlacing("arrow left where it was.") end
+  end)
 end
 
 -- the arrows on the map being shown (called as the map's icons are drawn)
@@ -222,20 +290,27 @@ local function draw(e)
 end
 function ns.DrawExits(mapID, kind)
   if not (ns.db.exits and ns.AddPin) or kind ~= 3 then return end
+  if placing and placing.from ~= mapID then placing = nil end
   local list = find(mapID) or {}
-  local known = learned(mapID) or {}
   local mx, my = list.mx or 0.5, list.my or 0.5
-  for other, spots in pairs(known) do                -- the crossings you've made
-    local info = C_Map.GetMapInfo(other)
-    if info and type(info.name) == "string" then
-      for _, c in ipairs(spots) do
-        local dx, dy = c.x - mx, c.y - my
-        draw({ map = other, name = info.name, x = c.x, y = c.y, rot = math.atan2(-dx, -dy), cont = c.cont, wx = c.wx, wy = c.wy })
+  local done = {}
+  -- yours first (walked or placed), then the ones that ship with the addon, then a guess for the rest
+  local function spots(source, mine)
+    for other, set in pairs(source or {}) do
+      local info = C_Map.GetMapInfo(other)
+      if not done[other] and info and type(info.name) == "string" and #set > 0 then
+        for _, c in ipairs(set) do
+          local dx, dy = c.x - mx, c.y - my
+          draw({ from = mapID, map = other, name = info.name, x = c.x, y = c.y, rot = math.atan2(-dx, -dy), cont = c.cont, wx = c.wx, wy = c.wy, spot = mine and c or nil })
+        end
       end
     end
+    for other, set in pairs(source or {}) do if #set > 0 then done[other] = true end end
   end
-  for _, e in ipairs(list) do                        -- a guess for each neighbour you haven't crossed to yet
-    if not (known[e.map] and #known[e.map] > 0) then draw(e) end
+  spots(learned(mapID), true)
+  spots(shipped(mapID), false)
+  for _, e in ipairs(list) do
+    if not done[e.map] then e.from = mapID; draw(e) end
   end
 end
 function ns.ForgetCrossings() ns.db.crossings = {}; if ns.Redraw then ns.Redraw() end end

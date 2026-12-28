@@ -2,7 +2,7 @@
 ## Title: |cffffd36bForge Atlas|r
 ## Notes: The world map in the Forge style: every zone shown in full, explored or not, every flight master (learned and not), dungeon entrances with their levels, boats and zeppelins, and coordinates. Part of the Forge UI suite.
 ## Author: Spardakiller
-## Version: 1.6.1
+## Version: 1.6.2
 ## SavedVariables: ForgeAtlasDB
 ## Dependencies: ForgeLibrary
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
@@ -17,6 +17,7 @@ Data\Fishing.lua
 Data\Factions.lua
 Data\Gather.lua
 Data\Books.lua
+Data\Crossings.lua
 Map.lua
 Reveal.lua
 Pins.lua
