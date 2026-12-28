@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.5.4", items = {
+    { tag = "IMPROVED", title = "Quest areas in difficulty colours", text = "The outline and wash over a quest's area take the quest's colour for your level: red, yellow-orange, green or grey. White is a choice in settings." },
+  } },
   { version = "1.5.3", items = {
     { tag = "FIXED", title = "The bar on a small map", text = "The text in the middle of the bar no longer runs over your coordinates when the windowed map is narrow: it is cut short there. The Layers menu is grouped into The map, Icons and Quests." },
     { tag = "FIXED", title = "Quest outlines", text = "The outline round a quest's area is now a fine white line with a faint wash inside; the ring round the icon and the popup carry the difficulty colour. It was far too thick, and bright green." },

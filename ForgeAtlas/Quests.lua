@@ -26,7 +26,7 @@ local BANDS = {
   green  = { 0.38, 0.90, 0.44, "Easy" },
   grey   = { 0.78, 0.78, 0.80, "Too easy, no experience" },
 }
-local FILL_ALPHA, EDGE_ALPHA = 30, 215           -- out of 255: a faint wash, a firm line
+local FILL_ALPHA, EDGE_ALPHA = 44, 240           -- out of 255: a faint wash, a firm line
 local TEXT = { 0.96, 0.94, 0.90 }
 local MUTED = U.MUTED or { 0.74, 0.71, 0.66 }
 local DONE = { 0.40, 0.90, 0.46 }
@@ -154,19 +154,35 @@ local function edgeWidth()
   local s = canvas and num(canvas:GetScale()) or 1
   return s * (num(ns.db.questLine) or 0.07)
 end
-local function restyle(blob, b)
-  -- The game's area-drawer is fussy about pictures: ones it can't read come out bright green.
-  -- It turned out to refuse every picture an addon brings (.tga and .blp alike), and it can't be
-  -- tinted, so the line and the wash are both a plain white picture that ships with the game. The
-  -- difficulty colour is carried by the ring round the icon and by the popup.
-  -- (/fatlas pic tga | blp | white | game is kept for testing.)
-  local pic = ns.db.questPic or "white"
-  if pic == "game" then
-    blob:SetFillTexture("Interface\\WorldMap\\UI-QuestBlob-Inside"); blob:SetBorderTexture("Interface\\WorldMap\\UI-QuestBlob-Outside")
-  else
-    blob:SetFillTexture(pic == "white" and "Interface\\Buttons\\WHITE8X8" or (MEDIA .. "Quest_Fill_" .. b .. "." .. pic))
-    blob:SetBorderTexture("Interface\\Buttons\\WHITE8X8")
+-- The game's area-drawer can't be tinted and refuses every picture an addon brings (they come out
+-- bright green), so the colour has to come from pictures that ship with the game: its own plain
+-- red, yellow-orange, green and grey ones. Each is checked first; one this client doesn't have
+-- falls back to plain white, which every client has.
+-- (/fatlas pic colour | white | game switches between them.)
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+local GAME = {
+  red = "Interface\\Buttons\\REDGRAD64", orange = "Interface\\Buttons\\YELLOWORANGE64", yellow = "Interface\\Buttons\\YELLOWORANGE64",
+  green = "Interface\\Buttons\\GREENGRAD64", grey = "Interface\\Buttons\\GREYSCALERAMP64",
+}
+local known = {}
+local function picture(b)
+  local mode = ns.db.questTint or "colour"
+  if mode == "game" then return "Interface\\WorldMap\\UI-QuestBlob-Inside" end
+  local path = mode == "colour" and GAME[b]
+  if not path then return WHITE end
+  if known[path] == nil then
+    known[path] = true
+    if GetFileIDFromPath then
+      local ok, id = pcall(GetFileIDFromPath, path)
+      if ok and not id then known[path] = false end
+    end
+    report.pics = (report.pics and (report.pics .. ", ") or "") .. b .. (known[path] and " ok" or " missing")
   end
+  return known[path] and path or WHITE
+end
+local function restyle(blob, b)
+  local pic = picture(b)
+  blob:SetFillTexture(pic); blob:SetBorderTexture(pic)
   blob:SetFillAlpha(FILL_ALPHA); blob:SetBorderAlpha(EDGE_ALPHA)
   if blob.SetBorderScalar then blob:SetBorderScalar(edgeWidth()) end
   styled[blob] = b

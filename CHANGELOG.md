@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.5.4] - 2026-12-28
+- Quest areas coloured by difficulty using the game's own plain colour pictures (addon pictures are refused by the area-drawer); white fallback where a picture is missing; Outline colour choice in settings; `/fatlas pic colour | white | game`.
+
 ## [1.5.3] - 2026-12-28
 - Quest area wash is white like the line: the game's area-drawer refuses addon pictures in any format, so difficulty colour lives on the icon ring and popup.
 - Fixed: the bar's middle text overlapped the "You" coordinates on a narrow windowed map; it now fits the space between them and is cut short. Layers menu grouped under The map, Icons and Quests, with a Progress rings switch.

@@ -36,10 +36,12 @@ local function build()
   page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
   page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
   page:Section("Quests")
-  page:Toggle("Quest areas as fine outlines", get("questAreas"), set("questAreas"), "A fine white outline with a faint wash in place of the game's solid blue area, so the map stays readable underneath.")
+  page:Toggle("Quest areas as fine outlines", get("questAreas"), set("questAreas"), "A fine outline with a faint wash, in the quest's difficulty colour, in place of the game's solid blue area, so the map stays readable underneath.")
   page:Toggle("Difficulty rings on quest icons", get("questRings"), set("questRings"), "Red, orange, yellow, green or grey for your level: the same colours as the quest log.")
   page:Toggle("Forge quest popup", get("questCard"), set("questCard"), "Point at a quest icon for its name, level, how hard it is for you and a progress bar for each objective.")
   page:Toggle("Right-click a quest icon for the arrow", get("questCompass"), set("questCompass"), "The arrow on your screen leads you to the quest. For a quest that's ready, the game puts its icon where you hand it in.")
+  page:Choice("Outline colour", { { "colour", "Quest difficulty" }, { "white", "White" } },
+    function() return ns.db.questTint or "colour" end, function(v) ns.Set("questTint", v) end)
   page:Choice("Outline thickness", { { 0.04, "Fine" }, { 0.07, "Normal" }, { 0.12, "Bold" } },
     function() return ns.db.questLine end, function(v) ns.Set("questLine", v) end)
   page:Section("Getting there")
@@ -106,7 +108,7 @@ SlashCmdList.FORGEATLAS = function(msg)
       for k in pairs(q.kinds) do kinds[#kinds + 1] = k end
       print("  quests: area-drawers restyled " .. q.blobs .. " (kinds seen: " .. (#kinds > 0 and table.concat(kinds, ", ") or "none") .. "), areas drawn " .. q.draws
         .. ", quest icons found " .. q.pins .. ", last quest " .. tostring(q.lastQuest) .. " level " .. tostring(q.lastLevel) .. " " .. tostring(q.lastBand)
-        .. (q.err and ("; error: " .. q.err) or ""))
+        .. ", colour pictures: " .. tostring(q.pics) .. (q.err and ("; error: " .. q.err) or ""))
     end
   elseif cmd == "find" or cmd == "search" then
     local words = (msg or ""):match("^%S+%s+(.+)$")
@@ -117,8 +119,9 @@ SlashCmdList.FORGEATLAS = function(msg)
   elseif cmd == "handin" then ns.GuideNearestHandIn()
   elseif cmd == "pic" then
     local kind = (msg or ""):lower():match("^%S+%s+(%a+)")
-    if kind == "tga" or kind == "blp" or kind == "white" or kind == "game" then ns.Set("questPic", kind) end
-    ns.Say("quest area picture: " .. (ns.db.questPic or "white") .. "  (/fatlas pic tga | blp | white | game; point at a quest icon again to see it)")
+    if kind == "color" then kind = "colour" end
+    if kind == "colour" or kind == "white" or kind == "game" then ns.Set("questTint", kind) end
+    ns.Say("quest areas: " .. (ns.db.questTint or "colour") .. "  (/fatlas pic colour | white | game; point at a quest icon again to see it)")
   elseif cmd == "edge" then
     local pct = tonumber((msg or ""):match("(%d+)"))
     if pct then ns.Set("questLine", math.max(1, math.min(100, pct)) / 100) end
