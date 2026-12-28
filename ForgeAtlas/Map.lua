@@ -318,20 +318,24 @@ local function layersMenu(anchor)
   if not U.Menu then return end
   local function flip(key) return function() ns.Set(key, not ns.db[key]) end end
   local m = U.Menu(anchor, {
-    { text = "Map layers", title = true },
+    { text = "The map", title = true },
     { text = "Unexplored areas: " .. onOff("reveal"), fn = flip("reveal") },
     { text = "Tint on unexplored areas: " .. (ns.db.tint and "on" or "off"), fn = flip("tint") },
+    { text = "Highlights for your level: " .. (ns.db.levelGlow and "on" or "off"), fn = flip("levelGlow") },
+    { text = "Zone card: " .. onOff("card"), fn = flip("card") },
+    { text = "Fishing levels: " .. onOff("fishing"), fn = flip("fishing") },
+    { text = "Icons", title = true },
     { text = "Flight masters: " .. onOff("flights"), fn = flip("flights") },
     { text = "Dungeons and raids: " .. onOff("dungeons"), fn = flip("dungeons") },
     { text = "Boats and zeppelins: " .. onOff("transports"), fn = flip("transports") },
-    { text = "Fishing levels: " .. onOff("fishing"), fn = flip("fishing") },
-    { text = "Zone card: " .. onOff("card"), fn = flip("card") },
-    { text = "Highlights for your level: " .. (ns.db.levelGlow and "on" or "off"), fn = flip("levelGlow") },
     { text = "Profession books and quests: " .. onOff("books"), fn = flip("books") },
-    { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click the map)", fn = flip("markersOn") },
-    { text = "Quest areas as coloured outlines: " .. (ns.db.questAreas and "on" or "off"), fn = flip("questAreas") },
-    { text = "Forge quest popup: " .. (ns.db.questCard and "on" or "off"), fn = flip("questCard") },
+    { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click)", fn = flip("markersOn") },
+    { text = "Quests", title = true },
+    { text = "Area outlines: " .. (ns.db.questAreas and "on" or "off"), fn = flip("questAreas") },
+    { text = "Progress rings: " .. (ns.db.questRings and "on" or "off"), fn = flip("questRings") },
+    { text = "Quest popup: " .. (ns.db.questCard and "on" or "off"), fn = flip("questCard") },
     { text = "Arrow to the nearest hand-in", fn = function() if ns.GuideNearestHandIn then ns.GuideNearestHandIn() end end },
+    { text = "", title = true },
     { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
   })
   if not m then return end
@@ -370,12 +374,17 @@ local function buildBar()
   bar.clear.onClick = function() if ns.ClearPlan then ns.ClearPlan() end end
   bar.clear:Hide()
   bar.you = U.Text(bar, 13, "LEFT"); bar.you:SetPoint("LEFT", bar.search, "RIGHT", 14, 0)
-  bar.mid = U.Text(bar, 13, "CENTER"); bar.mid:SetPoint("CENTER", bar, "CENTER", 0, 0)
+  bar.mid = U.Text(bar, 13, "CENTER")
   bar.info = CreateFrame("Frame", nil, bar); bar.info:SetPoint("CENTER", bar.mid, "CENTER"); bar.info:SetSize(200, BAR_H)
   bar.info:EnableMouse(true)
   bar.info:SetScript("OnEnter", infoTip); bar.info:SetScript("OnLeave", function() GameTooltip:Hide() end)
   -- (the game's own quest-log arrow sits in the map's bottom-right corner: the text stops short of it)
   bar.cursor = U.Text(bar, 13, "RIGHT"); bar.cursor:SetPoint("RIGHT", bar, "RIGHT", -92, 0)
+  -- the middle text takes the room left between "You" and "Cursor", and is cut short with "..."
+  -- when the windowed map is too narrow for all of it, so it can never run over its neighbours
+  bar.mid:SetPoint("LEFT", bar.you, "RIGHT", 16, 0); bar.mid:SetPoint("RIGHT", bar.cursor, "LEFT", -16, 0)
+  bar.mid:SetJustifyH("CENTER")
+  if bar.mid.SetWordWrap then bar.mid:SetWordWrap(false) end
   paintBar()
 end
 
