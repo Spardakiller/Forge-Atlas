@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.11.0", items = {
+    { tag = "NEW", title = "Tracked quests only", text = "A busy map? Show only the quests you've ticked in the quest log. Click Layers on the map, then Quests on the map. It's off until you turn it on, and the log still lists every quest." },
+  } },
   { version = "1.10.0", items = {
     { tag = "IMPROVED", title = "A smaller arrow that matches", text = "The arrow that leads you to a flight master, quest or your corpse is much smaller, with the name and distance on a Forge plate beside it. Pick its size in the settings under Getting there. It stays where you put it." },
   } },
@@ -114,6 +117,7 @@ local COMMANDS = {
   { "/fatlas", "Open the map" },
   { "/fatlas settings", "The settings page" },
   { "/fatlas reveal | flights | dungeons | boats", "Switch one on or off" },
+  { "/fatlas tracked", "Only the quests you're tracking on the map, on or off" },
   { "/fatlas size 120", "The map's size, 50 to 200 per cent" },
   { "/fatlas nearest", "Arrow to the nearest flight master you've learned" },
   { "/fatlas arrow", "Put the arrow away" },

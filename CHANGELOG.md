@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.11.0] - 2026-12-28
+- New switch "Show tracked quests only" (#18; settings, the Layers menu and `/fatlas tracked`; off by default): the map leaves out the icons, rings and areas of quests that aren't tracked. The game's icons are hidden, not removed, and are checked every frame while the map is open, so tracking or untracking a quest shows at once. A quest opened or pointed at in the log still shows. When every quest on the map is left out, a note says so, and clicking it shows them all.
+
 ## [1.10.0] - 2026-12-28
 - The on-screen arrow is smaller and matches the other Forge pieces (#26): a 54 wide compass (was 92) with plain small-size art, on the end of a framed plate with the name and distance in the suite font. New setting "Arrow size". The saved spot is the middle of the compass, so changing the size leaves it in place; older saved spots carry over. New art: `Guide_*.tga` (from `tools/make_compass_art.py`).
 

@@ -15,6 +15,7 @@
 -- How it's done, and why it's safe: the game still decides where the areas and icons go, and
 -- still draws them. We only hand its area-drawer different pictures (our own plain coloured
 -- ones), add a ring of our own on top of each icon, and show our card where its tooltip was.
+--   Tracked only (off to begin with) leaves the quests you aren't tracking off the map.
 -- Nothing of Blizzard's is moved, hidden for good or replaced, and every switch is in settings.
 local ADDON, ns = ...
 local U = ns.U
@@ -201,8 +202,10 @@ local function unstyle(blob)
   styled[blob] = nil
 end
 -- runs just after the game draws a quest's area: swap the pictures and draw it once more
+local areaHidden                             -- set below: is this area left out (tracked quests only)?
 local function onDraw(self, questID, draw)
   if busy or not ns.db or not draw or not num(questID) then return end
+  if areaHidden and areaHidden(self, questID) then return end
   busy = true
   local ok, err = pcall(function()
     if ns.db.questAreas then
@@ -228,6 +231,121 @@ local function onScalar(self)
 end
 
 ---------------------------------------------------------------------------------------
+-- Tracked quests only (1.11.0): the map keeps the icons and areas of the quests ticked in the
+-- quest log and leaves out the rest. The game still places every icon; the ones that aren't
+-- tracked are only hidden, the way the game itself hides icons that would overlap. Checked every
+-- frame while the map is open, so ticking a quest shows at once and nothing flickers when the
+-- game redraws. A quest you point at in the log, or open there, is always shown.
+---------------------------------------------------------------------------------------
+local PIN = "QuestPinTemplate"               -- the game's icon for a quest in your log (not "!" quest givers)
+local away = setmetatable({}, { __mode = "k" })      -- quest icons we've hidden
+local blobs = setmetatable({}, { __mode = "k" })     -- the game's area-drawers...
+local blobOff = setmetatable({}, { __mode = "k" })   -- ...and the quest whose area we took off each
+local note
+local function tracked(id)
+  if C_QuestLog and C_QuestLog.GetQuestWatchType then
+    local ok, w = pcall(C_QuestLog.GetQuestWatchType, id)
+    return not ok or w ~= nil                -- if the game won't say, show it
+  end
+  return true
+end
+local function opened()                      -- the quest whose page is open beside the map
+  local d = QuestMapFrame and QuestMapFrame.DetailsFrame
+  return d and num(d.questID)
+end
+local function areaAway(blob, id)
+  if not ns.db.questTracked or tracked(id) then return false end
+  if id == num(blob.highlightedQuestID) or id == num(blob.focusedQuestID) or id == opened() then return false end
+  return not (POIButtonHighlightManager and num(POIButtonHighlightManager.questID) == id)
+end
+areaHidden = function(blob, id)
+  if not areaAway(blob, id) then return false end
+  blobOff[blob] = id; blob:DrawBlob(id, false)
+  return true
+end
+local function buildNote()
+  local scroll = ns.Scroll and ns.Scroll()
+  if note or not scroll then return note end
+  note = CreateFrame("Button", "ForgeAtlasTrackedNote", scroll)
+  note:SetFrameLevel(math.min(9400, scroll:GetFrameLevel() + 3100))
+  note:SetSize(260, 42)
+  if U.Frame then U.Frame(note, { scale = 0.3, dock = false }) end
+  note.wash = U.Solid(note, "BACKGROUND", 2); note.wash:SetAllPoints(); note.wash:SetVertexColor(0.02, 0.02, 0.03, 0.80)
+  note.head = U.Text(note, 13, "CENTER"); note.head:SetPoint("TOP", 0, -7); note.head:SetTextColor(TEXT[1], TEXT[2], TEXT[3])
+  note.sub = U.Text(note, 12, "CENTER"); note.sub:SetPoint("TOP", note.head, "BOTTOM", 0, -2); note.sub:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
+  note:SetScript("OnEnter", function(self) self.sub:SetTextColor(1, 1, 1) end)
+  note:SetScript("OnLeave", function(self) self.sub:SetTextColor(MUTED[1], MUTED[2], MUTED[3]) end)
+  note:SetScript("OnClick", function() ns.Set("questTracked", false) end)
+  note:Hide()
+  return note
+end
+-- nothing left to show here: say why, so the map doesn't look broken
+local function sayNote(hidden, shown)
+  if not (hidden > 0 and shown == 0) then if note and note:IsShown() then note:Hide() end; return end
+  if not buildNote() then return end
+  local any
+  if C_QuestLog and C_QuestLog.GetNumQuestWatches then
+    local ok, n = pcall(C_QuestLog.GetNumQuestWatches)
+    any = ok and num(n) and n > 0
+  end
+  local text = any and "None of your tracked quests are here" or "You aren't tracking any quests"
+  local sub = (hidden == 1 and "1 quest" or hidden .. " quests") .. " hidden. Click to show all."
+  if note.key ~= text .. sub then
+    note.key = text .. sub
+    note.head:SetText(text); note.sub:SetText(sub)
+    note:SetWidth(math.max(num(note.head:GetStringWidth()) or 200, num(note.sub:GetStringWidth()) or 200) + 36)
+  end
+  local onBar = ForgeAtlasBar and ForgeAtlasBar:IsShown() and true or false
+  if note.onBar ~= onBar then
+    note.onBar = onBar
+    note:ClearAllPoints()
+    if onBar then note:SetPoint("BOTTOM", ForgeAtlasBar, "TOP", 0, 8) else note:SetPoint("BOTTOM", ns.Scroll(), "BOTTOM", 0, 10) end
+  end
+  note:SetScale(1 / (ns.WindowScale and ns.WindowScale() or 1))
+  if not note:IsShown() then note:Show() end
+end
+local function filter()
+  local on = ns.db.questTracked
+  if not on and not next(away) and not next(blobOff) then if note and note:IsShown() then note:Hide() end; return end
+  local map, open = WorldMapFrame, opened()
+  local hidden, shown, here = 0, 0, {}
+  if map.EnumeratePinsByTemplate then
+    for pin in map:EnumeratePinsByTemplate(PIN) do
+      here[pin] = true
+      local id = num(pin.questID)
+      if on and id and id ~= open and not tracked(id) then
+        hidden = hidden + 1; away[pin] = true
+        if pin:IsShown() then pin:Hide() end
+      else
+        shown = shown + 1
+        if away[pin] then
+          away[pin] = nil
+          if not pin:IsShown() and not pin.pinSuppressor then pin:Show() end
+        end
+      end
+    end
+  end
+  for pin in pairs(away) do if not here[pin] then away[pin] = nil end end    -- the game put it away itself
+  -- the area of the quest you're following
+  for blob in pairs(blobs) do
+    local id = num(blob.questID)
+    if blobOff[blob] and blobOff[blob] ~= id then blobOff[blob] = nil end
+    if id and id > 0 then
+      local off = areaAway(blob, id)
+      if off and not blobOff[blob] then
+        blobOff[blob] = id; blob:DrawBlob(id, false)
+      elseif not off and blobOff[blob] then
+        blobOff[blob] = nil
+        local focus = num(blob.focusedQuestID)
+        if blob.mapAllowsBlobs and (not focus or focus == id) and (not GetCVarBool or GetCVarBool("questPOI")) then blob:DrawBlob(id, true) end
+      end
+    end
+  end
+  report.tracked = on and (shown .. " shown, " .. hidden .. " hidden") or nil
+  sayNote(on and hidden or 0, shown)
+end
+
+---------------------------------------------------------------------------------------
 -- Finding the game's quest icons and its area-drawer among the things on the map
 ---------------------------------------------------------------------------------------
 local hooked = setmetatable({}, { __mode = "k" })
@@ -238,7 +356,7 @@ local function look(k)
     local kind = k.GetObjectType and k:GetObjectType() or "?"
     report.kinds[kind] = true
     if kind == "QuestPOIFrame" and not hooked[k] then
-      hooked[k] = true
+      hooked[k] = true; blobs[k] = true
       hooksecurefunc(k, "DrawBlob", onDraw)
       if k.SetBorderScalar then hooksecurefunc(k, "SetBorderScalar", onScalar) end
       report.blobs = report.blobs + 1
@@ -393,7 +511,7 @@ function ns.GuideNearestHandIn()
   for i = 1, #questPins do
     local pin = questPins[i]
     local id = num(pin.questID)
-    if id and pin:IsVisible() and select(3, facts(id)) then
+    if id and (pin:IsVisible() or away[pin]) and select(3, facts(id)) then
       local c, x, y = pinWorld(pin)
       if c then
         local d = (cont == c and wx) and ((x - wx) ^ 2 + (y - wy) ^ 2) or 1e12
@@ -512,6 +630,7 @@ local since, refresh = 1, 0
 local function tick(_, elapsed)
   if not ns.db then return end
   since = since + (elapsed or 0); refresh = refresh + (elapsed or 0)
+  filter()                                   -- first, so an icon that's left out is never pointed at
   local over
   if ns.db.questCard or ns.db.questRings or ns.db.questIcons or ns.db.questCompass then
     for i = 1, #questPins do
