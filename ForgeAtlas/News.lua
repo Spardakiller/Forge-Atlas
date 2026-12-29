@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.19.1", items = {
+    { tag = "IMPROVED", title = "The arrow is the right size", text = "The on-screen arrow now starts at a size that suits your screen, instead of growing with the game's UI Scale. If you'd picked another size, it stays as it was." },
+  } },
   { version = "1.19.0", items = {
     { tag = "NEW", title = "Settings in one place", text = "Forge Atlas's settings are in the new Forge settings window with every other Forge app: right-click the Forge button on the minimap, or type /fatlas settings. Three short pages: World map, Quests on the map and Getting there." },
   } },

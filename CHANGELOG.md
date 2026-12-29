@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.19.1] - 2026-12-29
+### Changed
+- The on-screen arrow starts at a size that goes by the screen, not by the game's UI Scale: at 100% on a 1080p screen it came out 1.4 times too big. Another size picked in the settings stays as it looked. Needs Forge Library 1.18.2 for this.
+
 ## [1.19.0] - 2026-12-29
 ### Changed
 - Settings moved to the Forge settings window (Forge Library 1.18.0, now needed). Three pages through `ForgeUI.AddPage`: World map, Quests on the map, Getting there. The page in the game's AddOns options is gone; saved settings are untouched.

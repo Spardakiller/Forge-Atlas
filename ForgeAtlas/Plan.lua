@@ -222,7 +222,15 @@ local function spot()
 end
 function ns.PlaceArrow()
   if not arrow then return end
-  local s = math.max(0.6, math.min(2, tonumber(ns.db.arrowSize) or 1))
+  -- its size goes by the screen, not by the game's UI Scale (1.19.1; Forge Library 1.18.2). A size other
+  -- than Standard picked before then stays as it looked.
+  local k = U.PieceScale and U.PieceScale() or 1
+  local size = tonumber(ns.db.arrowSize) or 1
+  if ns.db.arrowUnits ~= 2 and U.PieceScale then
+    if size ~= 1 then size = size / k; ns.db.arrowSize = size end
+    ns.db.arrowUnits = 2
+  end
+  local s = math.max(0.6, math.min(3, size)) * k
   local x, y = spot()
   local half = DIAL / 2 * s
   x = math.max(half, math.min(UIParent:GetWidth() - half, x)); y = math.max(half, math.min(UIParent:GetHeight() - half, y))
@@ -406,6 +414,11 @@ do
     -- (the game takes a moment to say where the corpse is after you release)
     if C_Timer and C_Timer.After then C_Timer.After(1.5, function() pcall(corpseCheck) end) end
   end)
+end
+do   -- the arrow's size follows the screen and the whole interface's size
+  local ev = CreateFrame("Frame")
+  for _, e in ipairs({ "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED" }) do pcall(ev.RegisterEvent, ev, e) end
+  ev:SetScript("OnEvent", function() ns.PlaceArrow() end)
 end
 
 -- the nearest flight master you've learned, from where you stand
