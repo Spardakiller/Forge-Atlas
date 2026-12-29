@@ -9,4 +9,6 @@ a=$(grep '^## Version' ForgeAtlas/ForgeAtlas.toc); b=$(grep '^## Version' ForgeA
 "$LUA" "$H/size_check.lua" ForgeAtlas tools/size_exceptions.lua || { echo "SIZE CHECK FAILED"; exit 1; }
 "$LUA" tools/arrow_size_test.lua || { echo "ARROW TEST FAILED"; exit 1; }
 "$LUA" tools/trainers_test.lua || { echo "TRAINERS TEST FAILED"; exit 1; }
+# nothing touching, cut off, too small or too faint (exceptions, with reasons, in tools/look_exceptions.lua)
+"$H/look_all.sh" tools/look_exceptions.lua tools/arrow_size_test.lua tools/trainers_test.lua "$H/app_pages.lua $PWD/ForgeAtlas ForgeAtlas atlas" || exit 1
 "$LUA" "$H/app_pages.lua" "$PWD/ForgeAtlas" ForgeAtlas atlas

@@ -13,6 +13,7 @@ WoW: Forever addon, part of the Forge UI suite. Owner: Spardakiller. Addon folde
 
 ## Before any commit
 - **Sizes** (the owner's rule: everything on screen considers scaling). A new window, menu or floating piece gets `ForgeUI.Fit(frame)`, or a size of its own that starts at `ForgeUI.PieceScale()`; save its spot with `ForgeUI.SpotOf` / `ForgeUI.PlaceAt`. Check its starting size at 1080p first, with the game's UI Scale at 64%, 71% (the owner's setting) and 100%. The tests find any frame that has neither; a real exception goes in `tools/size_exceptions.lua` with its reason.
+- **Look** (the owner's rule: high-end UI, the player's experience first, WCAG in mind): follow `LOOK.md` in forge-library. `tools/test.sh` fails on text that touches, is cut off, too small or too faint, and on buttons under 24 by 24 with another beside them; exceptions go in `tools/look_exceptions.lua` with a reason. Picture every new screen in the tests, with long names and big prices, and go through the by-eye list before handing over.
 - `tools/test.sh` must print `ALL TESTS PASSED` (sizes, settings pages, the arrow; needs LuaJIT and forge-library next to this repo).
 - Bump `## Version:` in BOTH `ForgeAtlas/ForgeAtlas.toc` and `ForgeAtlas/ForgeAtlas_Forever.toc` (they must match), add a CHANGELOG.md entry and a News.lua entry.
 - `## Interface:` for WoW: Forever is `16001`. SemVer, no leading zeros.
