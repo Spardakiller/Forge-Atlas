@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.19.0] - 2026-12-29
+### Changed
+- Settings moved to the Forge settings window (Forge Library 1.18.0, now needed). Three pages through `ForgeUI.AddPage`: World map, Quests on the map, Getting there. The page in the game's AddOns options is gone; saved settings are untouched.
+
 ## [1.18.0] - 2026-12-29
 - Click the on-screen arrow to target the rare it leads to (#28). A line in chat says so if the rare isn't in sight. Dragging and right-click work as before.
 - The arrow to a rare no longer goes away when you reach the spot; right-click it to put it away. Every other arrow still does.

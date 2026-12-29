@@ -1,94 +1,108 @@
--- Forge Atlas - settings page (under Forge UI in Options > AddOns) and the /fatlas commands
+-- Forge Atlas - its pages in the Forge settings window (Forge Library's Studio.lua), and the /fatlas commands
 local ADDON, ns = ...
 local U = ns.U
 
-local panel = CreateFrame("Frame")
-panel.name = "Forge Atlas"
-local page, category
+local function sw(key) return function() return ns.db and ns.db[key] and true or false end, function(v) ns.Set(key, v and true or false) end end
+local function pick(key, def) return function() local v = ns.db[key]; if v == nil then v = def end return v end, function(v) ns.Set(key, v) end end
+local function pct(v) return math.floor(v * 100 + 0.5) .. "%" end
+local function on(key) return function() return ns.db and ns.db[key] and true or false end end
+local function toggle(p, label, key, help, opts) local g, s = sw(key); p:Toggle(label, g, s, help, opts) end
 
-local function get(key) return function() return ns.db and ns.db[key] end end
-local function set(key) return function(v) ns.Set(key, v) end end
+-- a small zone map with the icons that are switched on
+local PINS = { { "flights", 0.24, 0.30, 0.35, 0.8, 1 }, { "dungeons", 0.72, 0.26, 0.75, 0.5, 1 }, { "transports", 0.10, 0.70, 0.5, 0.75, 1 }, { "rares", 0.60, 0.62, 0.85, 0.86, 0.92 }, { "treasures", 0.38, 0.76, 1, 0.8, 0.25 }, { "questIcons", 0.48, 0.42, 1, 0.9, 0.3 }, { "markersOn", 0.84, 0.74, 1, 0.45, 0.45 } }
+local GLYPH = { flights = "move", dungeons = "anvil", transports = "map", rares = "diamond", treasures = "coin", questIcons = "quest", markersOn = "gem" }
+local function preview(stage, kit)
+  local f = CreateFrame("Frame", nil, stage); f:SetSize(236, 190); f:SetPoint("TOP", 0, -22)
+  local land = U.Solid(f, "BACKGROUND", 1); land:SetAllPoints()
+  local unseen = U.Solid(f, "BORDER"); unseen:SetPoint("TOPRIGHT"); unseen:SetPoint("BOTTOMRIGHT"); unseen:SetWidth(92)
+  local rim = CreateFrame("Frame", nil, f); rim:SetPoint("TOPLEFT", -5, 5); rim:SetPoint("BOTTOMRIGHT", 5, -5); kit.frame(rim, 0.45); rim:SetFrameLevel(math.max(0, f:GetFrameLevel() - 1))
+  local pins = {}
+  for i, o in ipairs(PINS) do local g = kit.glyph(f, GLYPH[o[1]], 22); g:SetDrawLayer("OVERLAY", 2); g:SetPoint("CENTER", f, "TOPLEFT", 236 * o[2], -190 * o[3]); g:SetVertexColor(o[4], o[5], o[6]); pins[i] = g end
+  local card = CreateFrame("Frame", nil, f); card:SetSize(108, 46); kit.frame(card, 0.4); card:SetFrameLevel(f:GetFrameLevel() + 3)
+  card.fs = kit.text(card, 13); card.fs:SetPoint("TOPLEFT", 8, -7); card.fs:SetText("Westfall"); card.sub = kit.soft(card, 13); card.sub:SetPoint("TOPLEFT", 8, -24); card.sub:SetText("Levels 10 to 20")
+  local xy = kit.text(stage, 13, "CENTER"); xy:SetPoint("TOP", f, "BOTTOM", 0, -18)
+  return function()
+    if not ns.db then return end
+    land:SetVertexColor(ns.db.terrain and 0.22 or 0.42, ns.db.terrain and 0.27 or 0.36, ns.db.terrain and 0.12 or 0.24)
+    if ns.db.reveal then if ns.db.tint then unseen:SetVertexColor(0.1, 0.16, 0.3, 0.45) else unseen:SetVertexColor(0, 0, 0, 0) end else unseen:SetVertexColor(0.05, 0.05, 0.06, 0.92) end
+    for i, o in ipairs(PINS) do pins[i]:SetShown(ns.db[o[1]] and true or false) end
+    local k = ns.db.cardCorner or "BOTTOMLEFT"; card:ClearAllPoints(); card:SetPoint(k, k:find("LEFT") and 6 or -6, k:find("BOTTOM") and 6 or -6); card:SetShown(ns.db.card and true or false)
+    xy:SetText(ns.db.coords and "You 48.2, 41.7   Flights 6 of 14" or "")
+  end
+end
 
-local function build()
-  if page or not (U.SettingsPage and ns.db) then return end
-  page = U.SettingsPage(panel)
-  page:Title("Forge Atlas", "Version " .. ns.VERSION .. "  ·  Press M for the map. The Layers button on the map has the main switches.")
-  page:Section("The map")
-  page:Toggle("Show every zone in full", get("reveal"), set("reveal"), "Areas you haven't explored are drawn as if you had.")
-  page:Toggle("Tint the areas you haven't explored", get("tint"), set("tint"), "A cooler tone on them, so you can still tell where you haven't been.")
-  page:Toggle("Real ground on zone maps", get("terrain"), set("terrain"), "Draws each zone from the sharp ground pictures the game uses for its minimap, in place of the painted map. Cities and continents keep the painted map.")
-  page:Toggle("Coordinates bar", get("coords"), set("coords"), "Your position, the cursor's, the zone's levels and flight masters learned.")
-  page:Toggle("Fishing levels", get("fishing"), set("fishing"), "The skill to fish in the zone, and the skill at which nothing gets away. Coloured for your own fishing.")
-  page:Toggle("Fade dungeons outside your level", get("levelGlow"), set("levelGlow"), "Dungeons and raids too low or too high for you are fainter on the map.")
-  page:Toggle("Profession books and quests", get("books"), set("books"), "Where to buy the Expert First Aid, Cooking and Fishing books, and where to take the Artisan quests.")
-  page:Toggle("Herbs and ores on the zone card", get("gather"), set("gather"), "For the gathering professions this character has, with the skill each needs. Red while your skill is too low.")
-  page:Toggle("Show herbs and ores for professions I don't have", get("gatherAll"), set("gatherAll"))
-  page:Toggle("Zone card", get("card"), set("card"), "Point at a zone for its levels, fishing, dungeons, flight masters and boats. It moves aside if the mouse comes near.")
-  page:Toggle("Card beside the windowed map", get("cardBeside"), set("cardBeside"), "When the map isn't full screen and there's room, the card sits beside the window and covers none of the map. Off: it always sits in its corner of the map.")
-  page:Choice("Card corner", { { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" }, { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" } },
-    function() return ns.db.cardCorner end, function(v) ns.Set("cardCorner", v) end)
-  page:Choice("Map size", { { 0.75, "75%" }, { 1, "100%" }, { 1.25, "125%" }, { 1.5, "150%" } },
-    function() return ns.db.scale end, function(v) ns.SetScale(v) end)
-  page:Note("Or drag the grip in the map's bottom-right corner for any size from 50% to 200% (right-click it to reset). The full-screen map keeps the game's own size.")
-  page:Toggle("Forge frame round the map", get("skin"), set("skin"), "Turning it off takes effect after a /reload.")
-  page:Section("Icons")
-  page:Toggle("Flight masters", get("flights"), set("flights"), "Learned in colour, the rest grey. Point at one to see where it flies.")
-  page:Toggle("Dungeon and raid entrances", get("dungeons"), set("dungeons"), "With each one's level range.")
-  page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
-  page:Toggle("Rare monsters", get("rares"), set("rares"), "A silver skull on zone maps for each rare monster. Point at it for what it can drop and dots on every spot it's known at; click it for the arrow. Its level shows once you've met it.")
-  page:Toggle("Treasures", get("treasures"), set("treasures"), "A gold chest for chests, books and other finds with a known spot. Click one for the arrow.")
-  page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
-  page:Section("Quests")
-  page:Toggle("Forge quest log", get("questLog"), set("questLog"), "The quest log beside the map looks like the Forge quest tracker: levels, XP and progress at a glance. The page that opens when you click a quest matches. Clicks and right-click menus are the game's own. Off: the game's look.")
-  page:Choice("Quest log size", { { 0.5, "50%" }, { 0.65, "65%" }, { 0.8, "80%" }, { 1, "100%" } },
-    function() return ns.db.logSize end, function(v) ns.SetLogSize(v) end)
-  page:Note("Or drag the bar between the map and the quest log: the smaller the log, the bigger the map (right-click the bar to reset). 100% is the game's own size.")
-  page:Toggle("Show tracked quests only", get("questTracked"), set("questTracked"), "The map shows icons and areas only for the quests you've ticked in the quest log. The log still lists them all, and pointing at a quest there still shows its area. Quests you haven't picked up yet stay on the map.")
-  page:Toggle("Spread out overlapping quest icons", get("questSpread"), set("questSpread"), "When several quests share a spot, such as a town, their icons slide apart just enough to see and click each one. Zoom in and they return to their own spots. The arrow and the quest's area always use the real place.")
-  page:Toggle("Quest areas as fine outlines", get("questAreas"), set("questAreas"), "A fine outline with a faint wash, in the quest's difficulty colour, in place of the game's solid blue area, so the map stays readable underneath.")
-  page:Toggle("Modern quest icons", get("questIcons"), set("questIcons"), "A clean dark icon over each of the game's quest markers: three dots while the quest is in progress, a tick when it's ready to hand in, coloured for how hard it is for you.")
-  page:Toggle("Difficulty rings on quest icons", get("questRings"), set("questRings"), "Red, orange, yellow, green or grey for your level: the same colours as the quest log.")
-  page:Toggle("Forge quest popup", get("questCard"), set("questCard"), "Point at a quest icon for its name, level, how hard it is for you and a progress bar for each objective.")
-  page:Toggle("Right-click a quest icon for the arrow", get("questCompass"), set("questCompass"), "The arrow on your screen leads you to the quest. For a quest that's ready, the game puts its icon where you hand it in.")
-  page:Choice("Outline colour", { { "colour", "Quest difficulty" }, { "white", "White" } },
-    function() return ns.db.questTint or "colour" end, function(v) ns.Set("questTint", v) end)
-  page:Choice("Outline thickness", { { 0.04, "Fine" }, { 0.07, "Normal" }, { 0.12, "Bold" } },
-    function() return ns.db.questLine end, function(v) ns.Set("questLine", v) end)
-  page:Section("Getting there")
-  page:Note("Flight planner: on the map, click one flight master and then another for the route, its stops, cost and time. Arrow: right-click a flight master, dungeon or dock and an arrow on your screen points the way. Drag the arrow to move it; right-click it to put it away.")
-  page:Choice("Arrow size", { { 0.8, "Small" }, { 1, "Standard" }, { 1.3, "Large" }, { 1.7, "Extra large" } },
-    function() return ns.db.arrowSize end, function(v) ns.Set("arrowSize", v) end)
-  page:Toggle("My markers", get("markersOn"), set("markersOn"), "Alt + click the map to drop a marker; the arrow points to it. Click a marker to follow it again; right-click it to rename it, give it a colour, share it in chat or remove it.")
-  page:Toggle("Ways to the next zone", get("exits"), set("exits"), "On a zone's map, an arrow towards each neighbouring zone, with its name and levels. Click one to open that zone's map; right-click for the compass. Gold is exact: you crossed there or placed it. Pale blue is built in but not confirmed. Faint is a guess. Cross on foot or mount and the arrow turns gold on the exact spot.")
-  page:Buttons({ { "Use built-in ways", function() ns.UseBuiltIn() end }, { "Bring my arrows back", function() ns.UseMine() end } })
-  page:Note("Use built-in ways puts the zone arrows you placed by hand aside wherever there's a built-in one. Arrows you walked stay.")
-  page:Toggle("Arrow to my corpse when I die", get("corpseArrow"), set("corpseArrow"), "While you're a ghost the arrow points to your corpse. It goes back to what it was pointing at once you're alive.")
-  page:Note("Search: the Search button on the map finds a zone, dungeon, raid, flight master or one of your markers and jumps to it. /fatlas find scarlet does the same from chat.")
-  page:Buttons({ { "Nearest flight master", function() if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end; ns.GuideNearestFlight() end },
-    { "Put the arrow away", function() ns.GuideTo(nil) end }, { "Clear flight plan", function() ns.ClearPlan() end }, { "Remove all markers", function() ns.ClearMarkers() end } })
-  page:Section("Flight masters you've learned")
-  page:Note("The game only says which flight paths you have while you're at a flight master. Open any flight master's map once on each continent and Forge Atlas remembers the rest for this character.")
-  page:Buttons({ { "Reset map size and place", function() ns.db.mapPos = nil; ns.SetScale(1); ns.Say("map size reset. Close and reopen the map and the game puts it back in its usual place.") end } })
-  page:Buttons({ { "Forget and re-learn", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end } })
-  page:Section("Credits")
-  page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT licence). Rares and treasures come from AllTheThings (MIT licence). Everything that draws it is Forge Atlas's own.")
-  page:Finish()
+if U and U.AddPage then
+U.AddPage({ app = "atlas", key = "atlas", cat = "map", tab = "World map", glyph = "map", order = 1, preview = preview,
+  about = "Press M for the map. The Layers button on it has the main switches too.",
+  build = function(p)
+    p:Everyday()
+    toggle(p, "Show every zone in full", "reveal", "Areas you haven't explored are drawn as if you had.")
+    toggle(p, "Tint what you haven't explored", "tint", nil, { needs = on("reveal") })
+    toggle(p, "Real ground on zone maps", "terrain", "The sharp ground pictures the minimap uses, in place of the painted map. Cities and continents keep the painted map.")
+    toggle(p, "Coordinates bar", "coords", "Where you are, where the mouse is, the zone's levels and flight masters learned.")
+    toggle(p, "Zone card", "card", "Point at a zone for its levels, fishing, dungeons, flights and boats. It moves aside if the mouse comes near.")
+    p:Section("Icons on the map")
+    toggle(p, "Flight masters", "flights", "Learned in colour, the rest grey. Point at one to see where it flies.")
+    toggle(p, "Dungeons and raids", "dungeons", "Each entrance, with its levels.")
+    toggle(p, "Fade dungeons outside your level", "levelGlow", nil, { needs = on("dungeons") })
+    p:Toggle("Boats and zeppelins", sw("transports"))
+    toggle(p, "Rare monsters", "rares", "A silver skull for each. Point at it for what it drops and where it's known; click it for the arrow. Its level shows once you've met it.")
+    toggle(p, "Treasures", "treasures", "Chests, books and other finds with a known spot. Click one for the arrow.")
+    toggle(p, "My markers", "markersOn", "Alt + click the map to drop one. Click it to follow it again; right-click to name, colour, share or remove it.")
+    p:Look()
+    toggle(p, "Forge frame round the map", "skin", nil, { reload = true })
+    local g, s = function() return ns.db.scale or 1 end, function(v) ns.SetScale(v) end
+    p:Slider("Map size", 0.5, 2, 0.05, g, s, "Or drag the corner of the map. The full-screen map keeps the game's own size.", { show = pct })
+    g, s = pick("cardCorner"); p:Choice("Zone card sits", { { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" }, { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" } }, g, s)
+    toggle(p, "Card beside the map when there's room", "cardBeside", "So it covers none of it.")
+    p:Extras()
+    toggle(p, "Fishing levels", "fishing", "The skill to fish in the zone, and the skill at which nothing gets away.")
+    toggle(p, "Herbs and ores on the zone card", "gather", "For the professions this character has. Red while your skill is too low.")
+    toggle(p, "...and for professions you don't have", "gatherAll", nil, { needs = on("gather") })
+    toggle(p, "Profession books and quests", "books", "Where to buy the Expert First Aid, Cooking and Fishing books, and where the Artisan quests are.")
+    toggle(p, "Hide the game's flight icons", "hideBlizzFlights", "Only if you see two icons on one flight master.")
+    p:Buttons({ { "Reset map size and place", function() ns.db.mapPos = nil; ns.SetScale(1); ns.Say("map size reset. Close and reopen the map and the game puts it back in its usual place.") end, "Close and reopen the map afterwards." } })
+    p:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT licence). Rares and treasures come from AllTheThings (MIT licence). Everything that draws it is Forge Atlas's own.")
+    p:Note("Version " .. ns.VERSION .. ". Commands: /fatlas, /fatlas find scarlet, /fatlas status")
+  end })
+U.AddPage({ app = "atlas", key = "mapquests", cat = "map", tab = "Quests on the map", glyph = "quest", order = 2,
+  about = "How quests look on the map, and the quest log beside it.",
+  build = function(p)
+    p:Everyday()
+    toggle(p, "Tracked quests only", "questTracked", "Icons and areas only for quests you've ticked in the log. Quests you haven't picked up yet stay.")
+    toggle(p, "Forge quest log", "questLog", "Levels, XP and progress at a glance, and a matching page for each quest. Off: the game's look.")
+    toggle(p, "Quest popup", "questCard", "Point at a quest icon for its level and a progress bar for each objective.")
+    toggle(p, "Right-click a quest for the arrow", "questCompass", "The arrow on your screen leads you there.")
+    toggle(p, "Spread out overlapping icons", "questSpread", "Icons sharing a spot slide apart so you can click each one. Zoom in and they return.")
+    p:Look()
+    toggle(p, "Clean quest icons", "questIcons", "Three dots in progress, a tick when it's ready to hand in.")
+    toggle(p, "Difficulty rings", "questRings", "Red, orange, yellow, green or grey for your level.")
+    toggle(p, "Quest areas as fine outlines", "questAreas", "In place of the game's solid blue areas.")
+    local g, s = pick("questTint", "colour"); p:Choice("Outline colour", { { "colour", "Difficulty" }, { "white", "White" } }, g, s, nil, { needs = on("questAreas") })
+    g, s = pick("questLine"); p:Choice("Outline thickness", { { 0.04, "Fine" }, { 0.07, "Normal" }, { 0.12, "Bold" } }, g, s, nil, { needs = on("questAreas") })
+    p:Slider("Quest log size", 0.5, 1, 0.05, function() return ns.db.logSize or 1 end, function(v) ns.SetLogSize(v) end, "The smaller the log, the bigger the map. Or drag the bar between them.", { show = pct })
+  end })
+U.AddPage({ app = "atlas", key = "travel", cat = "map", tab = "Getting there", glyph = "move", order = 3,
+  about = "The arrow on your screen, and the ways between zones. Click two flight masters on the map to plan a flight.",
+  build = function(p)
+    p:Everyday()
+    toggle(p, "Ways to the next zone", "exits", "An arrow at each border, with the next zone's name and levels. Gold is exact, pale blue is built in, faint is a guess. Click one to open that zone; right-click for the arrow.")
+    toggle(p, "Arrow to your corpse", "corpseArrow", "While you're a ghost.")
+    p:Buttons({ { "Nearest flight master", function() if U.studio then U.studio:Hide() end; ns.GuideNearestFlight() end }, { "Put the arrow away", function() ns.GuideTo(nil) end }, { "Clear flight plan", function() ns.ClearPlan() end } })
+    p:Look()
+    local g, s = pick("arrowSize", 1); p:Choice("Arrow size", { { 0.8, "Small" }, { 1, "Standard" }, { 1.3, "Large" }, { 1.7, "Extra large" } }, g, s, "Drag the arrow itself to move it. Right-click it to put it away.")
+    p:Extras()
+    p:Buttons({ { "Use built-in ways", function() ns.UseBuiltIn() end, "Puts the zone arrows you placed by hand aside wherever there's a built-in one. Arrows you walked stay." }, { "Bring my arrows back", function() ns.UseMine() end } })
+    p:Buttons({ { "Remove all markers", function() ns.ClearMarkers() end, "Every marker you've dropped on any map.", confirm = true }, { "Forget flight masters", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end, "For this character. Open any flight master's map once on each continent and they're learned again.", confirm = true } })
+  end })
+local rg, rs = sw("rares"); local tg, ts = sw("treasures"); local cg, cs = sw("corpseArrow"); local eg, es = sw("exits"); local kg, ks = sw("skin"); local qg, qs = sw("questTracked"); local dg, ds = sw("dungeons")
+U.AddGuide("atlas", { screen = { { "World map", kg, ks, help = "The Forge frame round the map", reload = true } },
+  extras = { { "Rare monsters on the map", rg, rs, help = "What they drop and where" }, { "Treasures on the map", tg, ts, help = "Chests and books" }, { "Arrow to your corpse", cg, cs, help = "While you're a ghost" } },
+  play = { { "Ways to the next zone", eg, es, quest = true, both = true }, { "Dungeon entrances", dg, ds, group = true, both = true } } })
 end
-function ns.RefreshOptions() if page and page.Refresh then pcall(page.Refresh, page) end end
+function ns.RefreshOptions() if U and U.RefreshStudio then U.RefreshStudio() end end
+function ns.OpenSettings(where) if U.OpenSettings and U.AddPage then U.OpenSettings(where or "atlas") else ns.Say("the settings need Forge Library 1.18.0 or newer. Update Forge Library and they open here.") end end
 
-panel:SetScript("OnShow", function() build() end)
-do
-  local lf = CreateFrame("Frame"); lf:RegisterEvent("PLAYER_LOGIN")
-  lf:SetScript("OnEvent", function(self) self:UnregisterEvent("PLAYER_LOGIN"); pcall(build) end)
-end
-category = U.AddSettings and U.AddSettings(panel, "Forge Atlas")
-if not category and Settings and Settings.RegisterCanvasLayoutCategory then
-  category = Settings.RegisterCanvasLayoutCategory(panel, "Forge Atlas"); Settings.RegisterAddOnCategory(category)
-end
-function ns.OpenSettings()
-  build()
-  if Settings and Settings.OpenToCategory and category then Settings.OpenToCategory(category:GetID()) end
-end
 function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end

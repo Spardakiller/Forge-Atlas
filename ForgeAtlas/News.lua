@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.19.0", items = {
+    { tag = "NEW", title = "Settings in one place", text = "Forge Atlas's settings are in the new Forge settings window with every other Forge app: right-click the Forge button on the minimap, or type /fatlas settings. Three short pages: World map, Quests on the map and Getting there." },
+  } },
   { version = "1.18.0", items = {
     { tag = "NEW", title = "Click the arrow to target a rare", text = "When the on-screen arrow leads to a rare monster, click it to target that rare. It stays up when you reach the spot, and tells you if the rare isn't in sight. The game doesn't allow this during a fight." },
   } },

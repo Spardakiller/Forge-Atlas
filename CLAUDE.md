@@ -3,7 +3,7 @@
 WoW: Forever addon, part of the Forge UI suite. Owner: Spardakiller. Addon folder: `ForgeAtlas`. Separate project: never mix with other repos.
 
 ## Forge Library
-- Requires **Forge Library** (repo Spardakiller/forge-library, folder `ForgeLibrary`, 1.15.0 or newer: it lists Forge Atlas in the hub and minimap menu). Themes, fonts, frames, What's New and the settings kit live there. Don't copy them in.
+- Requires **Forge Library** (repo Spardakiller/forge-library, folder `ForgeLibrary`, 1.18.0 or newer: the settings pages are in its Forge settings window). Themes, fonts, frames, What's New and the settings kit live there. Don't copy them in.
 
 ## Data
 - `ForgeAtlas/Data/*` comes from OpenMap (MIT, `Licenses/OpenMap-LICENSE.txt`). Keep the credit. `Data/Crossings.lua` is written by `tools/make_crossings.py` (Waypoint Tracker and Mapzeroth, MIT, plus spots walked in game). `Data/Terrain.lua` is written by `tools/make_terrain.py` (TerrainWorldMap, MIT). `Data/Rares.lua` is written by `tools/make_rares.py` (AllTheThings, MIT). Never copy from Leatrix Maps, Forever Fishing or other all-rights-reserved addons.
