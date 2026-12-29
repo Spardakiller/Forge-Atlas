@@ -3,6 +3,10 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.20.0", items = {
+    { tag = "NEW", title = "Profession trainers on the map", text = "City and zone maps show who can teach your professions. Point at an icon for names and titles; click it and the arrow leads you there. Click the arrow to target the trainer. No profession yet? You see them all. For every profession at any time, right-click the Professions tile under Layers." },
+    { tag = "NEW", title = "Search for a trainer", text = "Type \"tailoring trainer\" in the map's search, or a trainer's name. The nearest come first. Who stands where comes from AllTheThings, with thanks." },
+  } },
   { version = "1.19.1", items = {
     { tag = "IMPROVED", title = "The arrow is the right size", text = "The on-screen arrow now starts at a size that suits your screen, instead of growing with the game's UI Scale. If you'd picked another size, it stays as it was." },
   } },

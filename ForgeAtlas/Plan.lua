@@ -250,7 +250,7 @@ local function overArrow() return arrow and arrow:IsShown() and target and targe
 local function tellIfAway(name)
   local n = UnitName("target")
   if ns.IsSecret(n) or n == name then return end
-  ns.Say(name .. " isn't in sight from here. It may not be up, or be at another of its spots.")
+  ns.Say(name .. (target and target.trainer and " isn't in sight from here. Get a little closer." or " isn't in sight from here. It may not be up, or be at another of its spots."))
 end
 local function buildHit()
   if hit or InCombatLockdown() then return hit end

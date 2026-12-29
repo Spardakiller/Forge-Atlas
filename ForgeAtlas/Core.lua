@@ -44,6 +44,8 @@ local DEFAULTS = {
   levelGlow = true,     -- dungeons outside your level are faded
   markersOn = true,     -- your own markers (Alt + click the map)
   books = true,         -- where to buy the Expert books and take the Artisan quests (First Aid, Cooking, Fishing)
+  trainers = true,      -- profession trainers on zone and city maps (#29)
+  trainersAll = false,  -- ...for every profession, not just yours
   rares = true,         -- rare monsters on zone maps (#19)
   treasures = true,     -- chests, books and other finds
   gather = true,        -- herbs and ores on the zone card, for the gathering professions you have
@@ -67,7 +69,7 @@ local DEFAULTS = {
   questLine = 0.07,     -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "terrain", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "rares", "treasures", "gather", "gatherAll", "scale", "hideBlizzFlights", "questTracked", "questSpread", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize", "arrowSize" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "terrain", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "trainers", "trainersAll", "rares", "treasures", "gather", "gatherAll", "scale", "hideBlizzFlights", "questTracked", "questSpread", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize", "arrowSize" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}

@@ -1,4 +1,4 @@
--- Forge Atlas - search: type a few letters of a zone, dungeon, raid, flight master or one of your
+-- Forge Atlas - search: type a few letters of a zone, dungeon, raid, flight master, trainer or one of your
 -- markers, and the map jumps there. For a place (not a whole zone) the arrow points to it too.
 --   The Search button on the map's bar opens it; Enter takes the top result, Escape closes it.
 --   /fatlas find scarlet does the same from chat.
@@ -39,7 +39,39 @@ local function build()
       end
     end
   end
+  for map, list in pairs(ns.TRAINERS or {}) do
+    local info = C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+    local place = info and info.name
+    if type(place) ~= "string" or ns.IsSecret(place) then place = "" end
+    for _, t in ipairs(list) do
+      if ns.TrainerForMe(t) then
+        local what = ns.TrainerSkill(t[1])
+        index[#index + 1] = { name = t[2], kind = what .. (place ~= "" and ", " .. place or ""), map = map, x = t[4] / 100, y = t[5] / 100, mob = t[2],
+          words = (what .. " trainer " .. t[2] .. " " .. (t[3] or "") .. " " .. place):lower() }
+      end
+    end
+  end
   table.sort(index, function(a, b) return a.name < b.name end)
+end
+-- "tailoring trainer ironforge": every word has to fit. The nearest to you come first.
+local function trainers(q, out)
+  local hits, had = {}, {}
+  local here, mx, my
+  if ns.WhereAmI then here, mx, my = ns.WhereAmI() end
+  for _, e in ipairs(out) do had[e] = true end
+  for _, e in ipairs(index) do
+    if e.words and not had[e] then
+      local fits = true
+      for w in q:gmatch("%S+") do if not e.words:find(w, 1, true) then fits = false; break end end
+      if fits then
+        local ok, cont, v = pcall(C_Map.GetWorldPosFromMapPos, e.map, CreateVector2D(e.x, e.y))
+        local wx, wy = ns.XY(ok and v or nil)
+        hits[#hits + 1] = { e, wx and mx and cont == here and (wx - mx) ^ 2 + (wy - my) ^ 2 or math.huge }
+      end
+    end
+  end
+  table.sort(hits, function(a, b) if a[2] ~= b[2] then return a[2] < b[2] end return a[1].name < b[1].name end)
+  for _, h in ipairs(hits) do out[#out + 1] = h[1] end
 end
 -- the best matches: names that start with what you typed first, then names that contain it
 function ns.Find(text)
@@ -56,6 +88,7 @@ function ns.Find(text)
   end
   for _, e in ipairs(index) do try(e) end
   for _, e in ipairs(rest) do first[#first + 1] = e end
+  if #q > 2 then trainers(q, first) end
   return first
 end
 -- show a result: open its map, and for a place point the arrow at it
@@ -82,7 +115,7 @@ function ns.GoTo(e)
   end
   if map and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, map) end
   if not e.zone and cont and wx and ns.GuideTo then
-    ns.GuideTo({ name = e.name, cont = cont, x = wx, y = wy, mob = near and near.mob })
+    ns.GuideTo({ name = e.name, cont = cont, x = wx, y = wy, mob = near and near.mob or e.mob, trainer = e.words and true or nil })
     ns.Say(e.name .. ": shown on the map, and the arrow is pointing to it (right-click the arrow to put it away).")
   end
 end
@@ -105,7 +138,7 @@ local function fill()
   local typed = (box.edit:GetText() or "") ~= ""
   box.hint:SetShown(not typed)
   box.none:SetShown(typed and shown == 0)
-  box.none:SetText("Nothing found. Try part of a zone, dungeon, flight master or rare's name.")
+  box.none:SetText("Nothing found. Try part of a zone, dungeon or rare's name, or \"cooking trainer\".")
   box:SetHeight(46 + (shown > 0 and shown * ROW_H + 6 or (typed and 44 or 0)))
 end
 local function close() if box then box:Hide() end end
@@ -127,7 +160,7 @@ local function make(anchor)
   edit:SetScript("OnEnterPressed", function() local e = results[1]; close(); if e then ns.GoTo(e) end end)
   box.edit = edit
   box.hint = U.Text(box, 13, "LEFT"); box.hint:SetPoint("LEFT", edit, "LEFT", 0, 0)
-  box.hint:SetTextColor(MUTED[1], MUTED[2], MUTED[3]); box.hint:SetText("Search zones, dungeons, flight masters, markers")
+  box.hint:SetTextColor(MUTED[1], MUTED[2], MUTED[3]); box.hint:SetText("Search zones, dungeons, trainers, markers")
   box.none = U.Text(box, 12, "LEFT"); box.none:SetPoint("TOPLEFT", 18, -46); box.none:SetWidth(WIDTH - 36)
   box.none:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
   box.rows = {}

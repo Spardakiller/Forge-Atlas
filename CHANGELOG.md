@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.0] - 2026-12-29
+### Added
+- Profession trainers on zone and city maps (#29): your own faction's, for the professions you have (all of them while you have none, or with "for every profession"). Trainers of one profession who stand together share an icon. Click for the arrow; click the arrow to target the trainer.
+- Search finds trainers by profession, name, title and place ("tailoring trainer ironforge"), nearest first.
+- `/fatlas trainers` and `/fatlas alltrainers`.
+### Changed
+- The Professions tile in Layers switches trainers and profession books together; right-click it for every profession's trainers.
+### Data
+- `Data/Trainers.lua`, written by `tools/make_trainers.py` from AllTheThings (MIT): 307 entries on 40 maps.
+
 ## [1.19.1] - 2026-12-29
 ### Changed
 - The on-screen arrow starts at a size that goes by the screen, not by the game's UI Scale: at 100% on a 1080p screen it came out 1.4 times too big. Another size picked in the settings stays as it looked. Needs Forge Library 1.18.2 for this.

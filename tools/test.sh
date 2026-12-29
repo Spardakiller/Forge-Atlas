@@ -8,4 +8,5 @@ a=$(grep '^## Version' ForgeAtlas/ForgeAtlas.toc); b=$(grep '^## Version' ForgeA
 [ "$a" = "$b" ] || { echo "TEST FAILED: .toc versions differ"; exit 1; }
 "$LUA" "$H/size_check.lua" ForgeAtlas tools/size_exceptions.lua || { echo "SIZE CHECK FAILED"; exit 1; }
 "$LUA" tools/arrow_size_test.lua || { echo "ARROW TEST FAILED"; exit 1; }
+"$LUA" tools/trainers_test.lua || { echo "TRAINERS TEST FAILED"; exit 1; }
 "$LUA" "$H/app_pages.lua" "$PWD/ForgeAtlas" ForgeAtlas atlas

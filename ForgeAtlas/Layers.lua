@@ -22,7 +22,9 @@ local ICONS = {
   { "dungeons", "Dungeons", 2, "Dungeon and raid entrances, with their levels." },
   { "transports", "Boats", 3, "Boats and zeppelins, and where they go." },
   { "exits", "Zone exits", 4, "An arrow at each way into the next zone." },
-  { "books", "Professions", 5, "Where to buy profession books and take the Artisan quests." },
+  { "trainers", "Professions", 5, function()
+    return ns.db.trainersAll and "Every trainer, and books. Right-click: just your professions." or "Trainers for your professions, and books. Right-click: all trainers."
+  end, with = "books", right = "trainersAll" },
   { "rares", "Rares", 7, "Rare monsters. Point at one for its drops and every known spot." },
   { "treasures", "Treasures", 8, "Chests, books and other finds with a known spot." },
   { "markersOn", "My markers", 6, "Your own markers. Alt + click the map to drop one." },
@@ -47,11 +49,12 @@ local function accent()
   return ns.Gem()
 end
 local function hint(text) panel.hint:SetText(text or WELCOME) end
+local function isOn(d) return ns.db[d[1]] or (d.with and ns.db[d.with]) or false end
 local function flip(key) ns.Set(key, not ns.db[key]) end         -- (ns.Set repaints the panel through ns.PaintLayers)
 
 -- pointing at something explains it in the line under the title
 local function explain(b, text)
-  b:SetScript("OnEnter", function(self) self.hover = true; self:paint(); hint(text) end)
+  b:SetScript("OnEnter", function(self) self.hover = true; self:paint(); hint(type(text) == "function" and text() or text) end)
   b:SetScript("OnLeave", function(self) self.hover = nil; self:paint(); hint() end)
 end
 
@@ -74,7 +77,7 @@ local function tile(d, x, y, w, h)
   b.icon:SetTexture(MEDIA .. "LayerGlyphs"); b.icon:SetTexCoord((d[3] - 1) / 8, d[3] / 8, 0, 1)
   b.fs = U.Text(b, 12, "CENTER"); b.fs:SetPoint("BOTTOM", 0, 6); b.fs:SetText(d[2])
   function b:paint()
-    local on, r, g, bl = ns.db[d[1]], accent()
+    local on, r, g, bl = isOn(d), accent()
     if on then
       self.bg:SetVertexColor(r, g, bl, self.hover and 0.24 or 0.15); self.rim:Paint(r, g, bl, self.hover and 1 or 0.75)
       self.icon:SetVertexColor(0.45 + r * 0.55, 0.45 + g * 0.55, 0.45 + bl * 0.55); self.fs:SetTextColor(TEXT[1], TEXT[2], TEXT[3])
@@ -83,7 +86,15 @@ local function tile(d, x, y, w, h)
       self.icon:SetVertexColor(0.50, 0.49, 0.47); self.fs:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
     end
   end
-  explain(b, d[4]); b:SetScript("OnClick", function() flip(d[1]) end)
+  explain(b, d[4])
+  if d.right then b:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
+  b:SetScript("OnClick", function(self, button)
+    if button == "RightButton" and d.right then
+      flip(d.right); if ns.db[d.right] and not ns.db[d[1]] then ns.Set(d[1], true) end
+      if self.hover then hint(type(d[4]) == "function" and d[4]() or d[4]) end
+    elseif d.with then local v = not isOn(d); ns.Set(d[1], v); ns.Set(d.with, v)
+    else flip(d[1]) end
+  end)
   parts[#parts + 1] = b
 end
 

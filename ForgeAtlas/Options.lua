@@ -46,6 +46,8 @@ U.AddPage({ app = "atlas", key = "atlas", cat = "map", tab = "World map", glyph 
     toggle(p, "Dungeons and raids", "dungeons", "Each entrance, with its levels.")
     toggle(p, "Fade dungeons outside your level", "levelGlow", nil, { needs = on("dungeons") })
     p:Toggle("Boats and zeppelins", sw("transports"))
+    toggle(p, "Profession trainers", "trainers", "Who can teach your professions, on city and zone maps. Click one for the arrow. With no profession yet, you see them all.")
+    toggle(p, "...for every profession", "trainersAll", nil, { needs = on("trainers") })
     toggle(p, "Rare monsters", "rares", "A silver skull for each. Point at it for what it drops and where it's known; click it for the arrow. Its level shows once you've met it.")
     toggle(p, "Treasures", "treasures", "Chests, books and other finds with a known spot. Click one for the arrow.")
     toggle(p, "My markers", "markersOn", "Alt + click the map to drop one. Click it to follow it again; right-click to name, colour, share or remove it.")
@@ -62,7 +64,7 @@ U.AddPage({ app = "atlas", key = "atlas", cat = "map", tab = "World map", glyph 
     toggle(p, "Profession books and quests", "books", "Where to buy the Expert First Aid, Cooking and Fishing books, and where the Artisan quests are.")
     toggle(p, "Hide the game's flight icons", "hideBlizzFlights", "Only if you see two icons on one flight master.")
     p:Buttons({ { "Reset map size and place", function() ns.db.mapPos = nil; ns.SetScale(1); ns.Say("map size reset. Close and reopen the map and the game puts it back in its usual place.") end, "Close and reopen the map afterwards." } })
-    p:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT licence). Rares and treasures come from AllTheThings (MIT licence). Everything that draws it is Forge Atlas's own.")
+    p:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT licence). Rares, treasures and trainers come from AllTheThings (MIT licence). Everything that draws it is Forge Atlas's own.")
     p:Note("Version " .. ns.VERSION .. ". Commands: /fatlas, /fatlas find scarlet, /fatlas status")
   end })
 U.AddPage({ app = "atlas", key = "mapquests", cat = "map", tab = "Quests on the map", glyph = "quest", order = 2,
@@ -107,7 +109,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", rares = "rares", treasures = "treasures", gather = "gather", markers = "markersOn", fade = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
+local WORDS = { books = "books", trainers = "trainers", alltrainers = "trainersAll", rares = "rares", treasures = "treasures", gather = "gather", markers = "markersOn", fade = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")
@@ -171,6 +173,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  /fatlas find scarlet   jump to a zone, dungeon or flight master        /fatlas mark 45.2 61.8 Name   drop a marker        /fatlas handin   arrow to the nearest finished quest")
     print("  /fatlas tracked   only the quests you're tracking on the map, on or off")
     print("  /fatlas spread   overlapping quest icons slide apart, on or off")
+    print("  /fatlas trainers | alltrainers   profession trainers, and whether for every profession or just yours")
     print("  /fatlas crossings   how many ways between zones are exact, built in or still a guess")
     print("  /fatlas crossings builtin | mine   put your hand-placed arrows aside and use the built-in ones, or bring yours back")
     print("  /fatlas log   the Forge quest log beside the map on or off")
