@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.22.0] - 2026-12-29
+### Added
+- Icon and text size (#17): Small, Standard, Large and Extra large, for every icon Forge Atlas puts on the map and the names under them. Settings > World map > Look, or `/fatlas icons small | standard | large | extra`. The game's own icons, quests included, stay as they are.
+### Changed
+- Names on the map no longer run into each other or under an icon, at any size. One with no room under its icon goes above or beside it, or waits until you zoom in; dungeons come first, then ways to the next zone.
+
 ## [1.21.0] - 2026-12-29
 ### Added
 - `ForgeUI.Get("atlas").NextTrainer(line, rank)` and `.GuideToTrainer(line, rank)`: the nearest person who raises a profession to a rank (1 to 4) for your faction, and the arrow to them. Same continent first; zones far above your level last. Past 150 in First Aid, Cooking and Fishing it's the book or quest. For Artisan Enchanting it's Uldaman's entrance, as Annora stands inside. Forge UI's Professions window uses it.

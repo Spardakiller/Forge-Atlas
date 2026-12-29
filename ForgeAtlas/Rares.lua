@@ -43,7 +43,7 @@ local function showDots(p)
   if not (canvas and layer) or #spots < 4 then return end
   local cs = canvas:GetScale()
   if not cs or cs <= 0 then cs = 1 end
-  cs = cs * (ns.WindowScale and ns.WindowScale() or 1)
+  cs = cs * (ns.WindowScale and ns.WindowScale() or 1) / ns.IconScale()
   local w, h, c = canvas:GetWidth(), canvas:GetHeight(), p.tone
   for i = 1, #spots, 2 do
     local x, y = spots[i] / 100 * w, spots[i + 1] / 100 * h
@@ -150,9 +150,10 @@ function ns.FitRareNames(w, h, cs)
   if #shown == 0 then return end
   for _, p in ipairs(shown) do p.label:SetText(""); p.sub:SetText("") end
   local taken = ns.PinBoxes(w, h, cs)
+  cs = cs / ns.IconScale()
   for i = #shown, 1, -1 do                            -- rares before treasures
     local p = shown[i]
-    local tall = (p.level and 26 or 13) / cs
+    local tall = (p.level and 2 or 1) * ns.NameLine() / cs
     local x, y, hw, hh = p.x * w, p.y * h + p:GetHeight() / 2 / cs + tall / 2, p.nameW / 2 / cs, tall / 2
     local free = x - hw > 0 and x + hw < w and y + hh < h
     for _, b in ipairs(taken) do

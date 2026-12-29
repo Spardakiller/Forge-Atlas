@@ -62,6 +62,7 @@ local DEFAULTS = {
   questRings = true,    -- a ring in that colour round each quest icon
   questCard = true,     -- the Forge quest popup
   questCompass = true,  -- right-click a quest icon: the arrow points to it
+  iconSize = 1,         -- the icons on the map and their names (0.8 small, 1.3 large, 1.6 extra large)
   arrowSize = 1,        -- the on-screen arrow's size
   corpseArrow = true,   -- when you die, the arrow points to your corpse
   questLog = true,      -- the quest log beside the map in the quest tracker's look
@@ -69,7 +70,7 @@ local DEFAULTS = {
   questLine = 0.07,     -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "terrain", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "trainers", "trainersAll", "rares", "treasures", "gather", "gatherAll", "scale", "hideBlizzFlights", "questTracked", "questSpread", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize", "arrowSize" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "terrain", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "trainers", "trainersAll", "rares", "treasures", "gather", "gatherAll", "scale", "hideBlizzFlights", "questTracked", "questSpread", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize", "arrowSize", "iconSize" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}

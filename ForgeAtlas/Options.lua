@@ -55,6 +55,7 @@ U.AddPage({ app = "atlas", key = "atlas", cat = "map", tab = "World map", glyph 
     toggle(p, "Forge frame round the map", "skin", nil, { reload = true })
     local g, s = function() return ns.db.scale or 1 end, function(v) ns.SetScale(v) end
     p:Slider("Map size", 0.5, 2, 0.05, g, s, "Or drag the corner of the map. The full-screen map keeps the game's own size.", { show = pct })
+    g, s = pick("iconSize", 1); p:Choice("Icons and names", { { 0.8, "Small" }, { 1, "Standard" }, { 1.3, "Large" }, { 1.6, "Extra large" } }, g, s, "Dungeons, flight masters, trainers, rares and every other icon Forge puts on the map. A name with no room waits until you zoom in.", { words = "text size bigger smaller pins labels" })
     g, s = pick("cardCorner"); p:Choice("Zone card sits", { { "BOTTOMLEFT", "Bottom left" }, { "BOTTOMRIGHT", "Bottom right" }, { "TOPLEFT", "Top left" }, { "TOPRIGHT", "Top right" } }, g, s)
     toggle(p, "Card beside the map when there's room", "cardBeside", "So it covers none of it.")
     p:Extras()
@@ -122,6 +123,10 @@ SlashCmdList.FORGEATLAS = function(msg)
     local pct = tonumber((msg or ""):match("(%d+)"))
     if pct then ns.SetScale(pct / 100) end
     ns.Say("map size " .. math.floor((ns.db.scale or 1) * 100 + 0.5) .. "%  (/fatlas size 50 to 200)")
+  elseif cmd == "icons" then
+    local v = ({ small = 0.8, standard = 1, normal = 1, large = 1.3, big = 1.3, extra = 1.6 })[(msg or ""):lower():match("^%S+%s+(%a+)") or ""]
+    if v then ns.Set("iconSize", v) end
+    ns.Say("map icons at " .. pct(ns.IconScale()) .. "  (/fatlas icons small | standard | large | extra)")
   elseif cmd == "status" then
     -- what Forge Atlas can see right now: for reporting a problem
     ns.Say("version " .. ns.VERSION)
@@ -179,6 +184,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  /fatlas log   the Forge quest log beside the map on or off")
     print("  /fatlas questarrow | corpse   right-click quest arrow and the corpse arrow on or off")
     print("  /fatlas size 120   the map's size, 50 to 200 (per cent)")
+    print("  /fatlas icons large   the size of the map's icons and names: small, standard, large or extra")
     print("  /fatlas nearest   arrow to the nearest flight master        /fatlas arrow   put the arrow away        /fatlas clear   clear the flight plan")
     print("  /fatlas forget   re-learn your flight masters        /fatlas whatsnew        /fatlas version")
   end

@@ -3,6 +3,10 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.22.0", items = {
+    { tag = "NEW", title = "Bigger or smaller map icons", text = "Pick Small, Standard, Large or Extra large for the icons Forge puts on the map and the names under them. It's in the settings under World map, or type /fatlas icons large. Small shrinks the icons only, so names stay easy to read." },
+    { tag = "IMPROVED", title = "Names you can read", text = "Names on the map no longer run into each other. One with no room under its icon goes above or beside it, or waits until you zoom in." },
+  } },
   { version = "1.21.0", items = {
     { tag = "NEW", title = "Knows who teaches your next rank", text = "With Forge UI, its Professions window can send the arrow to the nearest trainer who takes your profession up a rank, or to the person with the book or quest for First Aid, Cooking and Fishing." },
   } },

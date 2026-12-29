@@ -155,6 +155,7 @@ function ns.DrawTrainers(mapID, kind)
   local list = ns.TRAINERS and ns.TRAINERS[mapID]
   if not (list and kind == 3 and ns.db.trainers and ns.AddPin) then return end
   local have, any = mine()
+  local k = ns.IconScale(); TOGETHER, CLEAR = 1.6 * k, 2.9 * k      -- bigger icons need more room
   local groups = {}
   for _, t in ipairs(list) do
     if ns.TrainerForMe(t) and (have[t[1]] or not any or ns.db.trainersAll) then

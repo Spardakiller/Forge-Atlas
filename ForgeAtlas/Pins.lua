@@ -148,6 +148,17 @@ local function newPin()
   p:SetScript("OnEnter", pinEnter); p:SetScript("OnLeave", pinLeave); p:SetScript("OnMouseUp", pinClick)
   return p
 end
+-- the size picked in the settings (#17). Bigger grows the names with the icons; smaller shrinks only
+-- the icons, because names any smaller than usual are hard to read.
+function ns.IconScale() return math.max(0.6, math.min(2, tonumber(ns.db and ns.db.iconSize) or 1)) end
+local function nameSize() return 1 / math.min(1, ns.IconScale()) end
+function ns.NameLine() return 13 * nameSize() end                  -- a line of a name, in an icon's own units
+local function fitFont(p)
+  local n = nameSize()
+  if p.fontAt == n then return end
+  p.fontAt = n
+  p.label:SetFontObject(U.FontObj(12 * n, "OUTLINE")); p.sub:SetFontObject(U.FontObj(11 * n, "OUTLINE"))
+end
 local function takePin(x, y)
   used = used + 1
   local p = pins[used]
@@ -155,7 +166,7 @@ local function takePin(x, y)
   p.x, p.y, p.enter, p.leave, p.node, p.click, p.hover, p.target, p.book = x, y, nil, nil, nil, nil, nil, nil, nil
   p.label:SetText(""); p.sub:SetText(""); p:SetAlpha(1); p.marker = nil; p.exit = nil; p.rare = nil; p.trainers = nil
   if p.icon.SetRotation then p.icon:SetRotation(0) end
-  p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
+  fitFont(p); p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1); p.label:Show(); p.sub:Show(); p.box = nil
   p:Show()
   return p
 end
@@ -186,10 +197,49 @@ end
 -- each icon is scaled by the opposite amount, and its spot worked out in its own units
 -- one icon at its spot. An icon you're pointing at is drawn a quarter larger.
 local function place(p, cs, w, h)
-  local k = (p.hover and 1.25 or 1) / cs
+  local k = (p.hover and 1.25 or 1) * ns.IconScale() / cs
   p:SetScale(k)
   p:ClearAllPoints()
   p:SetPoint("CENTER", layer, "TOPLEFT", p.x * w / k, -p.y * h / k)
+end
+-- Names never run into each other or under an icon. One with no room under its icon goes above
+-- or beside it, or waits until you zoom in (its tooltip still has it): dungeons first, then ways out, then the rest.
+local SEATS = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }                  -- under, above, right, left
+local function rank(p) return p.list and 1 or p.exit and 2 or 3 end
+local function fitNames(w, h, cs)
+  local c, line, named = cs / ns.IconScale(), ns.NameLine(), {}
+  for i = 1, used do
+    local p = pins[i]
+    if not p.rare and p:IsShown() and (p.label:GetText() or "") ~= "" then named[#named + 1] = p; p.n = i end
+  end
+  table.sort(named, function(a, b) local x, y = rank(a), rank(b); if x ~= y then return x < y end return a.n < b.n end)
+  local taken = {}
+  for i = 1, used do local p = pins[i]; if p:IsShown() then taken[#taken + 1] = { p.x * w, p.y * h, p:GetWidth() / 2 / c, p:GetWidth() / 2 / c, p } end end
+  for _, p in ipairs(named) do
+    local two = (p.sub:GetText() or "") ~= ""
+    local hw, hh = math.max(p.label:GetStringWidth(), two and p.sub:GetStringWidth() or 0) / 2 / c, (two and 2 or 1) * line / 2 / c
+    local half = p:GetHeight() / 2 / c
+    local function free(x, y)
+      if y - hh < 0 or y + hh > h or x - hw < 0 or x + hw > w then return false end
+      for _, b in ipairs(taken) do
+        if b[5] ~= p and math.abs(x - b[1]) < hw + b[3] and math.abs(y - b[2]) < hh + b[4] then return false end
+      end
+      return true
+    end
+    p.box = nil
+    for i, s in ipairs(SEATS) do
+      local dx, dy = s[1] * (half + hw + 3 / c), s[2] * (half + hh)
+      local x, y = p.x * w + dx, p.y * h + dy
+      if free(x, y) then
+        p.box = { x, y, hw, hh, p.label:GetText() }; taken[#taken + 1] = p.box
+        p.label:ClearAllPoints()
+        if i == 1 then p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
+        else p.label:SetPoint("CENTER", p, "CENTER", dx * c, -dy * c + (two and line / 2 or 0)) end
+        break
+      end
+    end
+    p.label:SetShown(p.box ~= nil); p.sub:SetShown(p.box ~= nil)
+  end
 end
 function ns.LayoutPins()
   local canvas = ns.Canvas()
@@ -199,6 +249,7 @@ function ns.LayoutPins()
   cs = cs * (ns.WindowScale and ns.WindowScale() or 1)   -- zoom, and how far the window itself is enlarged
   local w, h = canvas:GetWidth(), canvas:GetHeight()
   for i = 1, used do place(pins[i], cs, w, h) end
+  fitNames(w, h, cs)
   if ns.FitRareNames then ns.FitRareNames(w, h, cs) end
   for _, set in ipairs(lineSets) do
     for i = 1, set.used do set.lines[i]:SetThickness(set.lines[i].px / cs) end
@@ -208,17 +259,14 @@ end
 -- { across, down, half the width, half the height, name }, in the map's own units
 function ns.PinBoxes(w, h, cs)
   local out = {}
+  cs = cs / ns.IconScale()
   for i = 1, used do
     local p = pins[i]
     if p:IsShown() then
       local x, y, half = p.x * w, p.y * h, p:GetWidth() / 2 / cs
       out[#out + 1] = { x, y, half, half }
       local text = p.label:GetText()
-      if text and text ~= "" then
-        local lines = (p.sub:GetText() or "") ~= "" and 2 or 1
-        local tall = lines * 13 / cs
-        out[#out + 1] = { x, y + half + tall / 2, p.label:GetStringWidth() / 2 / cs, tall / 2, text }
-      end
+      if text and text ~= "" and p.box then out[#out + 1] = p.box end
     end
   end
   return out
