@@ -19,7 +19,7 @@ local function build()
   page:Toggle("Real ground on zone maps", get("terrain"), set("terrain"), "Draws each zone from the sharp ground pictures the game uses for its minimap, in place of the painted map. Cities and continents keep the painted map.")
   page:Toggle("Coordinates bar", get("coords"), set("coords"), "Your position, the cursor's, the zone's levels and flight masters learned.")
   page:Toggle("Fishing levels", get("fishing"), set("fishing"), "The skill to fish in the zone, and the skill at which nothing gets away. Coloured for your own fishing.")
-  page:Toggle("Highlights for your level", get("levelGlow"), set("levelGlow"), "A glow on zones that suit your level on continent maps; dungeons outside your level are faded.")
+  page:Toggle("Fade dungeons outside your level", get("levelGlow"), set("levelGlow"), "Dungeons and raids too low or too high for you are fainter on the map.")
   page:Toggle("Profession books and quests", get("books"), set("books"), "Where to buy the Expert First Aid, Cooking and Fishing books, and where to take the Artisan quests.")
   page:Toggle("Herbs and ores on the zone card", get("gather"), set("gather"), "For the gathering professions this character has, with the skill each needs. Red while your skill is too low.")
   page:Toggle("Show herbs and ores for professions I don't have", get("gatherAll"), set("gatherAll"))
@@ -91,7 +91,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", fade = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")
@@ -106,15 +106,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     ns.Say("map size " .. math.floor((ns.db.scale or 1) * 100 + 0.5) .. "%  (/fatlas size 50 to 200)")
   elseif cmd == "status" then
     -- what Forge Atlas can see right now: for reporting a problem
-    local z = ns.ZoneReport and ns.ZoneReport()
-    ns.Say("version " .. ns.VERSION .. ", level highlights " .. (ns.db.levelGlow and "on" or "off"))
-    if not z then
-      print("  No continent map looked at yet this session: open Eastern Kingdoms or Kalimdor on the map (zones only glow there), then type /fatlas status again.")
-    else
-      print("  last continent map " .. tostring(z.map) .. ": your level " .. tostring(z.level) .. ", zones listed " .. tostring(z.zones)
-        .. ", suit your level " .. tostring(z.suit) .. ", outlines " .. tostring(z.outlines) .. ", soft glows " .. tostring(z.soft))
-      print("  outline sample (file / atlas): " .. tostring(z.sample) .. (z.why and ("; note: " .. z.why) or ""))
-    end
+    ns.Say("version " .. ns.VERSION)
     print("  map size " .. tostring(ns.db.scale) .. ", window scale now " .. tostring(WorldMapFrame and WorldMapFrame:GetScale()) .. ", Offhand: " .. ((ns.offhandScale and ns.offhandScale()) and "sizes the map (Forge Atlas hands it your size)" or "not running"))
     if ns.QuestLogReport then print("  quest log: " .. tostring(ns.QuestLogReport().state)) end
     if ns.QuestPageReport then print("  quest page: " .. tostring(ns.QuestPageReport().state)) end

@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.16.1", items = {
+    { tag = "IMPROVED", title = "No more zone glow", text = "The glow on zones that suit your level never showed up properly, so it's gone. Dungeons outside your level are still faded; there's a switch for that in the settings." },
+  } },
   { version = "1.16.0", items = {
     { tag = "NEW", title = "The Layers panel", text = "Click Layers on the map for a clean new panel. Tiles light up for each kind of icon, and switches cover the rest. It stays open while you try things, and the map changes behind it. Click anywhere else to close it." },
     { tag = "NEW", title = "Real ground in every zone", text = "See every zone as it really looks: the sharp ground pictures the minimap uses, in place of the painted map. It's off until you turn it on under Layers. Cities and continents keep the painted map." },

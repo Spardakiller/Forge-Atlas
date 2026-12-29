@@ -418,7 +418,6 @@ function ns.RebuildPins()
   -- own map isn't part of the outdoor world
   local kind = info and info.mapType
   if not (kind == 2 or kind == 3) then
-    if ns.DrawZones then pcall(ns.DrawZones, mapID, kind) end
     if ns.DrawPlan then pcall(ns.DrawPlan) end
     return
   end
@@ -519,7 +518,6 @@ function ns.RebuildPins()
   if ns.DrawExits then pcall(ns.DrawExits, mapID, kind) end       -- ways to the next zone (Exits.lua)
   if ns.DrawMarkers then pcall(ns.DrawMarkers, mapID, kind) end   -- your own markers (Markers.lua)
   ns.LayoutPins()
-  if ns.DrawZones then pcall(ns.DrawZones, mapID, kind) end       -- zones that suit your level (Zones.lua)
   if ns.DrawPlan then pcall(ns.DrawPlan) end                      -- the planned flight (Plan.lua)
 end
 function ns.Layer() return ensureLayer() end

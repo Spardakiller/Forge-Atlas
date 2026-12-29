@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.16.1] - 2026-12-29
+- Taken out: the glow on zones that suit your level (#1), with its switch in the Layers panel and its lines in `/fatlas status`. Dungeons outside your level are still faded; that switch is now called "Fade dungeons outside your level" and keeps your choice. `/fatlas glow` is now `/fatlas fade`.
+
 ## [1.16.0] - 2026-12-29
 - The Layers menu is now a panel (#27): icons as tiles, switches for the map and quests, and shortcuts to the nearest hand-in and the settings. It stays open while you switch, explains what you point at, fits a small map, and closes on Escape or a click elsewhere. In combat Escape closes the map with it. The tint, modern icons, rings, quest popup and quest log look are on the settings page only. New files `Layers.lua` and `Media/LayerGlyphs.tga`.
 - Real ground in every zone (#15), still off by default. Cities and continents keep the painted map. `Data/Terrain.lua` is now written by `tools/make_terrain.py` out of TerrainWorldMap (MIT). Open sea the game has no picture of is filled in dark.

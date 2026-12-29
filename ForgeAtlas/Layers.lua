@@ -28,7 +28,6 @@ local ICONS = {
 local MAP = {
   { "reveal", "Unexplored areas", "Draws the places you haven't been yet." },
   { "terrain", "Real ground", "The sharp ground pictures from the game's minimap, on zone maps." },
-  { "levelGlow", "Level highlights", "On a continent, a glow on the zones that suit your level." },
   { "card", "Zone card", "Levels, dungeons, flights and boats for the zone you point at." },
   { "fishing", "Fishing levels", "The fishing skill each zone needs, in the bar below." },
 }
@@ -179,7 +178,7 @@ local function build()
     tile(d, PAD + ((i - 1) % 3) * (tw + GAP), TOP + 20 + math.floor((i - 1) / 3) * (th + GAP), tw, th)
   end
   heading("The map", right, TOP, rw)
-  for i, d in ipairs(MAP) do switch(d, right, TOP + 17 + (i - 1) * 28, rw) end
+  for i, d in ipairs(MAP) do switch(d, right, TOP + 19 + (i - 1) * 32, rw) end
   local qy = TOP + 20 + 2 * th + GAP + 16
   heading("Quests", PAD, qy, W - 2 * PAD)
   choice("questTracked", PAD, qy + 21, LEFT, { "All quests", "Every quest in your log." }, { "Tracked only", "Only the quests you've ticked in the quest log." })

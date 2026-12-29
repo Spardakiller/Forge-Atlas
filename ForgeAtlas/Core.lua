@@ -8,7 +8,6 @@
 --                you point at, in a corner of the map
 --   Plan.lua     the flight planner (click two flight masters) and the arrow that points the way
 --   Markers.lua  your own markers (Alt + click the map), which the arrow can lead you to
---   Zones.lua    a glow on the zones that suit your level
 --   Quests.lua   quest areas as outlines in difficulty colours, rings on quest icons, the quest popup
 --   QuestLog.lua the quest log beside the map, drawn like the Forge UI quest tracker
 --   QuestPage.lua the page for one quest, in the same look
@@ -42,7 +41,7 @@ local DEFAULTS = {
   dungeons = true,      -- dungeon and raid entrances
   transports = true,    -- boats and zeppelins
   fishing = true,       -- each zone's fishing level in the bar
-  levelGlow = true,     -- a glow on zones that suit your level; dungeons outside it faded
+  levelGlow = true,     -- dungeons outside your level are faded
   markersOn = true,     -- your own markers (Alt + click the map)
   books = true,         -- where to buy the Expert books and take the Artisan quests (First Aid, Cooking, Fishing)
   gather = true,        -- herbs and ores on the zone card, for the gathering professions you have
