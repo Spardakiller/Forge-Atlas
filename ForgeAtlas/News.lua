@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.21.0", items = {
+    { tag = "NEW", title = "Knows who teaches your next rank", text = "With Forge UI, its Professions window can send the arrow to the nearest trainer who takes your profession up a rank, or to the person with the book or quest for First Aid, Cooking and Fishing." },
+  } },
   { version = "1.20.0", items = {
     { tag = "NEW", title = "Profession trainers on the map", text = "City and zone maps show who can teach your professions. Point at an icon for names and titles; click it and the arrow leads you there. Click the arrow to target the trainer. No profession yet? You see them all. For every profession at any time, right-click the Professions tile under Layers." },
     { tag = "NEW", title = "Search for a trainer", text = "Type \"tailoring trainer\" in the map's search, or a trainer's name. The nearest come first. Who stands where comes from AllTheThings, with thanks." },

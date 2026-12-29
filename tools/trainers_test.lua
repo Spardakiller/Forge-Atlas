@@ -17,7 +17,7 @@ local ns={U=ForgeUI,ADDON="ForgeAtlas",IsSecret=function() return false end,XY=f
  Look=function(t,a,f) t:SetTexCoord(0,1,0,1) t:SetTexture(f) end,Gem=function() return 1,1,1 end,RangeRGB=function() return 1,.8,.2 end,ToMap=function() end,MapToMap=function() end,
  Skill=function(l) return known[l] end,WhereAmI=function() return 0,-1455*2000-500,-750 end}
 local D=HERE.."../ForgeAtlas/"
-for _,f in ipairs{"Data/Trainers.lua","Pins.lua","Trainers.lua","Search.lua"} do assert(loadfile(D..f))("ForgeAtlas",ns) end
+for _,f in ipairs{"Data/Trainers.lua","Data/Books.lua","Pins.lua","Trainers.lua","Search.lua"} do assert(loadfile(D..f))("ForgeAtlas",ns) end
 ns.GuideTo=function(t) got=t end
 local bad=0 local function ok(l,c) if not c then bad=bad+1 end print(c and "ok" or "FAIL",l) end
 local function pins() ns.RebuildPins() local o={} for _,c in ipairs{ForgeAtlasLayer:GetChildren()} do if c:IsShown() and c.trainers then o[#o+1]=c end end return o end
@@ -41,6 +41,19 @@ mapid=1415 ok("not on continents",#pins()==0)
 local r=ns.Find("tailoring trainer") ok("search by profession, nearest first",#r>0 and r[1].map==1455 and r[1].kind:find("Tailoring"))
 r=ns.Find("cooking trainer storm") ok("search with a city",#r==1 and r[1].name=="Stephen Ryback")
 r=ns.Find("ryback") ok("search by name",r[1] and r[1].name=="Stephen Ryback" and #r==1)
+-- who teaches the next rank (1.21.0)
+local LV=25 UnitLevel=function() return LV end ns.LEVELS={[2482]={50,60},[1453]=nil}
+local n=ns.NextTrainer(197,3) ok("Expert Tailoring: someone who teaches it, your side",n and n.kind=="trainer" and (n.name=="Georgio Bolero" or n.name=="Lawrence Schneider" or n.name=="Charles Worth" or n.name=="Melanori"))
+local bySide=true for line in pairs({[171]=1,[164]=1,[333]=1,[202]=1,[182]=1,[165]=1,[186]=1,[393]=1,[197]=1,[185]=1,[129]=1,[356]=1}) do for r=1,4 do for _,s in ipairs{"Alliance","Horde"} do side=s
+  local a=ns.NextTrainer(line,r) if not a then bySide=false print("  nobody",line,r,s) end end end end side="Alliance"
+ok("every profession, rank and side has someone",bySide)
+ok("not the Journeyman's tutor for Expert",(function() for _,l in pairs(ns.TRAINERS) do for _,t in ipairs(l) do if t[3] and t[3]:find("^Journeyman Alch") and t[7]~="1" then return false end end end return true end)())
+n=ns.NextTrainer(129,3) ok("Expert First Aid is a book",n and n.kind=="book" and n.name=="Deneb Walker") side="Horde" n=ns.NextTrainer(129,4) ok("Artisan First Aid is a quest",n.kind=="quest" and n.name=="Doctor Gregory Victor") side="Alliance"
+n=ns.NextTrainer(202,4) ok("a zone far above you comes last",n.name=="Buzzek Bracketswing" and not n.danger)
+n=ns.GuideToTrainer(333,4) ok("Annora: the arrow to Uldaman's door",n.name=="Annora" and got.name=="Uldaman entrance" and not got.mob)
+n=ns.GuideToTrainer(197,3) ok("the arrow to a trainer, click to target",got.name==n.name and got.mob==n.name)
+local here=ns.WhereAmI ns.WhereAmI=function() end local m=ns.NextTrainer(197,3) ok("in a dungeon: from where you last were",m.name==n.name and m.yards==n.yards) ns.WhereAmI=function() return 1,0,0 end
+m=ns.NextTrainer(197,3) ok("another continent is said",m.away and not m.yards) ns.WhereAmI=here
 known={} for id in pairs(ns.TRAINERS) do mapid=id for _,s in ipairs{"Alliance","Horde"} do side=s pins() end end
 ok("no errors",#WOW.errors==0) if WOW.errors[1] then print(WOW.errors[1]) end
 if bad>0 then os.exit(1) end

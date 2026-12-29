@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.21.0] - 2026-12-29
+### Added
+- `ForgeUI.Get("atlas").NextTrainer(line, rank)` and `.GuideToTrainer(line, rank)`: the nearest person who raises a profession to a rank (1 to 4) for your faction, and the arrow to them. Same continent first; zones far above your level last. Past 150 in First Aid, Cooking and Fishing it's the book or quest. For Artisan Enchanting it's Uldaman's entrance, as Annora stands inside. Forge UI's Professions window uses it.
+### Data
+- `Data/Trainers.lua` now says which ranks each trainer teaches (AllTheThings' lists, which agree with Warcraft Tavern's and wow-professions.com's Forever pages). A title is one step ahead: an "Artisan Tailor" trains you to Expert.
+
 ## [1.20.0] - 2026-12-29
 ### Added
 - Profession trainers on zone and city maps (#29): your own faction's, for the professions you have (all of them while you have none, or with "for every profession"). Trainers of one profession who stand together share an icon. Click for the arrow; click the arrow to target the trainer.
