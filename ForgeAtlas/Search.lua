@@ -32,6 +32,13 @@ local function build()
       index[#index + 1] = { name = n[1], kind = "Flight master", cont = n[2], wx = n[3], wy = n[4] }
     end
   end
+  for kind, zones in pairs({ Rare = ns.RARES or {}, Treasure = ns.TREASURES or {} }) do
+    for map, list in pairs(zones) do
+      for _, e in ipairs(list) do
+        if ns.RareForMe(e) then index[#index + 1] = { name = e[2], kind = kind, map = map, x = e[3][1] / 100, y = e[3][2] / 100, rare = e } end
+      end
+    end
+  end
   table.sort(index, function(a, b) return a.name < b.name end)
 end
 -- the best matches: names that start with what you typed first, then names that contain it
@@ -56,7 +63,9 @@ function ns.GoTo(e)
   if not (e and WorldMapFrame) then return end
   if not WorldMapFrame:IsShown() and ns.ToggleMap then ns.ToggleMap() end
   local map, cont, wx, wy = e.map, e.cont, e.wx, e.wy
-  if e.x and e.map then                                   -- given as a spot on its zone's own map
+  local near = e.rare and ns.RareTarget(e.rare, e.map)    -- a rare or treasure: its spot nearest you
+  if near then cont, wx, wy = near.cont, near.x, near.y
+  elseif e.x and e.map then                                   -- given as a spot on its zone's own map
     local ok, c, v = pcall(C_Map.GetWorldPosFromMapPos, e.map, CreateVector2D(e.x, e.y))
     local a, b = ns.XY(ok and v or nil)
     if a and c and not ns.IsSecret(c) then cont, wx, wy = c, a, b else cont = nil end
@@ -96,7 +105,7 @@ local function fill()
   local typed = (box.edit:GetText() or "") ~= ""
   box.hint:SetShown(not typed)
   box.none:SetShown(typed and shown == 0)
-  box.none:SetText("Nothing found. Try part of a zone, dungeon or flight master's name.")
+  box.none:SetText("Nothing found. Try part of a zone, dungeon, flight master or rare's name.")
   box:SetHeight(46 + (shown > 0 and shown * ROW_H + 6 or (typed and 44 or 0)))
 end
 local function close() if box then box:Hide() end end

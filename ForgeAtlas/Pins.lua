@@ -153,7 +153,7 @@ local function takePin(x, y)
   local p = pins[used]
   if not p then p = newPin(); pins[used] = p end
   p.x, p.y, p.enter, p.leave, p.node, p.click, p.hover, p.target, p.book = x, y, nil, nil, nil, nil, nil, nil, nil
-  p.label:SetText(""); p.sub:SetText(""); p:SetAlpha(1); p.marker = nil; p.exit = nil
+  p.label:SetText(""); p.sub:SetText(""); p:SetAlpha(1); p.marker = nil; p.exit = nil; p.rare = nil
   if p.icon.SetRotation then p.icon:SetRotation(0) end
   p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1)
   p:Show()
@@ -199,6 +199,7 @@ function ns.LayoutPins()
   cs = cs * (ns.WindowScale and ns.WindowScale() or 1)   -- zoom, and how far the window itself is enlarged
   local w, h = canvas:GetWidth(), canvas:GetHeight()
   for i = 1, used do place(pins[i], cs, w, h) end
+  if ns.FitRareNames then ns.FitRareNames(w, h, cs) end
   for _, set in ipairs(lineSets) do
     for i = 1, set.used do set.lines[i]:SetThickness(set.lines[i].px / cs) end
   end
@@ -414,6 +415,7 @@ function ns.RebuildPins()
   if not ensureLayer() then return end
   local mapID = ns.MapID()
   local info = mapID and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+  if ns.DrawRares then ns.DrawRares() end                         -- (last map's forgotten)
   -- only on continent and zone maps: the whole-world map is too small for them, and a dungeon's
   -- own map isn't part of the outdoor world
   local kind = info and info.mapType
@@ -425,6 +427,7 @@ function ns.RebuildPins()
   localNames()
   local zoneMap = kind == 3
   local plain = not zoneMap
+  if ns.DrawRares then pcall(ns.DrawRares, mapID, kind) end       -- rares and treasures, under everything else (Rares.lua)
 
   if db.flights and side then
     for id, n in pairs(F.nodes) do

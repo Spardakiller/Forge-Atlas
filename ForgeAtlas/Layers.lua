@@ -9,8 +9,8 @@ local U = ns.U
 
 local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
 local SERIF = (U.media or "Interface\\AddOns\\ForgeLibrary\\Media\\") .. "Cardo-Bold.ttf"
-local W, H, PAD, GAP = 560, 330, 22, 8
-local LEFT = 278                                      -- the left column's width
+local W, H, PAD, GAP = 616, 330, 22, 8
+local LEFT = 334                                      -- the left column's width
 local TOP = 78                                        -- where the two columns start
 local MUTED = U.MUTED or { 0.74, 0.71, 0.66 }
 local TEXT = { 0.96, 0.94, 0.90 }
@@ -23,6 +23,8 @@ local ICONS = {
   { "transports", "Boats", 3, "Boats and zeppelins, and where they go." },
   { "exits", "Zone exits", 4, "An arrow at each way into the next zone." },
   { "books", "Professions", 5, "Where to buy profession books and take the Artisan quests." },
+  { "rares", "Rares", 7, "Rare monsters. Point at one for its drops and every known spot." },
+  { "treasures", "Treasures", 8, "Chests, books and other finds with a known spot." },
   { "markersOn", "My markers", 6, "Your own markers. Alt + click the map to drop one." },
 }
 local MAP = {
@@ -173,9 +175,9 @@ local function build()
 
   local right, rw = PAD + LEFT + 24, W - 2 * PAD - LEFT - 24
   heading("Icons", PAD, TOP, LEFT)
-  local tw, th = (LEFT - 2 * GAP) / 3, 58
+  local tw, th = (LEFT - 3 * GAP) / 4, 58
   for i, d in ipairs(ICONS) do
-    tile(d, PAD + ((i - 1) % 3) * (tw + GAP), TOP + 20 + math.floor((i - 1) / 3) * (th + GAP), tw, th)
+    tile(d, PAD + ((i - 1) % 4) * (tw + GAP), TOP + 20 + math.floor((i - 1) / 4) * (th + GAP), tw, th)
   end
   heading("The map", right, TOP, rw)
   for i, d in ipairs(MAP) do switch(d, right, TOP + 19 + (i - 1) * 32, rw) end

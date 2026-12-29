@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Paints ForgeAtlas/Media/LayerGlyphs.tga: the Layers panel's own icons, white on clear (tinted in
-the game), eight cells of 64 px: flight, dungeon, boat, way out, profession, marker."""
+the game), eight cells of 64 px: flight, dungeon, boat, way out, profession, marker, rare, treasure (the last two
+are also the map's own icons for them)."""
 import math, os
 from PIL import Image, ImageDraw
 S = 8                                   # painted at 8x, then shrunk
@@ -42,8 +43,22 @@ def marker(d, P):
     arc = [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in [a0 - i * (math.pi + 2 * a0) / 60 for i in range(61)]]
     d.polygon(P(*arc, (50, 94)), fill=W)
     d.ellipse(P((39, 27), (61, 49)), fill=C)
+def rare(d, P):                         # a skull
+    d.ellipse(P((13, 8), (87, 72)), fill=W)
+    d.rounded_rectangle([v * N / 100 for v in (30, 56, 70, 92)], radius=6 * N / 100, fill=W)
+    for m in (-1, 1):
+        d.ellipse(P((50 + m * 18 - 11, 34), (50 + m * 18 + 11, 57)), fill=C)
+        d.rectangle(P((50 + m * 7 - 2, 78), (50 + m * 7 + 2, 93)), fill=C)
+    d.polygon(P((50, 56), (56, 68), (44, 68)), fill=C)
+def treasure(d, P):                     # a chest: domed lid, band and lock
+    d.polygon(P((10, 45), *curve((10, 45), (11, 18), (32, 18)), *curve((68, 18), (89, 18), (90, 45)), (90, 45)), fill=W)
+    d.polygon(P((10, 52), (90, 52), (90, 84), (10, 84)), fill=W)
+    for x in (26, 74): d.rectangle(P((x - 2.2, 16), (x + 2.2, 86)), fill=C)
+    d.rounded_rectangle([v * N / 100 for v in (38, 38, 62, 68)], radius=4 * N / 100, fill=C)
+    d.rounded_rectangle([v * N / 100 for v in (42, 42, 58, 64)], radius=3 * N / 100, fill=W)
+    d.ellipse(P((47, 48), (53, 54)), fill=C); d.rectangle(P((48.6, 52), (51.4, 60)), fill=C)
 sheet = Image.new("L", (512, 64), 0)
-for i, fn in enumerate((flight, dungeon, boat, way, book, marker)):
+for i, fn in enumerate((flight, dungeon, boat, way, book, marker, rare, treasure)):
     sheet.paste(cell(fn).resize((56, 56), Image.LANCZOS), (i * 64 + 4, 4))
 out = Image.merge("RGBA", (Image.new("L", sheet.size, 255),) * 3 + (sheet,))
 out.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ForgeAtlas", "Media", "LayerGlyphs.tga"))

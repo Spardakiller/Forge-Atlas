@@ -2,11 +2,11 @@
 ## Title: |cffffd36bForge Atlas|r
 ## Notes: The world map in the Forge style: every zone shown in full, explored or not, every flight master (learned and not), dungeon entrances with their levels, boats and zeppelins, and coordinates. Part of the Forge UI suite.
 ## Author: Spardakiller
-## Version: 1.16.1
+## Version: 1.17.0
 ## SavedVariables: ForgeAtlasDB
 ## Dependencies: ForgeLibrary
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
-## X-License: MIT. Map data from OpenMap, zone crossings from Waypoint Tracker and Mapzeroth, ground picture numbers from TerrainWorldMap (all MIT), see Licenses
+## X-License: MIT. Map data from OpenMap, zone crossings from Waypoint Tracker and Mapzeroth, ground picture numbers from TerrainWorldMap, rares and treasures from AllTheThings (all MIT), see Licenses
 
 Core.lua
 Data\Reveal.lua
@@ -19,10 +19,12 @@ Data\Gather.lua
 Data\Books.lua
 Data\Crossings.lua
 Data\Terrain.lua
+Data\Rares.lua
 Map.lua
 Terrain.lua
 Reveal.lua
 Pins.lua
+Rares.lua
 Plan.lua
 Exits.lua
 Markers.lua

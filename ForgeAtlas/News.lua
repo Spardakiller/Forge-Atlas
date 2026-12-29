@@ -3,6 +3,10 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.17.0", items = {
+    { tag = "NEW", title = "Rare monsters on the map", text = "Every zone's rares, each with a silver skull. Point at one for what it can drop and dots on every spot it's known at. Click it and the arrow leads to the spot nearest you. A rare's level shows once you've targeted it." },
+    { tag = "NEW", title = "Treasures too", text = "A gold chest marks chests, books and other finds with a known spot. Both have a tile in the Layers panel, and Search finds them by name. The spots come from AllTheThings, with thanks." },
+  } },
   { version = "1.16.1", items = {
     { tag = "IMPROVED", title = "No more zone glow", text = "The glow on zones that suit your level never showed up properly, so it's gone. Dungeons outside your level are still faded; there's a switch for that in the settings." },
   } },
@@ -140,6 +144,7 @@ local COMMANDS = {
   { "/fatlas", "Open the map" },
   { "/fatlas settings", "The settings page" },
   { "/fatlas reveal | flights | dungeons | boats", "Switch one on or off" },
+  { "/fatlas rares | treasures", "Rare monsters or treasures on zone maps, on or off" },
   { "/fatlas terrain", "The real ground on zone maps, on or off" },
   { "/fatlas tracked", "Only the quests you're tracking on the map, on or off" },
   { "/fatlas crossings", "How many ways between zones are exact, built in or a guess" },

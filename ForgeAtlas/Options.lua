@@ -35,6 +35,8 @@ local function build()
   page:Toggle("Flight masters", get("flights"), set("flights"), "Learned in colour, the rest grey. Point at one to see where it flies.")
   page:Toggle("Dungeon and raid entrances", get("dungeons"), set("dungeons"), "With each one's level range.")
   page:Toggle("Boats and zeppelins", get("transports"), set("transports"))
+  page:Toggle("Rare monsters", get("rares"), set("rares"), "A silver skull on zone maps for each rare monster. Point at it for what it can drop and dots on every spot it's known at; click it for the arrow. Its level shows once you've met it.")
+  page:Toggle("Treasures", get("treasures"), set("treasures"), "A gold chest for chests, books and other finds with a known spot. Click one for the arrow.")
   page:Toggle("Hide the game's own flight icons", get("hideBlizzFlights"), set("hideBlizzFlights"), "Only if you see two icons on one flight master.")
   page:Section("Quests")
   page:Toggle("Forge quest log", get("questLog"), set("questLog"), "The quest log beside the map looks like the Forge quest tracker: levels, XP and progress at a glance. The page that opens when you click a quest matches. Clicks and right-click menus are the game's own. Off: the game's look.")
@@ -69,7 +71,7 @@ local function build()
   page:Buttons({ { "Reset map size and place", function() ns.db.mapPos = nil; ns.SetScale(1); ns.Say("map size reset. Close and reopen the map and the game puts it back in its usual place.") end } })
   page:Buttons({ { "Forget and re-learn", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end } })
   page:Section("Credits")
-  page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT licence). Everything that draws it is Forge Atlas's own.")
+  page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT licence). Rares and treasures come from AllTheThings (MIT licence). Everything that draws it is Forge Atlas's own.")
   page:Finish()
 end
 function ns.RefreshOptions() if page and page.Refresh then pcall(page.Refresh, page) end end
@@ -91,7 +93,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", fade = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
+local WORDS = { books = "books", rares = "rares", treasures = "treasures", gather = "gather", markers = "markersOn", fade = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")

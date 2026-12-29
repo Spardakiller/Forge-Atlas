@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.17.0] - 2026-12-29
+- Rare monsters and treasures on zone maps (#19): 381 rares and 77 treasures, from AllTheThings' WoW: Forever database (MIT), written to `Data/Rares.lua` by `tools/make_rares.py`. One icon each, on the middle one of its known spots; pointing at it dots the rest and lists its drops. A click (either button) points the arrow at the spot nearest you. Names show only where they fit. The data has no levels, so a rare's level is noted when you target it or point at it. Things for the other faction are left out. Two tiles in the Layers panel, two switches in the settings, `/fatlas rares` and `/fatlas treasures`, and Search finds them. New files: restart the game fully.
+
 ## [1.16.1] - 2026-12-29
 - Taken out: the glow on zones that suit your level (#1), with its switch in the Layers panel and its lines in `/fatlas status`. Dungeons outside your level are still faded; that switch is now called "Fade dungeons outside your level" and keeps your choice. `/fatlas glow` is now `/fatlas fade`.
 
