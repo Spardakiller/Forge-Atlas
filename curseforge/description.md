@@ -40,4 +40,4 @@ Or open an issue on GitHub: [github.com/Spardakiller/Forge-Atlas/issues](https:/
 
 ## Credits
 
-Zone, flight, dungeon and fishing data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). Everything that draws it is Forge Atlas's own. Map art is Blizzard's.
+Zone, flight, dungeon and fishing data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT). Everything that draws it is Forge Atlas's own. Map art is Blizzard's.

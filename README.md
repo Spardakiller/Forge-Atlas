@@ -21,7 +21,7 @@ Copy the `ForgeAtlas` folder into `World of Warcraft\_forever_\Interface\AddOns\
 
 ## Credits
 
-Zone, flight, dungeon and fishing data comes from the [OpenMap](https://github.com/openmap-world/openmap) project (MIT licence, see `ForgeAtlas/Licenses/OpenMap-LICENSE.txt`). Most built-in zone crossings come from [Waypoint Tracker](https://github.com/sanjaygbhat/wowforever-waypoint-tracker) by sanjaygbhat, whose crossings come from [Mapzeroth](https://github.com/tr0tsky0/Mapzeroth) by tr0tsky0 (both MIT, licences in the same folder). Everything that draws it is Forge Atlas's own. Map art is Blizzard's and is not included.
+Zone, flight, dungeon and fishing data comes from the [OpenMap](https://github.com/openmap-world/openmap) project (MIT licence, see `ForgeAtlas/Licenses/OpenMap-LICENSE.txt`). Most built-in zone crossings come from [Waypoint Tracker](https://github.com/sanjaygbhat/wowforever-waypoint-tracker) by sanjaygbhat, whose crossings come from [Mapzeroth](https://github.com/tr0tsky0/Mapzeroth) by tr0tsky0 (both MIT, licences in the same folder). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT). Everything that draws it is Forge Atlas's own. Map art is Blizzard's and is not included.
 
 ## Branches
 

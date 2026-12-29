@@ -16,6 +16,7 @@ local function build()
   page:Section("The map")
   page:Toggle("Show every zone in full", get("reveal"), set("reveal"), "Areas you haven't explored are drawn as if you had.")
   page:Toggle("Tint the areas you haven't explored", get("tint"), set("tint"), "A cooler tone on them, so you can still tell where you haven't been.")
+  page:Toggle("Real ground (trial, Riverglades only)", get("terrain"), set("terrain"), "Draws Riverglades from the sharp ground pictures the game uses for its minimap, in place of the painted map. A trial in one zone: every other zone stays as it is.")
   page:Toggle("Coordinates bar", get("coords"), set("coords"), "Your position, the cursor's, the zone's levels and flight masters learned.")
   page:Toggle("Fishing levels", get("fishing"), set("fishing"), "The skill to fish in the zone, and the skill at which nothing gets away. Coloured for your own fishing.")
   page:Toggle("Highlights for your level", get("levelGlow"), set("levelGlow"), "A glow on zones that suit your level on continent maps; dungeons outside your level are faded.")
@@ -68,7 +69,7 @@ local function build()
   page:Buttons({ { "Reset map size and place", function() ns.db.mapPos = nil; ns.SetScale(1); ns.Say("map size reset. Close and reopen the map and the game puts it back in its usual place.") end } })
   page:Buttons({ { "Forget and re-learn", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end } })
   page:Section("Credits")
-  page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). Everything that draws it is Forge Atlas's own.")
+  page:Note("Zone, flight and dungeon data comes from the OpenMap project (MIT licence). Most built-in zone crossings come from Waypoint Tracker by sanjaygbhat and Mapzeroth by tr0tsky0 (both MIT licence). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT licence). Everything that draws it is Forge Atlas's own.")
   page:Finish()
 end
 function ns.RefreshOptions() if page and page.Refresh then pcall(page.Refresh, page) end end
@@ -90,7 +91,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
+local WORDS = { books = "books", gather = "gather", markers = "markersOn", glow = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")
@@ -117,6 +118,8 @@ SlashCmdList.FORGEATLAS = function(msg)
     print("  map size " .. tostring(ns.db.scale) .. ", window scale now " .. tostring(WorldMapFrame and WorldMapFrame:GetScale()) .. ", Offhand: " .. ((ns.offhandScale and ns.offhandScale()) and "sizes the map (Forge Atlas hands it your size)" or "not running"))
     if ns.QuestLogReport then print("  quest log: " .. tostring(ns.QuestLogReport().state)) end
     if ns.QuestPageReport then print("  quest page: " .. tostring(ns.QuestPageReport().state)) end
+    local g = ns.TerrainReport and ns.TerrainReport()
+    if g then print("  real ground: " .. (g.on and "on" or "off") .. ", pictures placed " .. g.shown .. ", loaded " .. g.ready .. (g.ms and (", took " .. string.format("%.1f", g.ms) .. " ms") or "")) end
     local q = ns.QuestReport and ns.QuestReport()
     if q then
       local kinds = {}
@@ -155,6 +158,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     ns.Say("commands:")
     print("  /fatlas   open the map        /fatlas settings")
     print("  /fatlas reveal | tint | coords | flights | dungeons | boats | fishing | card   switch one on or off")
+    print("  /fatlas terrain   the real ground in place of the painted map, on or off (a trial, in Riverglades only)")
     print("  /fatlas areas | rings | popup   quest outlines, icon rings and the quest popup on or off        /fatlas edge 7   outline thickness")
     print("  /fatlas find scarlet   jump to a zone, dungeon or flight master        /fatlas mark 45.2 61.8 Name   drop a marker        /fatlas handin   arrow to the nearest finished quest")
     print("  /fatlas tracked   only the quests you're tracking on the map, on or off")

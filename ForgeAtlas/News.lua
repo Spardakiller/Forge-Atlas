@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.15.0", items = {
+    { tag = "NEW", title = "Trial: the real ground in Riverglades", text = "See Riverglades as it really looks: sharp pictures of the ground, the same ones the minimap uses, in place of the painted map. It's off until you turn it on. Click Layers on the map, then Real ground. Every other zone stays as it is for now." },
+  } },
   { version = "1.14.0", items = {
     { tag = "NEW", title = "Quest icons spread apart", text = "Several quests in one town? Their icons now slide apart just enough to see and click each one. Zoom in and they return to their own spots. The arrow and the quest's area still use the real place. Switch it off in Layers, under Quests." },
   } },
@@ -130,6 +133,7 @@ local COMMANDS = {
   { "/fatlas", "Open the map" },
   { "/fatlas settings", "The settings page" },
   { "/fatlas reveal | flights | dungeons | boats", "Switch one on or off" },
+  { "/fatlas terrain", "The real ground in Riverglades (a trial), on or off" },
   { "/fatlas tracked", "Only the quests you're tracking on the map, on or off" },
   { "/fatlas crossings", "How many ways between zones are exact, built in or a guess" },
   { "/fatlas size 120", "The map's size, 50 to 200 per cent" },

@@ -322,6 +322,7 @@ local function layersMenu(anchor)
     { text = "The map", title = true },
     { text = "Unexplored areas: " .. onOff("reveal"), fn = flip("reveal") },
     { text = "Tint on unexplored areas: " .. (ns.db.tint and "on" or "off"), fn = flip("tint") },
+    { text = "Real ground (trial, Riverglades): " .. (ns.db.terrain and "on" or "off"), fn = flip("terrain") },
     { text = "Highlights for your level: " .. (ns.db.levelGlow and "on" or "off"), fn = flip("levelGlow") },
     { text = "Zone card: " .. onOff("card"), fn = flip("card") },
     { text = "Fishing levels: " .. onOff("fishing"), fn = flip("fishing") },
@@ -808,6 +809,7 @@ local function tick(_, elapsed)
     lastWin = win
     if bar then bar:SetScale(1 / win) end
     if ns.LayoutPins then ns.LayoutPins() end
+    if ns.LayoutTerrain then ns.LayoutTerrain() end
     if ns.RefreshCard then ns.RefreshCard() end
   end
   if id ~= lastMap then
@@ -815,12 +817,14 @@ local function tick(_, elapsed)
     local info = id and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
     mapKind, hoverZone = info and info.mapType, nil
     if ns.RebuildPins then ns.RebuildPins() end
+    if ns.LayoutTerrain then ns.LayoutTerrain() end
     pcall(tintStrip)                                -- (the strip gains a button each time you go a level deeper)
     ns.RefreshBarInfo()
     if ns.RefreshCard then ns.RefreshCard() end
   elseif sc ~= lastScale or w ~= lastW then
     lastScale, lastW = sc, w
     if ns.LayoutPins then ns.LayoutPins() end
+    if ns.LayoutTerrain then ns.LayoutTerrain() end
   end
   since = since + (elapsed or 0)
   if since >= 0.05 then

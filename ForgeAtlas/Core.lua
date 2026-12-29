@@ -36,6 +36,7 @@ local DEFAULTS = {
   skin = true,          -- the Forge frame round the map
   reveal = true,        -- draw the parts of each zone you haven't explored
   tint = false,         -- ...in a cooler tone, so you can still tell where you haven't been
+  terrain = false,      -- trial: the real ground in place of the painted map, in Riverglades only (#15)
   coords = true,        -- the bar along the bottom of the map
   flights = true,       -- flight masters
   dungeons = true,      -- dungeon and raid entrances
@@ -65,7 +66,7 @@ local DEFAULTS = {
   questLine = 0.07,     -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questTracked", "questSpread", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize", "arrowSize" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "terrain", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "gather", "gatherAll", "scale", "hideBlizzFlights", "questTracked", "questSpread", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize", "arrowSize" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}

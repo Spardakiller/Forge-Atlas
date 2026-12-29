@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.15.0] - 2026-12-29
+- Trial of a sharper map (#15): Riverglades can be drawn from the ground pictures the game already has for its minimap, in place of the painted map. Off by default; switch in the settings, the Layers menu and `/fatlas terrain`. No pictures ship with the addon, only the game's own file numbers (from TerrainWorldMap, MIT). Place names are written on top, because they were part of the painted map. Quest areas and icons stay above it. `/fatlas status` says how many pictures loaded. New files: restart the game fully.
+
 ## [1.14.0] - 2026-12-28
 - Overlapping quest icons slide apart on the map, just enough to see and click each one (#24). The game keeps them only about a third of an icon apart. The distance is in icon sizes, so zooming in brings them back to their own spots. Only where the icon is drawn changes: the arrow, the quest's area and the nearest hand-in still use the game's own spot. Icons left out by "Show tracked quests only" take no room. On by default; switch in the settings, the Layers menu and `/fatlas spread`. New-quest markers ("!") and other icons stay where they are.
 

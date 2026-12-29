@@ -95,7 +95,14 @@ local function draw(pin)
     end
   end
 end
-local function safeDraw(pin) pcall(draw, pin) end
+local function safeDraw(pin)
+  pcall(draw, pin)
+  if ns.DrawTerrain then pcall(ns.DrawTerrain, pin) end
+end
+local function clear(pin)
+  release(pin)
+  if ns.ClearTerrain then ns.ClearTerrain() end
+end
 
 -- the game's exploration layer on the world map: ours is drawn straight after the game draws its
 -- own, and cleared when the game clears its own
@@ -107,7 +114,7 @@ function ns.HookReveal()
       if not hooked[pin] and pin.RefreshOverlays then
         hooked[pin] = true
         hooksecurefunc(pin, "RefreshOverlays", safeDraw)
-        if pin.RemoveAllData then hooksecurefunc(pin, "RemoveAllData", release) end
+        if pin.RemoveAllData then hooksecurefunc(pin, "RemoveAllData", clear) end
         if map:IsShown() then safeDraw(pin) end
       end
     end
@@ -120,6 +127,6 @@ function ns.RefreshReveal()
   ns.HookReveal()
   for pin in pairs(hooked) do
     local owner = pin.GetMap and pin:GetMap()
-    if owner and owner:IsShown() then safeDraw(pin) else release(pin) end
+    if owner and owner:IsShown() then safeDraw(pin) else clear(pin) end
   end
 end
