@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.18.0] - 2026-12-29
+- Click the on-screen arrow to target the rare it leads to (#28). A line in chat says so if the rare isn't in sight. Dragging and right-click work as before.
+- The arrow to a rare no longer goes away when you reach the spot; right-click it to put it away. Every other arrow still does.
+- Targeting from a click is not possible during a fight, so there the arrow only points.
+
 ## [1.17.0] - 2026-12-29
 - Rare monsters and treasures on zone maps (#19): 381 rares and 77 treasures, from AllTheThings' WoW: Forever database (MIT), written to `Data/Rares.lua` by `tools/make_rares.py`. One icon each, on the middle one of its known spots; pointing at it dots the rest and lists its drops. A click (either button) points the arrow at the spot nearest you. Names show only where they fit. The data has no levels, so a rare's level is noted when you target it or point at it. Things for the other faction are left out. Two tiles in the Layers panel, two switches in the settings, `/fatlas rares` and `/fatlas treasures`, and Search finds them. New files: restart the game fully.
 

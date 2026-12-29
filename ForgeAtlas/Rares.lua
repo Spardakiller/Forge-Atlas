@@ -83,13 +83,15 @@ end
 function ns.RareTarget(e, mapID)
   local best, far
   local here, mx, my
+  local mob                                           -- a rare can be targeted from the arrow; a chest can't
+  for _, r in ipairs(ns.RARES and ns.RARES[mapID] or {}) do if r == e then mob = e[2]; break end end
   if ns.WhereAmI then here, mx, my = ns.WhereAmI() end
   for i = 1, #e[3], 2 do
     local ok, cont, v = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(e[3][i] / 100, e[3][i + 1] / 100))
     local wx, wy = ns.XY(ok and v or nil)
     if wx and cont and not ns.IsSecret(cont) then
       local d = here == cont and (wx - mx) ^ 2 + (wy - my) ^ 2 or nil
-      if not best or (d and d < far) then best, far = { name = e[2], cont = cont, x = wx, y = wy }, d or math.huge end
+      if not best or (d and d < far) then best, far = { name = e[2], cont = cont, x = wx, y = wy, mob = mob }, d or math.huge end
     end
   end
   return best

@@ -82,7 +82,7 @@ function ns.GoTo(e)
   end
   if map and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, map) end
   if not e.zone and cont and wx and ns.GuideTo then
-    ns.GuideTo({ name = e.name, cont = cont, x = wx, y = wy })
+    ns.GuideTo({ name = e.name, cont = cont, x = wx, y = wy, mob = near and near.mob })
     ns.Say(e.name .. ": shown on the map, and the arrow is pointing to it (right-click the arrow to put it away).")
   end
 end

@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.18.0", items = {
+    { tag = "NEW", title = "Click the arrow to target a rare", text = "When the on-screen arrow leads to a rare monster, click it to target that rare. It stays up when you reach the spot, and tells you if the rare isn't in sight. The game doesn't allow this during a fight." },
+  } },
   { version = "1.17.0", items = {
     { tag = "NEW", title = "Rare monsters on the map", text = "Every zone's rares, each with a silver skull. Point at one for what it can drop and dots on every spot it's known at. Click it and the arrow leads to the spot nearest you. A rare's level shows once you've targeted it." },
     { tag = "NEW", title = "Treasures too", text = "A gold chest marks chests, books and other finds with a known spot. Both have a tile in the Layers panel, and Search finds them by name. The spots come from AllTheThings, with thanks." },

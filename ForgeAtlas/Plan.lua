@@ -231,6 +231,64 @@ function ns.PlaceArrow()
   arrow.plateW = nil; fitPlate()
   if U.PaintFrames then pcall(U.PaintFrames) end         -- sharp frame art for the new size
 end
+---------------------------------------------------------------------------------------
+-- Click the arrow to target the rare it leads to (#28)
+-- Only a secure button may target for you. It can't be a child of the arrow, or be fixed to it: the
+-- arrow would then be locked in a fight too, and couldn't move, show or hide. So it lies over the arrow
+-- on its own, follows it by its place on the screen, and is put away while you fight.
+---------------------------------------------------------------------------------------
+local hit
+local function overArrow() return arrow and arrow:IsShown() and target and target.mob end
+local function tellIfAway(name)
+  local n = UnitName("target")
+  if ns.IsSecret(n) or n == name then return end
+  ns.Say(name .. " isn't in sight from here. It may not be up, or be at another of its spots.")
+end
+local function buildHit()
+  if hit or InCombatLockdown() then return hit end
+  hit = CreateFrame("Button", "ForgeAtlasArrowTarget", UIParent, "SecureActionButtonTemplate")
+  hit:SetFrameStrata("MEDIUM"); hit:SetFrameLevel(60); hit:Hide()
+  hit:RegisterForClicks("AnyUp", "AnyDown"); hit:RegisterForDrag("LeftButton")
+  hit:SetScript("OnDragStart", function() if arrow then hit.dragged = true; arrow:StartMoving() end end)
+  hit:SetScript("OnDragStop", function() if arrow then arrow:GetScript("OnDragStop")(arrow) end end)
+  hit:HookScript("OnMouseDown", function() hit.dragged = nil end)
+  hit:HookScript("OnMouseUp", function(_, button) if button == "RightButton" then ns.GuideTo(nil) end end)
+  hit:HookScript("OnEnter", function() local f = arrow and arrow:GetScript("OnEnter"); if f then f(arrow) end end)
+  hit:HookScript("OnLeave", function() GameTooltip:Hide() end)
+  hit:SetScript("PostClick", function(_, button, down)
+    local kd = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown") or false     -- the game acts on the press or the release
+    if button ~= "LeftButton" or hit.dragged or (down and true or false) ~= kd then return end
+    local name = target and target.mob
+    if name then C_Timer.After(0.3, function() pcall(tellIfAway, name) end) end
+  end)
+  return hit
+end
+-- lay it over the arrow and its plate; nothing is touched in a fight
+local function placeHit()
+  if InCombatLockdown() then return end
+  if not overArrow() then if hit then hit:Hide(); hit.mob = nil end return end
+  if not buildHit() then return end
+  if hit.mob ~= target.mob then
+    hit.mob = target.mob
+    hit:SetAttribute("type1", "macro"); hit:SetAttribute("macrotext1", "/targetexact " .. target.mob:gsub("[\r\n]", ""))
+  end
+  local s, x, y = arrow:GetScale(), arrow:GetCenter()
+  if not x then return end
+  local w, extra = DIAL * s, ((arrow.plateW or 84) + 14) * s
+  local left, bottom = x * s - w / 2 - (arrow.plateLeft and extra or 0), y * s - w / 2
+  if hit.l ~= left or hit.b ~= bottom or hit.w ~= w + extra then
+    hit.l, hit.b, hit.w = left, bottom, w + extra
+    hit:ClearAllPoints(); hit:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left, bottom); hit:SetSize(w + extra, w)
+  end
+  hit:Show()
+end
+do
+  local ev = CreateFrame("Frame")
+  ev:RegisterEvent("PLAYER_REGEN_DISABLED"); ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+  -- (as a fight starts the game still allows one last change)
+  ev:SetScript("OnEvent", function(_, e) if e == "PLAYER_REGEN_DISABLED" then if hit then hit:Hide() end else placeHit() end end)
+end
+
 local function build()
   if arrow then return arrow end
   arrow = CreateFrame("Frame", "ForgeAtlasArrow", UIParent)
@@ -259,6 +317,9 @@ local function build()
   arrow:SetScript("OnMouseUp", function(_, button) if button == "RightButton" then ns.GuideTo(nil) end end)
   arrow:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:SetText("Forge Atlas arrow")
+    if target and target.mob then
+      GameTooltip:AddLine(InCombatLockdown() and "Click to target works again after the fight." or "Click: target " .. target.mob, 0.6, 0.85, 1)
+    end
     GameTooltip:AddLine("Drag to move. Right-click to put it away.", 1, 1, 1); GameTooltip:Show()
   end)
   arrow:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -272,22 +333,23 @@ local function build()
     local cont, wx, wy = whereAmI()
     if not cont or cont ~= target.cont then
       self.tip:SetAlpha(0.3); self.glow:SetAlpha(0)
-      self.dist:SetText(cont and "on another continent" or "position not available here"); fitPlate()
+      self.dist:SetText(cont and "on another continent" or "position not available here"); fitPlate(); placeHit()
       return
     end
     -- world X runs north and world Y runs west; the game's facing is 0 for north and grows
     -- anticlockwise (towards west), and so does a texture's rotation: the three line up
     local dx, dy = target.x - wx, target.y - wy
     local yards = math.sqrt(dx * dx + dy * dy)
-    if yards <= ARRIVE then ns.Say("you've reached " .. target.name .. "."); ns.GuideTo(nil); return end
+    -- at a rare's spot the arrow stays, so you can click it to target
+    if yards <= ARRIVE and not target.mob then ns.Say("you've reached " .. target.name .. "."); ns.GuideTo(nil); return end
     local facing = GetPlayerFacing and GetPlayerFacing()
     if facing and not ns.IsSecret(facing) then
       local turn = math.atan2(dy, dx) - facing
       self.tip:SetAlpha(1); self.tip:SetRotation(turn)
       self.glow:SetAlpha(1); self.glow:SetRotation(turn)
     else self.tip:SetAlpha(0.3); self.glow:SetAlpha(0) end
-    self.dist:SetText(yards >= 1000 and string.format("%.1fk yards", yards / 1000) or (math.floor(yards + 0.5) .. " yards"))
-    fitPlate()
+    self.dist:SetText(yards <= ARRIVE and "here: click to target" or yards >= 1000 and string.format("%.1fk yards", yards / 1000) or (math.floor(yards + 0.5) .. " yards"))
+    fitPlate(); placeHit()
   end)
   paintArrow()
   return arrow
@@ -295,12 +357,12 @@ end
 -- point the arrow at a place ({ name, cont, x, y } in world yards), or put it away (nil)
 function ns.GuideTo(t)
   target = t
-  if not t then if arrow then arrow:Hide() end; return end
+  if not t then if arrow then arrow:Hide() end; placeHit(); return end
   build()
   arrow.name:SetText((t.name:match("^%s*([^,]+)") or t.name))
   arrow.dist:SetText("")
   arrow:Show()
-  fitPlate()
+  fitPlate(); placeHit()
 end
 function ns.WhereAmI() return whereAmI() end
 
