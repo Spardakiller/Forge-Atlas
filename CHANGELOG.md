@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.16.0] - 2026-12-29
+- The Layers menu is now a panel (#27): icons as tiles, switches for the map and quests, and shortcuts to the nearest hand-in and the settings. It stays open while you switch, explains what you point at, fits a small map, and closes on Escape or a click elsewhere. In combat Escape closes the map with it. The tint, modern icons, rings, quest popup and quest log look are on the settings page only. New files `Layers.lua` and `Media/LayerGlyphs.tga`.
+- Real ground in every zone (#15), still off by default. Cities and continents keep the painted map. `Data/Terrain.lua` is now written by `tools/make_terrain.py` out of TerrainWorldMap (MIT). Open sea the game has no picture of is filled in dark.
+- Place names on the real ground keep clear of icons and their names, and a name an icon there already carries isn't written twice.
+
 ## [1.15.0] - 2026-12-29
 - Trial of a sharper map (#15): Riverglades can be drawn from the ground pictures the game already has for its minimap, in place of the painted map. Off by default; switch in the settings, the Layers menu and `/fatlas terrain`. No pictures ship with the addon, only the game's own file numbers (from TerrainWorldMap, MIT). Place names are written on top, because they were part of the painted map. Quest areas and icons stay above it. `/fatlas status` says how many pictures loaded. New files: restart the game fully.
 

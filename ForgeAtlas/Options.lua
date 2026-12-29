@@ -12,11 +12,11 @@ local function set(key) return function(v) ns.Set(key, v) end end
 local function build()
   if page or not (U.SettingsPage and ns.db) then return end
   page = U.SettingsPage(panel)
-  page:Title("Forge Atlas", "Version " .. ns.VERSION .. "  ·  Press M for the map. The Layers button on the map has the same switches.")
+  page:Title("Forge Atlas", "Version " .. ns.VERSION .. "  ·  Press M for the map. The Layers button on the map has the main switches.")
   page:Section("The map")
   page:Toggle("Show every zone in full", get("reveal"), set("reveal"), "Areas you haven't explored are drawn as if you had.")
   page:Toggle("Tint the areas you haven't explored", get("tint"), set("tint"), "A cooler tone on them, so you can still tell where you haven't been.")
-  page:Toggle("Real ground (trial, Riverglades only)", get("terrain"), set("terrain"), "Draws Riverglades from the sharp ground pictures the game uses for its minimap, in place of the painted map. A trial in one zone: every other zone stays as it is.")
+  page:Toggle("Real ground on zone maps", get("terrain"), set("terrain"), "Draws each zone from the sharp ground pictures the game uses for its minimap, in place of the painted map. Cities and continents keep the painted map.")
   page:Toggle("Coordinates bar", get("coords"), set("coords"), "Your position, the cursor's, the zone's levels and flight masters learned.")
   page:Toggle("Fishing levels", get("fishing"), set("fishing"), "The skill to fish in the zone, and the skill at which nothing gets away. Coloured for your own fishing.")
   page:Toggle("Highlights for your level", get("levelGlow"), set("levelGlow"), "A glow on zones that suit your level on continent maps; dungeons outside your level are faded.")
@@ -119,7 +119,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     if ns.QuestLogReport then print("  quest log: " .. tostring(ns.QuestLogReport().state)) end
     if ns.QuestPageReport then print("  quest page: " .. tostring(ns.QuestPageReport().state)) end
     local g = ns.TerrainReport and ns.TerrainReport()
-    if g then print("  real ground: " .. (g.on and "on" or "off") .. ", pictures placed " .. g.shown .. ", loaded " .. g.ready .. (g.ms and (", took " .. string.format("%.1f", g.ms) .. " ms") or "")) end
+    if g then print("  real ground: " .. (g.on and "on" or "off") .. ", pictures placed " .. g.shown .. ", loaded " .. g.ready .. ", open sea " .. g.sea .. (g.ms and (", took " .. string.format("%.1f", g.ms) .. " ms") or "")) end
     local q = ns.QuestReport and ns.QuestReport()
     if q then
       local kinds = {}
@@ -158,7 +158,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     ns.Say("commands:")
     print("  /fatlas   open the map        /fatlas settings")
     print("  /fatlas reveal | tint | coords | flights | dungeons | boats | fishing | card   switch one on or off")
-    print("  /fatlas terrain   the real ground in place of the painted map, on or off (a trial, in Riverglades only)")
+    print("  /fatlas terrain   the real ground in place of the painted map, on or off (zone maps)")
     print("  /fatlas areas | rings | popup   quest outlines, icon rings and the quest popup on or off        /fatlas edge 7   outline thickness")
     print("  /fatlas find scarlet   jump to a zone, dungeon or flight master        /fatlas mark 45.2 61.8 Name   drop a marker        /fatlas handin   arrow to the nearest finished quest")
     print("  /fatlas tracked   only the quests you're tracking on the map, on or off")

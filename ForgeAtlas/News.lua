@@ -3,6 +3,10 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.16.0", items = {
+    { tag = "NEW", title = "The Layers panel", text = "Click Layers on the map for a clean new panel. Tiles light up for each kind of icon, and switches cover the rest. It stays open while you try things, and the map changes behind it. Click anywhere else to close it." },
+    { tag = "NEW", title = "Real ground in every zone", text = "See every zone as it really looks: the sharp ground pictures the minimap uses, in place of the painted map. It's off until you turn it on under Layers. Cities and continents keep the painted map." },
+  } },
   { version = "1.15.0", items = {
     { tag = "NEW", title = "Trial: the real ground in Riverglades", text = "See Riverglades as it really looks: sharp pictures of the ground, the same ones the minimap uses, in place of the painted map. It's off until you turn it on. Click Layers on the map, then Real ground. Every other zone stays as it is for now." },
   } },
@@ -125,7 +129,7 @@ local FEATURES = {
   { icon = "Interface\\Icons\\INV_Misc_Key_03", title = "Dungeons with levels",
     text = "Entrances on zone and continent maps, with level ranges coloured like quest levels for your character." },
   { icon = "Interface\\Icons\\INV_Misc_Spyglass_02", title = "Layers",
-    text = "The Layers button on the map switches each kind of icon on or off without leaving the map." },
+    text = "The Layers button on the map opens a panel to choose what the map shows, without leaving the map." },
 }
 
 local COMMANDS = {
@@ -133,7 +137,7 @@ local COMMANDS = {
   { "/fatlas", "Open the map" },
   { "/fatlas settings", "The settings page" },
   { "/fatlas reveal | flights | dungeons | boats", "Switch one on or off" },
-  { "/fatlas terrain", "The real ground in Riverglades (a trial), on or off" },
+  { "/fatlas terrain", "The real ground on zone maps, on or off" },
   { "/fatlas tracked", "Only the quests you're tracking on the map, on or off" },
   { "/fatlas crossings", "How many ways between zones are exact, built in or a guess" },
   { "/fatlas size 120", "The map's size, 50 to 200 per cent" },

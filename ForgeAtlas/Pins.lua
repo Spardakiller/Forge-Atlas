@@ -203,6 +203,25 @@ function ns.LayoutPins()
     for i = 1, set.used do set.lines[i]:SetThickness(set.lines[i].px / cs) end
   end
 end
+-- where each icon and its name sit, for names that must keep clear of them (Terrain.lua):
+-- { across, down, half the width, half the height, name }, in the map's own units
+function ns.PinBoxes(w, h, cs)
+  local out = {}
+  for i = 1, used do
+    local p = pins[i]
+    if p:IsShown() then
+      local x, y, half = p.x * w, p.y * h, p:GetWidth() / 2 / cs
+      out[#out + 1] = { x, y, half, half }
+      local text = p.label:GetText()
+      if text and text ~= "" then
+        local lines = (p.sub:GetText() or "") ~= "" and 2 or 1
+        local tall = lines * 13 / cs
+        out[#out + 1] = { x, y + half + tall / 2, p.label:GetStringWidth() / 2 / cs, tall / 2, text }
+      end
+    end
+  end
+  return out
+end
 function placeOne(p)
   local canvas = ns.Canvas()
   if not canvas then return end

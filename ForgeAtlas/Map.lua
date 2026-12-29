@@ -1,5 +1,5 @@
 -- Forge Atlas - the map window: the Forge frame round Blizzard's world map, the bar along its
--- bottom (coordinates, zone levels, flight masters learned, the Layers menu) and the one small
+-- bottom (coordinates, zone levels, flight masters learned, the Layers button) and the one small
 -- loop that keeps everything Forge Atlas draws in step with the map while it's open.
 --
 -- Nothing of Blizzard's is rebuilt. The one thing given another size is the quest log beside the map
@@ -313,50 +313,6 @@ local function updateCoords()
   end
 end
 
--- the Layers menu: the same switches as the settings page, without leaving the map
-local function onOff(key) return ns.db[key] and "shown" or "hidden" end
-local function layersMenu(anchor)
-  if not U.Menu then return end
-  local function flip(key) return function() ns.Set(key, not ns.db[key]) end end
-  local m = U.Menu(anchor, {
-    { text = "The map", title = true },
-    { text = "Unexplored areas: " .. onOff("reveal"), fn = flip("reveal") },
-    { text = "Tint on unexplored areas: " .. (ns.db.tint and "on" or "off"), fn = flip("tint") },
-    { text = "Real ground (trial, Riverglades): " .. (ns.db.terrain and "on" or "off"), fn = flip("terrain") },
-    { text = "Highlights for your level: " .. (ns.db.levelGlow and "on" or "off"), fn = flip("levelGlow") },
-    { text = "Zone card: " .. onOff("card"), fn = flip("card") },
-    { text = "Fishing levels: " .. onOff("fishing"), fn = flip("fishing") },
-    { text = "Icons", title = true },
-    { text = "Flight masters: " .. onOff("flights"), fn = flip("flights") },
-    { text = "Dungeons and raids: " .. onOff("dungeons"), fn = flip("dungeons") },
-    { text = "Boats and zeppelins: " .. onOff("transports"), fn = flip("transports") },
-    { text = "Ways to the next zone: " .. onOff("exits"), fn = flip("exits") },
-    { text = "Profession books and quests: " .. onOff("books"), fn = flip("books") },
-    { text = "My markers: " .. onOff("markersOn") .. "  (Alt + click)", fn = flip("markersOn") },
-    { text = "Quests", title = true },
-    { text = "Quests on the map: " .. (ns.db.questTracked and "tracked only" or "all"), fn = flip("questTracked") },
-    { text = "Spread out overlapping icons: " .. (ns.db.questSpread and "on" or "off"), fn = flip("questSpread") },
-    { text = "Area outlines: " .. (ns.db.questAreas and "on" or "off"), fn = flip("questAreas") },
-    { text = "Modern icons: " .. (ns.db.questIcons and "on" or "off"), fn = flip("questIcons") },
-    { text = "Progress rings: " .. (ns.db.questRings and "on" or "off"), fn = flip("questRings") },
-    { text = "Quest popup: " .. (ns.db.questCard and "on" or "off"), fn = flip("questCard") },
-    { text = "Quest log: " .. (ns.db.questLog and "Forge" or "the game's own"), fn = flip("questLog") },
-    { text = "Arrow to the nearest hand-in", fn = function() if ns.GuideNearestHandIn then ns.GuideNearestHandIn() end end },
-    { text = "", title = true },
-    { text = "More settings", fn = function() if ns.OpenSettings then ns.OpenSettings() end end },
-  })
-  if not m then return end
-  -- above the button (it sits at the bottom of the map), and over the map even when it fills the screen
-  m:ClearAllPoints(); m:SetPoint("BOTTOMLEFT", anchor, "TOPLEFT", 0, 4)
-  if not m.atlasHooked then
-    m.atlasHooked = true
-    m.atlasStrata = m:GetFrameStrata()
-    m:HookScript("OnHide", function(self) if self.atlasRaised then self.atlasRaised = nil; self:SetFrameStrata(self.atlasStrata or "DIALOG") end end)
-  end
-  m.atlasRaised = true
-  m:SetFrameStrata("TOOLTIP")
-end
-
 local function buildBar()
   if bar or not scroll then return end
   bar = CreateFrame("Frame", "ForgeAtlasBar", scroll)
@@ -369,7 +325,7 @@ local function buildBar()
   if U.Hair then U.Hair(bar.line, "h") else bar.line:SetHeight(1) end
   bar.layers = U.Button(bar, "Layers", 70, 20, "ghost"); bar.layers:SetPoint("LEFT", 4, 0)
   bar.layers.tip = "Choose what Forge Atlas shows on the map."
-  bar.layers.onClick = function(self) layersMenu(self) end
+  bar.layers.onClick = function(self) if ns.ToggleLayers then ns.ToggleLayers(self) end end
   bar.nearest = U.Button(bar, "Nearest flight", 104, 20, "ghost"); bar.nearest:SetPoint("LEFT", bar.layers, "RIGHT", 4, 0)
   bar.nearest.tip = "Points an arrow on your screen at the nearest flight master you've learned."
   bar.nearest.onClick = function() if ns.GuideNearestFlight then ns.GuideNearestFlight() end end
@@ -686,6 +642,7 @@ function ns.SetLogSize(v)
   ns.ApplyLogSize()
   if ns.RefreshCard then ns.RefreshCard() end
   if ns.RefreshOptions then ns.RefreshOptions() end
+  if ns.PaintLayers then ns.PaintLayers() end
 end
 local function buildDivider()
   divider = CreateFrame("Frame", "ForgeAtlasDivider", map.QuestLog)      -- (the log's own: it hides with it)
@@ -808,6 +765,7 @@ local function tick(_, elapsed)
   if win ~= lastWin then                           -- the window was resized: keep our things their usual size
     lastWin = win
     if bar then bar:SetScale(1 / win) end
+    if ns.PlaceLayers then ns.PlaceLayers() end
     if ns.LayoutPins then ns.LayoutPins() end
     if ns.LayoutTerrain then ns.LayoutTerrain() end
     if ns.RefreshCard then ns.RefreshCard() end
