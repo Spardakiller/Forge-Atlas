@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.24.1", items = {
+    { tag = "IMPROVED", title = "In the setup guide", text = "The setup guide now offers the dragon compass arrow and profession trainers on the map." },
+  } },
   { version = "1.24.0", items = {
     { tag = "NEW", title = "The dragon compass", text = "The arrow that leads you to a quest, flight master or rare has a new look: a gold arrow over a compass guarded by a dragon. The letters turn with you, so N is always north, and a sign shows if it's a rare or a flight master. Prefer the old one? Pick Your theme's colours under Arrow look, on the Getting there page of the settings." },
   } },

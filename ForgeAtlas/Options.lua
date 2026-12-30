@@ -99,9 +99,11 @@ U.AddPage({ app = "atlas", key = "travel", cat = "map", tab = "Getting there", g
     p:Buttons({ { "Use built-in ways", function() ns.UseBuiltIn() end, "Puts the zone arrows you placed by hand aside wherever there's a built-in one. Arrows you walked stay." }, { "Bring my arrows back", function() ns.UseMine() end } })
     p:Buttons({ { "Remove all markers", function() ns.ClearMarkers() end, "Every marker you've dropped on any map.", confirm = true }, { "Forget flight masters", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end, "For this character. Open any flight master's map once on each continent and they're learned again.", confirm = true } })
   end })
-local rg, rs = sw("rares"); local tg, ts = sw("treasures"); local cg, cs = sw("corpseArrow"); local eg, es = sw("exits"); local kg, ks = sw("skin"); local qg, qs = sw("questTracked"); local dg, ds = sw("dungeons")
+local trg, trs = sw("trainers"); local rg, rs = sw("rares"); local tg, ts = sw("treasures"); local cg, cs = sw("corpseArrow"); local eg, es = sw("exits"); local kg, ks = sw("skin"); local qg, qs = sw("questTracked"); local dg, ds = sw("dungeons")
 U.AddGuide("atlas", { screen = { { "World map", kg, ks, help = "The Forge frame round the map", reload = true } },
-  extras = { { "Rare monsters on the map", rg, rs, help = "What they drop and where" }, { "Treasures on the map", tg, ts, help = "Chests and books" }, { "Arrow to your corpse", cg, cs, help = "While you're a ghost" } },
+  extras = { { "Rare monsters on the map", rg, rs, help = "What they drop and where" }, { "Treasures on the map", tg, ts, help = "Chests and books" }, { "Arrow to your corpse", cg, cs, help = "While you're a ghost" },
+    { "Dragon compass arrow", function() return (ns.db.arrowLook or "dragon") == "dragon" end, function(v) ns.Set("arrowLook", v and "dragon" or "theme") end, help = "Off: the arrow in your theme's colours", new = 2 },
+    { "Profession trainers", trg, trs, help = "On the map, for your professions", new = 2 } },
   play = { { "Ways to the next zone", eg, es, quest = true, both = true }, { "Dungeon entrances", dg, ds, group = true, both = true } } })
 end
 function ns.RefreshOptions() if U and U.RefreshStudio then U.RefreshStudio() end end

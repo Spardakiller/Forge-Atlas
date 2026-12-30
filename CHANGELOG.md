@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.24.1] - 2026-12-30
+### Changed
+- The setup guide (Forge Library 1.23.0) offers the dragon compass and profession trainers.
+
 ## [1.24.0] - 2026-12-30
 ### Added
 - The dragon compass: a new look for the on-screen arrow, with art of its own. Its compass card turns with you so N is true north, and a sign tells a rare, a flight master or a place apart. The plate grows with the name and swaps sides at the edge of the screen.
