@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.25.1] - 2026-12-30
+### Changed
+- Gathering routes (#21): a zone where nothing raises your skill yet says what the first herb or ore there is and the skill it needs, or that you've outgrown it, and a button shows your best zone's loop. It used to say no spots were known, beside a grey button.
+- The panel no longer sends you to another addon for spots.
+### Fixed
+- A map name could show through at the bottom edge of the Gathering panel.
+
 ## [1.25.0] - 2026-12-30
 ### Added
 - Gathering routes (#21), off until you switch them on under Layers. The best zones for your Herbalism or Mining at your level and side, numbered on the continent map and listed in a panel on the map; on a zone map, a short loop round its known spots, with the arrow leading from stop to stop.

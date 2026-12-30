@@ -3,10 +3,13 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.25.1", items = {
+    { tag = "IMPROVED", title = "A zone that's no use to you says why", text = "Gathering routes used to say no spots were known in a zone whose herbs or ores are still too hard for you. It now names the first one you'll be able to gather there and the skill it needs, with a button to your best zone's loop." },
+  } },
   { version = "1.25.0", items = {
     { tag = "NEW", title = "Gathering routes", text = "Turn on Gathering under Layers and the map shows the best zones for your Herbalism or Mining, for your level and side. Open one for a loop round its spots, press Start the loop, and the arrow leads you from stop to stop." },
     { tag = "NEW", title = "It follows your skill", text = "The loop stops only for what still raises your skill. As you gain points, herbs and ores that no longer help drop off and new ones join in. It tells you what unlocks next, when a better zone opens, and when you're at your cap, with the arrow to a trainer. Gathering to sell? Press Every herb." },
-    { tag = "NEW", title = "Learns your spots", text = "Every herb and vein you gather is remembered for all your characters. If you use the GatherMate2 addon, its spots count too, so loops are ready at once." },
+    { tag = "NEW", title = "Learns your spots", text = "Every herb and vein you gather is remembered for all your characters. If you happen to use the GatherMate2 addon, its spots count too." },
     { tag = "FIXED", title = "Layers tiles light up at once", text = "Clicking a tile or switch in the Layers panel now shows its new state straight away." },
   } },
   { version = "1.24.1", items = {

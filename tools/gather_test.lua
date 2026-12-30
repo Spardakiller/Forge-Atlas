@@ -83,6 +83,11 @@ local n,x=#big.stops,0 for i=1,n do for j=i+2,n do if not(i==1 and j==n) and cro
 skill=43
 for _,m in ipairs{1436} do mapid=m ns.RebuildPins() dump("gather_westfall") local p=ns.GatherLoop(182,m) print(("  Westfall: %d stops, %d of %d spots, %d yards"):format(#p.stops,p.spots,p.known,p.yards)) end
 
+-- a zone that's too hard yet says so, and offers one that isn't (the owner in Ashenvale at 43)
+mapid=1440 ns.RebuildPins() ns.PaintGathering() do local G=ForgeAtlasGathering
+ok("too hard yet: says what's first and when",G.loop:GetText():find("nothing here raises your skill yet. The first is Mageroyal, at 50",1,true)) ok("  and offers a zone with a loop, instead of a grey button",G.best:IsShown() and not G.go:IsShown() and G.best.fs:GetText():find("'s loop",1,true)) print("  "..G.best.fs:GetText())
+dump("gather_toohard") G.best.onClick() end
+skill=299 mapid=1438 ns.RebuildPins() ns.PaintGathering() ok("outgrown: says so",ForgeAtlasGathering.loop:GetText():find("no longer raises")) skill=43
 -- following it
 here,mapid=1436,1436 ns.CheckGathering()
 ok("starts",ns.StartGathering(182,1436)) local r=ns.GatherRoute() local first=r.i

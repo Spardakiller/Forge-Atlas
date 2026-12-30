@@ -621,7 +621,10 @@ local function build()
   panel:SetFrameLevel(math.min(9400, ns.Scroll():GetFrameLevel() + 3100))
   panel:SetWidth(W); panel:SetClampedToScreen(true); panel:EnableMouse(true)
   if U.Frame then U.Frame(panel, { scale = 0.5 }) end
-  panel.wash = U.Solid(panel, "BACKGROUND", 2); panel.wash:SetAllPoints(); panel.wash:SetVertexColor(0.02, 0.02, 0.03, 0.90)
+  panel.wash = U.Solid(panel, "BACKGROUND", 2); panel.wash:SetAllPoints(); panel.wash:SetVertexColor(0.02, 0.02, 0.03, 0.94)
+  -- the frame's rails stand a little outside the panel: without this a map name shows in the gap
+  local back = CreateFrame("Frame", nil, panel); back:SetAllPoints(); back:SetFrameLevel(math.max(1, panel:GetFrameLevel() - 1))
+  panel.rim = U.Solid(back, "BACKGROUND", -8); panel.rim:SetPoint("TOPLEFT", panel, "TOPLEFT", -7, 7); panel.rim:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 7, -7); panel.rim:SetVertexColor(0.02, 0.02, 0.03, 0.94)
   panel.title = panel:CreateFontString(nil, "OVERLAY")
   panel.title:SetFontObject(U.FontObj(19, "", SERIF)); panel.title:SetShadowColor(0, 0, 0, 1); panel.title:SetShadowOffset(1, -1.5)
   panel.title:SetPoint("TOPLEFT", PAD, -PAD + 2); panel.title:SetText("Gathering"); panel.title:SetTextColor(TEXT[1], TEXT[2], TEXT[3])
@@ -675,7 +678,21 @@ local function build()
     if route then local r, wait = route, paused(); if not begin(r.k, r.map) then ns.StopGathering() elseif not wait then lead() end end
     redraw()
   end
+  panel.best = U.Button(panel, "", W - 2 * PAD, 28, "primary")
+  panel.best.tip = "Opens that zone with its loop on the map."
   if U.On then U.On("THEME_CHANGED", "atlas-gathering", function() if panel:IsShown() then paint() end end) end
+end
+-- why a zone has no loop for you: what grows there is too hard yet, or no longer helps. Nothing when some of it does.
+local function noUse(k, map, skill)
+  local want = wanted(k, skill)
+  local least
+  for _, n in ipairs(zonesOf(k)[map] or {}) do
+    if want[n] then return end
+    local need = skillOf(k)[n]
+    if need and need > skill and not RARE[n] and (not least or need < skillOf(k)[least]) then least = n end
+  end
+  if least then return "nothing here raises your skill yet. The first is " .. least .. ", at " .. skillOf(k)[least] .. "." end
+  return "what grows here no longer raises your skill."
 end
 -- the zone the loop is for: the one on the map, or else the one you're in
 local function loopZone(k)
@@ -710,7 +727,7 @@ paint = function()
   local y = PAD + 30
   local function put(f, gap, x) f:Show(); f:ClearAllPoints(); f:SetPoint("TOPLEFT", x or PAD, -y); y = y + math.max(f:GetHeight() or 0, f.GetStringHeight and f:GetStringHeight() or 0) + (gap or 8) end
   local k, have = current(), mine()
-  for _, f in ipairs({ panel.skill, panel.note, panel.trainer, panel.zonesHead, panel.loopHead, panel.loop, panel.go, panel.every, panel.kinds[1], panel.kinds[2] }) do f:Hide() end
+  for _, f in ipairs({ panel.skill, panel.note, panel.trainer, panel.zonesHead, panel.loopHead, panel.loop, panel.go, panel.every, panel.best, panel.kinds[1], panel.kinds[2] }) do f:Hide() end
   for _, b in ipairs(panel.rows) do b:Hide(); b.zone = nil end
   panel.fold:SetLabel(ns.db.gatherFold and "Unfold" or "Fold"); panel.fold:SetWidth(ns.db.gatherFold and 60 or 50); panel.fold:SetShown(k ~= nil)
   local cr, cg, cb = ns.Gem()
@@ -763,10 +780,20 @@ paint = function()
     local plan = map and (on and route.plan or ns.GatherLoop(k.line, map))
     local info = map and C_Map.GetMapInfo(map)
     if map == ns.MapID() then panel.keep = plan and plan.stops end
+    -- a zone with no loop for you: say why, and offer the best one that has one
+    local why = map and not on and noUse(k, map, skill)
+    local better
+    if not on and (not plan or plan.few) then
+      for i, z in ipairs(ns.GatherZones(k.line)) do
+        if i > SHOW then break end
+        if z.map ~= map then local p = ns.GatherLoop(k.line, z.map); if p and not p.few then better = z; break end end
+      end
+    end
     if not map then panel.loop:SetText("Open one of these zones to see its loop.")
+    elseif why then panel.loop:SetText(info.name .. ": " .. why)
     elseif not plan or plan.few then
       local n = plan and #plan.stops or 0
-      panel.loop:SetText(info.name .. ": " .. (n == 0 and "no spots known yet" or "only " .. n .. (n == 1 and " stop" or " stops") .. " known") .. " for your skill. Each one you gather is remembered." .. (ns.HasGatherMate() and "" or " With the GatherMate2 addon and its data, loops are ready at once."))
+      panel.loop:SetText(info.name .. ": " .. (n == 0 and "you haven't found any spots here yet" or "only " .. n .. (n == 1 and " stop" or " stops") .. " found so far") .. ". Each one you gather is remembered, and the loop starts once there are enough.")
     else
       panel.loop:SetText(info.name .. ": " .. #plan.stops .. " stops past " .. plan.spots .. " spots, about " .. math.max(1, math.floor(plan.yards / RUN / 60 + 0.5)) .. " minutes on foot." .. (on and (wait and " Waiting: the arrow is busy elsewhere." or " Next is stop " .. route.i .. ".") or ""))
     end
@@ -774,10 +801,16 @@ paint = function()
     local can = plan and not plan.few
     panel.go:SetLabel(on and (wait and "Carry on" or "Stop") or "Start the loop"); panel.go:SetOn(can or on, "Too few spots are known here yet.")
     panel.go.onClick = function() if route and route.k == k then if paused() then ns.ResumeGathering() else ns.StopGathering() end else ns.StartGathering(k.line, map) end end
+    if better then
+      panel.best:SetLabel("Show " .. better.name .. "'s loop"); panel.best.onClick = function() openZone(better.map) end; put(panel.best, 6)
+    end
+    if why then y = y - 6 + (better and 0 or -4)
+    else
     panel.go:Show(); panel.go:ClearAllPoints(); panel.go:SetPoint("TOPLEFT", PAD, -y)
     panel.every:SetLabel(ns.db.gatherEvery and "Skill-ups only" or "Every " .. k.one)
     panel.every.tip = ns.db.gatherEvery and "The loop stops for everything you can gather. Click for only what raises your skill." or "Stop for everything you can gather, to sell or use, not only what raises your skill."
     put(panel.every, 0, PAD + (W - 2 * PAD - 6) / 2 + 6)
+    end
   end
   panel:SetHeight(y + PAD)
   ns.PlaceGathering()
