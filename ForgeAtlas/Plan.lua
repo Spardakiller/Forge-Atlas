@@ -173,6 +173,35 @@ local ARRIVE = 12               -- yards: close enough to call it found
 -- (the theme's metal), gems in its settings and the arrow itself (the theme's gem colour), and a soft
 -- glow behind the arrow. Only the arrow and its glow turn.
 local DIAL, PLATE_H, TUCK = 54, 34, 22      -- the compass, the plate's height, how far it runs under the compass
+-- The dragon compass (1.24.0): art of its own, cut from one picture by tools/make_dragon_arrow.py. The plate
+-- is laid in five pieces so only its plain rails stretch, and the card under the arrow turns to true north.
+-- The other look, in your theme's colours, is the one above.
+local DRAGON, PLAIN_DIAL, DRAGON_DIAL, K = false, 54, 92, 0.21      -- K: the picture's size to the screen's
+local PIECES = { { 500, 748 }, { 748, 776 }, { 776, 980 }, { 980, 1010 }, { 1010, 1272 } }
+local SIGN = { rare = 0, flight = 1, place = 2 }
+local function dragonOn() return ns.db and ns.db.arrowLook ~= "theme" end
+local function buildDragon()
+  local p = CreateFrame("Frame", nil, arrow); p:EnableMouse(false); p:SetFrameLevel(arrow.plate:GetFrameLevel()); arrow.dplate = p
+  p.bits = {}
+  for i = 1, 5 do local t = p:CreateTexture(nil, "BACKGROUND"); t:SetTexture(MEDIA .. "Dragon_Plate"); p.bits[i] = t end
+  p.sign = p:CreateTexture(nil, "ARTWORK"); p.sign:SetTexture(MEDIA .. "Dragon_Signs"); p.sign:SetSize(16, 16)
+  p.name = U.Text(p, 13, "LEFT"); p.name:SetTextColor(1, 0.85, 0.5)
+  p.dist = U.Text(p, 12, "LEFT"); p.dist:SetTextColor(0.98, 0.9, 0.72)
+  local f = CreateFrame("Frame", nil, arrow); f:EnableMouse(false); f:SetPoint("CENTER"); f:SetSize(1, 1); f:SetFrameLevel(arrow.face:GetFrameLevel()); arrow.dface = f
+  local function layer(file, l, size) local t = f:CreateTexture(nil, l); t:SetTexture(MEDIA .. file); t:SetPoint("CENTER"); t:SetSize(size, size); return t end
+  arrow.card = layer("Dragon_Card", "BACKGROUND", 352 * K); layer("Dragon_Ring", "BORDER", 524 * K); arrow.dtip = layer("Dragon_Arrow", "ARTWORK", 256 * K)
+end
+-- which look is up; the words and the arrow that turns are that look's
+local function lookArrow()
+  DRAGON = dragonOn()
+  if DRAGON and not arrow.dplate then buildDragon() end
+  DIAL = DRAGON and DRAGON_DIAL or PLAIN_DIAL
+  arrow:SetSize(DIAL, DIAL); arrow.plate:SetShown(not DRAGON); arrow.face:SetShown(not DRAGON)
+  if arrow.dplate then arrow.dplate:SetShown(DRAGON); arrow.dface:SetShown(DRAGON) end
+  local name, dist = arrow.name:GetText(), arrow.dist:GetText()
+  arrow.name, arrow.dist, arrow.tip = DRAGON and arrow.dplate.name or arrow.pname, DRAGON and arrow.dplate.dist or arrow.pdist, DRAGON and arrow.dtip or arrow.ptip
+  arrow.name:SetText(name or ""); arrow.dist:SetText(dist or ""); arrow.plateW = nil
+end
 local function paintArrow()
   if not arrow then return end
   local r, g, b = ns.Gem()
@@ -180,19 +209,46 @@ local function paintArrow()
   -- the bezel's art is shaded grey: lifted a little so a dark metal still shows its shading
   arrow.bezel:SetVertexColor(0.25 + m[1] * 0.75, 0.25 + m[2] * 0.75, 0.25 + m[3] * 0.75)
   arrow.gems:SetVertexColor(r, g, b)
-  arrow.tip:SetVertexColor(0.3 + r * 0.7, 0.3 + g * 0.7, 0.3 + b * 0.7)
+  arrow.ptip:SetVertexColor(0.3 + r * 0.7, 0.3 + g * 0.7, 0.3 + b * 0.7)
   arrow.glow:SetVertexColor(r, g, b, 0.6)
   local t = ns.Theme()
   local plate = t.plate or t.value or { 1, 0.86, 0.5 }
-  arrow.name:SetTextColor(plate[1], plate[2], plate[3])
+  arrow.pname:SetTextColor(plate[1], plate[2], plate[3])
 end
 local function layerTex(file, layer, sub, size)
   local t = arrow.face:CreateTexture(nil, layer, nil, sub or 0)
   t:SetTexture(MEDIA .. file); t:SetPoint("CENTER"); t:SetSize(size, size)
   return t
 end
+-- the same for the dragon's plate: from the middle of the dial out, or mirrored
+local function fitDragon()
+  local w = math.ceil(math.max((arrow.name:GetStringWidth() or 0) + 20, arrow.dist:GetStringWidth() or 0))
+  local wide = math.max(772 * K, w + 169 * K + 6)
+  local out = 175 * K + wide                     -- how far the plate reaches from the middle
+  local x = arrow:GetCenter()
+  local left = x ~= nil and (x + out) * arrow:GetScale() > UIParent:GetWidth()
+  if arrow.plateW == wide and arrow.plateLeft == left and arrow.kind == arrow.shownKind then return end
+  arrow.plateW, arrow.plateLeft, arrow.shownKind = wide, left, arrow.kind
+  local p, s, near, far = arrow.dplate, left and -1 or 1, left and "RIGHT" or "LEFT", left and "LEFT" or "RIGHT"
+  p:SetSize(wide, 400 * K); p:ClearAllPoints(); p:SetPoint(near, arrow, "CENTER", 175 * K * s, 0)
+  local fixed, stretch = 0, 0
+  for i, v in ipairs(PIECES) do if i == 2 or i == 4 then stretch = stretch + v[2] - v[1] else fixed = fixed + v[2] - v[1] end end
+  local at, grow = 0, (wide - fixed * K) / stretch
+  for i, v in ipairs(PIECES) do
+    local t, pw = p.bits[i], (v[2] - v[1]) * ((i == 2 or i == 4) and grow or K)
+    local a, b = (v[1] - 500) / 1024, (v[2] - 500) / 1024; if left then a, b = b, a end
+    t:SetTexCoord(a, b, 0, 200 / 256); t:SetSize(pw, 400 * K); t:ClearAllPoints(); t:SetPoint("TOP" .. near, p, "TOP" .. near, at * s, 0); at = at + pw
+  end
+  local sign, pad = SIGN[arrow.kind] or 2, 92 * K
+  p.sign:SetTexCoord(sign / 4, (sign + 1) / 4, 0, 1); p.sign:ClearAllPoints(); p.sign:SetPoint(near, p, near, (pad - 1) * s, 7)
+  arrow.name:ClearAllPoints(); arrow.name:SetPoint(near, p, near, (pad + 19) * s, 7); arrow.name:SetJustifyH(near)
+  arrow.dist:ClearAllPoints(); arrow.dist:SetPoint(near, p, near, (pad + 1) * s, -8); arrow.dist:SetJustifyH(near)
+  arrow.over = out - DIAL / 2
+  arrow:SetHitRectInsets(left and -arrow.over or 0, left and 0 or -arrow.over, 0, 0)
+end
 -- the plate is as wide as its words, and sits on whichever side of the compass has room for it
 local function fitPlate()
+  if DRAGON then return fitDragon() end
   local w = math.max(84, math.ceil(math.max(arrow.name:GetStringWidth() or 0, arrow.dist:GetStringWidth() or 0)) + 12)
   local x = arrow:GetCenter()
   local left = x ~= nil and x * arrow:GetScale() + (DIAL / 2 + w + 14) * arrow:GetScale() > UIParent:GetWidth()
@@ -207,7 +263,7 @@ local function fitPlate()
   arrow.name:SetPoint("TOP" .. side, p, "TOP" .. side, pad * s, -2); arrow.name:SetJustifyH(side)
   arrow.dist:SetPoint("BOTTOM" .. side, p, "BOTTOM" .. side, pad * s, 2); arrow.dist:SetJustifyH(side)
   -- the plate belongs to the arrow: it's dragged by it, and stays on the screen with it
-  local over = w + 14
+  local over = w + 14; arrow.over = over
   arrow:SetHitRectInsets(left and -over or 0, left and 0 or -over, 0, 0)
 end
 -- Its spot is kept as the middle of the compass in the screen's own units, so changing the arrow's size
@@ -282,7 +338,7 @@ local function placeHit()
   end
   local s, x, y = arrow:GetScale(), arrow:GetCenter()
   if not x then return end
-  local w, extra = DIAL * s, ((arrow.plateW or 84) + 14) * s
+  local w, extra = DIAL * s, (arrow.over or 98) * s
   local left, bottom = x * s - w / 2 - (arrow.plateLeft and extra or 0), y * s - w / 2
   if hit.l ~= left or hit.b ~= bottom or hit.w ~= w + extra then
     hit.l, hit.b, hit.w = left, bottom, w + extra
@@ -307,11 +363,12 @@ local function build()
   arrow.face:SetFrameLevel(arrow.plate:GetFrameLevel() + 5)
   arrow.dial = layerTex("Guide_Dial", "BACKGROUND", 0, DIAL)
   arrow.glow = layerTex("Compass_Glow", "BORDER", 0, DIAL * 1.12); arrow.glow:SetBlendMode("ADD")
-  arrow.tip = layerTex("Arrow", "ARTWORK", 0, DIAL * 1.12)
+  arrow.ptip = layerTex("Arrow", "ARTWORK", 0, DIAL * 1.12)
   arrow.bezel = layerTex("Guide_Bezel", "ARTWORK", 2, DIAL)
   arrow.gems = layerTex("Guide_Gems", "OVERLAY", 0, DIAL)
-  arrow.name = U.Text(arrow.plate, 13, "LEFT")
-  arrow.dist = U.Text(arrow.plate, 12, "LEFT")
+  arrow.pname = U.Text(arrow.plate, 13, "LEFT")
+  arrow.pdist = U.Text(arrow.plate, 12, "LEFT")
+  arrow.name, arrow.dist, arrow.tip = arrow.pname, arrow.pdist, arrow.ptip
   arrow.dist:SetTextColor(0.94, 0.92, 0.88)
   -- drag it anywhere (it stays there, even after a /reload); right-click to put it away
   arrow:EnableMouse(true); arrow:SetMovable(true); arrow:RegisterForDrag("LeftButton")
@@ -331,7 +388,7 @@ local function build()
     GameTooltip:AddLine("Drag to move. Right-click to put it away.", 1, 1, 1); GameTooltip:Show()
   end)
   arrow:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  ns.PlaceArrow()
+  lookArrow(); ns.PlaceArrow()
   local since = 0
   arrow:SetScript("OnUpdate", function(self, elapsed)
     since = since + elapsed
@@ -355,6 +412,7 @@ local function build()
       local turn = math.atan2(dy, dx) - facing
       self.tip:SetAlpha(1); self.tip:SetRotation(turn)
       self.glow:SetAlpha(1); self.glow:SetRotation(turn)
+      if self.card then self.card:SetRotation(-facing) end      -- its N is the real north
     else self.tip:SetAlpha(0.3); self.glow:SetAlpha(0) end
     self.dist:SetText(yards <= ARRIVE and "here: click to target" or yards >= 1000 and string.format("%.1fk yards", yards / 1000) or (math.floor(yards + 0.5) .. " yards"))
     fitPlate(); placeHit()
@@ -367,11 +425,14 @@ function ns.GuideTo(t)
   target = t
   if not t then if arrow then arrow:Hide() end; placeHit(); return end
   build()
+  arrow.kind = t.kind or t.mob and not t.trainer and "rare" or "place"
   arrow.name:SetText((t.name:match("^%s*([^,]+)") or t.name))
   arrow.dist:SetText("")
   arrow:Show()
   fitPlate(); placeHit()
 end
+-- the look picked in the settings, on an arrow that's already up
+function ns.ArrowLook() if arrow then lookArrow(); paintArrow(); ns.PlaceArrow(); placeHit() end end
 function ns.WhereAmI() return whereAmI() end
 
 -- When you die: the arrow points to your corpse while you're a ghost, and goes back to whatever
@@ -433,7 +494,7 @@ function ns.GuideNearestFlight()
     end
   end
   if not best then ns.Say("no learned flight master on this continent yet: open a flight master's map once and they'll be remembered."); return end
-  ns.GuideTo({ name = best[1], cont = best[2], x = best[3], y = best[4] })
+  ns.GuideTo({ name = best[1], cont = best[2], x = best[3], y = best[4], kind = "flight" })
   ns.Say("nearest flight master you've learned: " .. best[1] .. ".")
 end
 if U.On then U.On("THEME_CHANGED", "atlas-arrow", paintArrow) end

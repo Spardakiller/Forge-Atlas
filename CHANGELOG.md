@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.24.0] - 2026-12-30
+### Added
+- The dragon compass: a new look for the on-screen arrow, with art of its own. Its compass card turns with you so N is true north, and a sign tells a rare, a flight master or a place apart. The plate grows with the name and swaps sides at the edge of the screen.
+- Setting "Arrow look" (Getting there page): Dragon compass or Your theme's colours (the arrow as it was).
+
 ## [1.23.0] - 2026-12-30
 ### Added
 - With Forge Journal installed, a click on a dungeon opens its page there (the one for your level, where several share a door). Its tooltip says so.

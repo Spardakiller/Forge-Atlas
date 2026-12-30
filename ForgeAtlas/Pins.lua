@@ -477,7 +477,7 @@ end
 local function flightClick(self, button)
   local n = F.nodes[self.node]
   if button == "RightButton" then
-    if ns.GuideTo then ns.GuideTo({ name = n[1], cont = n[2], x = n[3], y = n[4] }) end
+    if ns.GuideTo then ns.GuideTo({ name = n[1], cont = n[2], x = n[3], y = n[4], kind = "flight" }) end
   elseif ns.PlanClick then ns.PlanClick(self.node) end
 end
 local function placeClick(self, button)

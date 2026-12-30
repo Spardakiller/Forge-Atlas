@@ -15,7 +15,7 @@ C_Map={GetBestMapForUnit=function() return 1415 end,GetMapInfo=function() return
 GetPlayerFacing=function() return 0 end
 local said={}
 local ns={U=ForgeUI,ADDON="ForgeAtlas",Theme=function() return ForgeUI.theme or ForgeUI.Theme and ForgeUI.Theme() or {} end,IsSecret=function() return false end,XY=function(v) if v then return v.x,v.y end end,Say=function(t) said[#said+1]=t end,
- db={arrowSize=1.3},FLIGHTS={nodes={},paths={}},Gem=function() return .7,.4,1 end,LineSet=function() return {} end}
+ db={arrowSize=1.3,arrowLook="theme"},FLIGHTS={nodes={},paths={}},Gem=function() return .7,.4,1 end,LineSet=function() return {} end}
 local D=HERE.."../ForgeAtlas/"
 assert(loadfile(D.."Data/Rares.lua"))("ForgeAtlas",ns)
 for _,f in ipairs{"Rares.lua","Plan.lua"} do assert(loadfile(D..f))("ForgeAtlas",ns) end
@@ -46,5 +46,20 @@ for _,v in ipairs{{1920,1080,1},{1920,1080,.71},{2560,1440,.64},{3840,2160,1}} d
  ns.db.arrowSize=1 ns.db.arrowUnits=nil WOW.fire("UI_SCALE_CHANGED")
  local px=54*a:GetScale()*v[3]*v[2]/768 print(v[1],v[2],v[3],"arrow",px) ok("arrow size",px/v[2]<=.051 and px/v[2]>.03) end
 UIParent.scale=1 ns.db.arrowSize=1.3 ns.db.arrowUnits=nil ns.PlaceArrow() ok("old pick as it was",math.abs(a:GetScale()-1.3)<.001) ns.PlaceArrow() ok("once",math.abs(a:GetScale()-1.3)<.001)
+-- the dragon compass
+local OUT=HERE.."harness_out/"
+UIParent.w,UIParent.h=1920/1080*768,768 GetPhysicalScreenSize=function() return 1920,1080 end
+local facing=0 GetPlayerFacing=function() return facing end
+ns.db.arrowSize=1 ns.db.arrowUnits=2 ns.db.arrowPos=nil ns.db.arrowLook="dragon" ns.ArrowLook()
+pos={x=.5,y=.5} ns.GuideTo({name="The Blackwood Corrupted",kind="place",cont=0,x=-500,y=-2150}) WOW.tick(.1)
+ok("dragon: its words and arrow",a.dist:GetText()=="1.4k yards" and a.dplate:IsShown() and a.dface:IsShown() and not a.plate:IsShown() and not a.face:IsShown())
+local px=92*a:GetScale() ok("dragon: no bigger than a tenth of the screen",px*1080/768/1080<=.1)
+if WOW.dump then WOW.dump(OUT.."arrow_dragon.json") end local l,t3,r,b=rect(a) print("dragon box",l,t3,r,b)
+local _,_,pr=rect(a.dplate) local _,_,nr=rect(a.name) ok("dragon: the name fits",nr<pr-10)
+facing=math.pi/2 WOW.tick(.1) ok("dragon: N turns against you",math.abs((a.card.rotation or 0)+math.pi/2)<.01)
+ns.GuideTo({name="Ro'Bark the Very Long Named Rare of Hillsbrad",mob="Ro'Bark",cont=0,x=-900,y=-900}) WOW.tick(.1) ok("dragon: a rare's skull",a.kind=="rare" and h:IsShown()) ok("dragon: button covers it",same())
+_,_,pr=rect(a.dplate) _,_,nr=rect(a.name) ok("dragon: a long name fits",nr<pr-10) if WOW.dump then WOW.dump(OUT.."arrow_dragon_long.json") end
+ns.db.arrowPos={"CENTER","BOTTOMLEFT",UIParent:GetWidth()-60,300} ns.PlaceArrow() WOW.tick(.1) local L=rect(a.dplate) l=rect(a) ok("dragon: mirrored at the edge",L<l) if WOW.dump then WOW.dump(OUT.."arrow_dragon_left.json") end
+ns.db.arrowPos=nil ns.db.arrowLook="theme" ns.ArrowLook() ok("back to the theme's",a.plate:IsShown() and not a.dplate:IsShown() and a.name:GetText()~="")
 print("errors",#WOW.errors,WOW.errors[1])
 os.exit(bad==0 and #WOW.errors==0 and 0 or 1)

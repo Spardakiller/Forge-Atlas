@@ -93,6 +93,7 @@ U.AddPage({ app = "atlas", key = "travel", cat = "map", tab = "Getting there", g
     toggle(p, "Arrow to your corpse", "corpseArrow", "While you're a ghost.")
     p:Buttons({ { "Nearest flight master", function() if U.studio then U.studio:Hide() end; ns.GuideNearestFlight() end }, { "Put the arrow away", function() ns.GuideTo(nil) end }, { "Clear flight plan", function() ns.ClearPlan() end } })
     p:Look()
+    do local g, s = pick("arrowLook", "dragon"); p:Choice("Arrow look", { { "dragon", "Dragon compass" }, { "theme", "Your theme's colours" } }, g, s, "The letters on the dragon compass turn with you, so its N is always north.") end
     local g, s = pick("arrowSize", 1); p:Choice("Arrow size", { { 0.8, "Small" }, { 1, "Standard" }, { 1.3, "Large" }, { 1.7, "Extra large" } }, g, s, "Drag the arrow itself to move it. Right-click it to put it away.")
     p:Extras()
     p:Buttons({ { "Use built-in ways", function() ns.UseBuiltIn() end, "Puts the zone arrows you placed by hand aside wherever there's a built-in one. Arrows you walked stay." }, { "Bring my arrows back", function() ns.UseMine() end } })
