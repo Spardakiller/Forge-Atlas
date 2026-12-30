@@ -3,6 +3,10 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.22.1", items = {
+    { tag = "FIXED", title = "Room for other addons' markers", text = "Markers from other addons, such as a levelling guide's steps, are no longer hidden under quest icons or Forge icons. Ours move aside for them." },
+    { tag = "FIXED", title = "Names that ran together", text = "Place names no longer run into the names of rares or lie over quest icons, and names at the bottom of the map aren't cut off by the bar." },
+  } },
   { version = "1.22.0", items = {
     { tag = "NEW", title = "Bigger or smaller map icons", text = "Pick Small, Standard, Large or Extra large for the icons Forge puts on the map and the names under them. It's in the settings under World map, or type /fatlas icons large. Small shrinks the icons only, so names stay easy to read." },
     { tag = "IMPROVED", title = "Names you can read", text = "Names on the map no longer run into each other. One with no room under its icon goes above or beside it, or waits until you zoom in." },

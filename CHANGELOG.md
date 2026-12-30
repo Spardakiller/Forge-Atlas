@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.22.1] - 2026-12-30
+### Fixed
+- Markers that other addons put on the map are no longer covered (#30). Quest icons and Forge Atlas's own icons move aside for them, and move again as markers come and go. Works for addons that use the shared HereBeDragons library.
+- Names no longer lie over quest icons or other addons' markers, and the names of places on the real ground no longer run into the names of rares.
+- Names at the bottom of the map are no longer cut in half by the bar: they go above or beside their icon, or wait until you zoom in (rares).
+
 ## [1.22.0] - 2026-12-29
 ### Added
 - Icon and text size (#17): Small, Standard, Large and Extra large, for every icon Forge Atlas puts on the map and the names under them. Settings > World map > Look, or `/fatlas icons small | standard | large | extra`. The game's own icons, quests included, stay as they are.

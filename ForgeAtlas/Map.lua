@@ -757,7 +757,10 @@ function ns.WindowScale()
   if not eff or not ui or ui <= 0 or ns.IsSecret(eff) then return 1 end
   return math.max(1, math.min(2.5, eff / ui))
 end
+-- how much of the map's bottom the bar covers, in the map's own units (cs: zoom and window size together)
+function ns.BarCover(cs) return bar and bar:IsShown() and BAR_H / cs or 0 end
 local lastMap, lastScale, lastW, lastWin, since = nil, nil, nil, nil, 0
+local lastGuests, guestWait = nil, 0
 local function tick(_, elapsed)
   if not canvas then return end
   local id, sc, w = ns.MapID(), canvas:GetScale(), canvas:GetWidth()
@@ -783,6 +786,17 @@ local function tick(_, elapsed)
     lastScale, lastW = sc, w
     if ns.LayoutPins then ns.LayoutPins() end
     if ns.LayoutTerrain then ns.LayoutTerrain() end
+  end
+  -- another addon's marker or a quest icon came, went or moved: make room for it
+  guestWait = guestWait + (elapsed or 0)
+  if guestWait >= 0.25 and ns.GuestKey then
+    guestWait = 0
+    local ok, key = pcall(ns.GuestKey, w, canvas:GetHeight())
+    if ok and key ~= lastGuests then
+      lastGuests = key
+      if ns.LayoutPins then ns.LayoutPins() end
+      if ns.LayoutTerrain then ns.LayoutTerrain() end
+    end
   end
   since = since + (elapsed or 0)
   if since >= 0.05 then

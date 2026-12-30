@@ -372,6 +372,43 @@ local function put(pin)
   if o then x, y = x + o[1], y + o[2] end
   pin:ClearAllPoints(); pin:SetPoint("CENTER", ns.Canvas(), "TOPLEFT", x, -y)
 end
+-- where each quest icon is drawn, for names and icons that keep clear of it (Pins.lua): { across, down,
+-- half the width, half the height }, in the map's own units
+function ns.QuestBoxes(cw, ch)
+  local out, map = {}, WorldMapFrame
+  if not (map and map.EnumeratePinsByTemplate) then return out end
+  for pin in map:EnumeratePinsByTemplate(PIN) do
+    local key, x, y, w = spot(pin)
+    if key and pin:IsShown() then
+      local o, s = slide[key], cw / w
+      if o then x, y = x + o[1], y + o[2] end
+      out[#out + 1] = { x * s, y * s, GAP / 2 * s, GAP / 2 * s }
+    end
+  end
+  return out
+end
+-- another addon's markers stay put, and the push can leave an icon caught between two of them: it then
+-- takes the nearest spot that's clear of everything
+local function clearOf(list, guests)
+  local function bad(a, x, y)
+    for _, g in ipairs(guests) do if (x - g.x) ^ 2 + (y - g.y) ^ 2 < g.need * g.need then return true end end
+    for _, b in ipairs(list) do if b ~= a and (x - b.x) ^ 2 + (y - b.y) ^ 2 < (GAP - 0.5) ^ 2 then return true end end
+  end
+  for _, a in ipairs(list) do
+    local caught
+    for _, g in ipairs(guests) do if (a.x - g.x) ^ 2 + (a.y - g.y) ^ 2 < (g.need - 0.5) ^ 2 then caught = true; break end end
+    if caught then
+      local found
+      for r = 1, 24 do
+        for k = 0, 23 do
+          local x, y = a.bx + math.cos(k * math.pi / 12) * r * 4, a.by + math.sin(k * math.pi / 12) * r * 4
+          if x > 12 and x < a.w - 12 and y > 12 and y < a.h - 12 and not bad(a, x, y) then a.x, a.y, found = x, y, true; break end
+        end
+        if found then break end
+      end
+    end
+  end
+end
 -- list = { { key, bx, by, w, h } }: fills in x, y so that no two are closer than GAP
 local function spread(list)
   table.sort(list, function(a, b) return a.key < b.key end)      -- the same icons always land the same way
@@ -412,7 +449,7 @@ local function spreadIcons()
       if next(slide) and pin and pin.pinTemplate == PIN then pcall(put, pin) end
     end)
   end
-  local list, pins, names = {}, {}, {}
+  local list, pins, names, guests = {}, {}, {}, {}
   for pin in map:EnumeratePinsByTemplate(PIN) do
     local key, x, y, w, h = spot(pin)
     if key then
@@ -423,11 +460,20 @@ local function spreadIcons()
       end
     end
   end
+  if list[1] and ns.Guests then                                  -- other addons' markers, in the icons' units
+    local w, h = list[1].w, list[1].h
+    for _, b in ipairs(ns.Guests(w, h)) do
+      local s = num(ns.Canvas():GetWidth()) / w
+      guests[#guests + 1] = { x = b[1], y = b[2], need = GAP / 2 + math.max(b[3], b[4]) / s + 1 }
+      names[#names + 1] = "~" .. math.floor(b[1]) .. "," .. math.floor(b[2]) .. "," .. math.floor(b[3])
+    end
+  end
+  report.guests = #guests
   table.sort(names)
   local all = table.concat(names, " ")
   if all == spreadKey and #pins == (report.spreadOf or 0) then return end
   spreadKey, report.spreadOf = all, #pins
-  spread(list)
+  spread(list); clearOf(list, guests)
   wipe(slide)
   report.moved = 0
   for _, a in ipairs(list) do

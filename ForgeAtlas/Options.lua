@@ -135,6 +135,7 @@ SlashCmdList.FORGEATLAS = function(msg)
     if ns.QuestPageReport then print("  quest page: " .. tostring(ns.QuestPageReport().state)) end
     local g = ns.TerrainReport and ns.TerrainReport()
     if g then print("  real ground: " .. (g.on and "on" or "off") .. ", pictures placed " .. g.shown .. ", loaded " .. g.ready .. ", open sea " .. g.sea .. (g.ms and (", took " .. string.format("%.1f", g.ms) .. " ms") or "")) end
+    if ns.GuestReport then print("  markers from other addons: " .. ns.GuestReport()) end
     local q = ns.QuestReport and ns.QuestReport()
     if q then
       local kinds = {}

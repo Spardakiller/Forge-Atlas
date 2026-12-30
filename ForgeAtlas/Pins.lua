@@ -196,11 +196,95 @@ end
 -- icons keep their size on screen while the map zooms: the map picture is scaled by the zoom, so
 -- each icon is scaled by the opposite amount, and its spot worked out in its own units
 -- one icon at its spot. An icon you're pointing at is drawn a quarter larger.
+local function at(p, w, h) return p.x * w + (p.ox or 0), p.y * h + (p.oy or 0) end      -- (ox, oy: moved aside, below)
 local function place(p, cs, w, h)
+  local x, y = at(p, w, h)
   local k = (p.hover and 1.25 or 1) * ns.IconScale() / cs
   p:SetScale(k)
   p:ClearAllPoints()
-  p:SetPoint("CENTER", layer, "TOPLEFT", p.x * w / k, -p.y * h / k)
+  p:SetPoint("CENTER", layer, "TOPLEFT", x / k, -y / k)
+end
+---------------------------------------------------------------------------------------
+-- Room for others (1.22.1). Other addons put their own markers on the map, nearly all of them with the
+-- shared HereBeDragons library. Ours used to lie on top of them and could hide them completely. Theirs
+-- stay where they are and ours move aside, and names keep clear of theirs and of the quest icons.
+-- Only read, never changed. With more than MANY (a gathering addon, say) there's no room to make.
+---------------------------------------------------------------------------------------
+local GUEST, MANY = "HereBeDragonsPinsTemplate", 40
+local function value(v) if type(v) == "number" and not ns.IsSecret(v) then return v end end
+-- each one as { across, down, half the width, half the height }, in the map's own units
+function ns.Guests(w, h)
+  local out, map = {}, WorldMapFrame
+  if not (map and map.EnumeratePinsByTemplate) then return out end
+  for pin in map:EnumeratePinsByTemplate(GUEST) do
+    local x, y, icon = value(pin.normalizedX), value(pin.normalizedY), pin.icon
+    if x and y and icon and pin:IsShown() and icon:IsShown() then
+      local s = (value(pin:GetScale()) or 1) * (value(icon:GetScale()) or 1) / 2
+      local iw, ih = (value(icon:GetWidth()) or 0) * s, (value(icon:GetHeight()) or 0) * s
+      if iw > 0 and ih > 0 then out[#out + 1] = { x * w, y * h, iw, ih } end
+      if #out > MANY then return {} end
+    end
+  end
+  return out
+end
+-- for /fatlas status: told apart, "none sent" is the other addon's side, "hidden" is the map's
+function ns.GuestReport()
+  local all, seen, map = 0, 0, WorldMapFrame
+  if not (map and map.EnumeratePinsByTemplate) then return "can't tell" end
+  for pin in map:EnumeratePinsByTemplate(GUEST) do
+    all = all + 1
+    if pin.icon and pin:IsVisible() and pin.icon:IsVisible() and (value(pin.icon:GetEffectiveAlpha()) or 1) > 0.05 then seen = seen + 1 end
+  end
+  return all .. " on this map, " .. seen .. " showing"
+end
+-- changes when a marker or a quest icon comes, goes or moves, so the map can be laid out again (Map.lua)
+function ns.GuestKey(w, h)
+  local n, sum = 0, 0
+  for _, list in ipairs({ ns.Guests(w, h), ns.QuestBoxes and ns.QuestBoxes(w, h) or {} }) do
+    for _, b in ipairs(list) do n = n + 1; sum = sum + b[1] * 7.31 + b[2] * 3.17 + b[3] end
+  end
+  return n .. ":" .. math.floor(sum * 10)
+end
+local others = {}                                      -- markers and quest icons, as of the last layout
+local function hits(x, y, half, list, skip, gap)
+  for _, b in ipairs(list) do
+    if b[5] ~= skip or not skip then
+      local dx, dy = x - b[1], y - b[2]
+      local need = half + math.max(b[3], b[4]) + gap
+      if dx * dx + dy * dy < need * need then return true end
+    end
+  end
+end
+-- our icon goes to the nearest free spot round the marker it would cover; none close by, it stays
+local function moveAside(w, h, cs)
+  local guests = ns.Guests(w, h)
+  others = {}
+  for _, b in ipairs(guests) do others[#others + 1] = b end
+  for _, b in ipairs(ns.QuestBoxes and ns.QuestBoxes(w, h) or {}) do others[#others + 1] = b end
+  local c, ours = cs / ns.IconScale(), {}
+  for i = 1, used do
+    local p = pins[i]
+    p.ox, p.oy = nil, nil
+    if p:IsShown() then ours[#ours + 1] = { p.x * w, p.y * h, p:GetWidth() / 2 / c, p:GetWidth() / 2 / c, p } end
+  end
+  if #guests == 0 then return end
+  local gap, step = 1 / cs, 4 / cs
+  for _, o in ipairs(ours) do
+    local x, y, half = o[1], o[2], o[3]
+    if hits(x, y, half, guests, nil, 0) then
+      local done
+      for r = 1, 18 do
+        for a = 0, 15 do
+          local nx, ny = x + math.cos(a * math.pi / 8) * r * step, y + math.sin(a * math.pi / 8) * r * step
+          if nx > half and nx < w - half and ny > half and ny < h - half
+            and not hits(nx, ny, half, others, nil, gap) and not hits(nx, ny, half, ours, o[5], gap) then
+            o[1], o[2], o[5].ox, o[5].oy, done = nx, ny, nx - x, ny - y, true; break
+          end
+        end
+        if done then break end
+      end
+    end
+  end
 end
 -- Names never run into each other or under an icon. One with no room under its icon goes above
 -- or beside it, or waits until you zoom in (its tooltip still has it): dungeons first, then ways out, then the rest.
@@ -214,13 +298,15 @@ local function fitNames(w, h, cs)
   end
   table.sort(named, function(a, b) local x, y = rank(a), rank(b); if x ~= y then return x < y end return a.n < b.n end)
   local taken = {}
-  for i = 1, used do local p = pins[i]; if p:IsShown() then taken[#taken + 1] = { p.x * w, p.y * h, p:GetWidth() / 2 / c, p:GetWidth() / 2 / c, p } end end
+  for i = 1, used do local p = pins[i]; if p:IsShown() then local x, y = at(p, w, h); taken[#taken + 1] = { x, y, p:GetWidth() / 2 / c, p:GetWidth() / 2 / c, p } end end
+  for _, b in ipairs(others) do taken[#taken + 1] = b end
+  local floor = h - (ns.BarCover and ns.BarCover(cs) or 0)             -- the bar along the bottom would cut a name in half
   for _, p in ipairs(named) do
     local two = (p.sub:GetText() or "") ~= ""
     local hw, hh = math.max(p.label:GetStringWidth(), two and p.sub:GetStringWidth() or 0) / 2 / c, (two and 2 or 1) * line / 2 / c
     local half = p:GetHeight() / 2 / c
     local function free(x, y)
-      if y - hh < 0 or y + hh > h or x - hw < 0 or x + hw > w then return false end
+      if y - hh < 0 or y + hh > floor or x - hw < 0 or x + hw > w then return false end
       for _, b in ipairs(taken) do
         if b[5] ~= p and math.abs(x - b[1]) < hw + b[3] and math.abs(y - b[2]) < hh + b[4] then return false end
       end
@@ -229,7 +315,8 @@ local function fitNames(w, h, cs)
     p.box = nil
     for i, s in ipairs(SEATS) do
       local dx, dy = s[1] * (half + hw + 3 / c), s[2] * (half + hh)
-      local x, y = p.x * w + dx, p.y * h + dy
+      local px, py = at(p, w, h)
+      local x, y = px + dx, py + dy
       if free(x, y) then
         p.box = { x, y, hw, hh, p.label:GetText() }; taken[#taken + 1] = p.box
         p.label:ClearAllPoints()
@@ -248,6 +335,7 @@ function ns.LayoutPins()
   if not cs or cs <= 0 then cs = 1 end
   cs = cs * (ns.WindowScale and ns.WindowScale() or 1)   -- zoom, and how far the window itself is enlarged
   local w, h = canvas:GetWidth(), canvas:GetHeight()
+  moveAside(w, h, cs)
   for i = 1, used do place(pins[i], cs, w, h) end
   fitNames(w, h, cs)
   if ns.FitRareNames then ns.FitRareNames(w, h, cs) end
@@ -259,11 +347,13 @@ end
 -- { across, down, half the width, half the height, name }, in the map's own units
 function ns.PinBoxes(w, h, cs)
   local out = {}
+  for _, b in ipairs(others) do out[#out + 1] = b end
   cs = cs / ns.IconScale()
   for i = 1, used do
     local p = pins[i]
     if p:IsShown() then
-      local x, y, half = p.x * w, p.y * h, p:GetWidth() / 2 / cs
+      local x, y = at(p, w, h)
+      local half = p:GetWidth() / 2 / cs
       out[#out + 1] = { x, y, half, half }
       local text = p.label:GetText()
       if text and text ~= "" and p.box then out[#out + 1] = p.box end

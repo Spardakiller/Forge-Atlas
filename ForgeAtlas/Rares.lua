@@ -148,21 +148,23 @@ end
 function ns.FitRareNames(w, h, cs)
   clearDots()
   if #shown == 0 then return end
-  for _, p in ipairs(shown) do p.label:SetText(""); p.sub:SetText("") end
+  for _, p in ipairs(shown) do p.label:SetText(""); p.sub:SetText(""); p.box = nil end
   local taken = ns.PinBoxes(w, h, cs)
+  local floor = h - (ns.BarCover and ns.BarCover(cs) or 0)
   cs = cs / ns.IconScale()
   for i = #shown, 1, -1 do                            -- rares before treasures
     local p = shown[i]
     local tall = (p.level and 2 or 1) * ns.NameLine() / cs
-    local x, y, hw, hh = p.x * w, p.y * h + p:GetHeight() / 2 / cs + tall / 2, p.nameW / 2 / cs, tall / 2
-    local free = x - hw > 0 and x + hw < w and y + hh < h
+    local x, y, hw, hh = p.x * w + (p.ox or 0), p.y * h + (p.oy or 0) + p:GetHeight() / 2 / cs + tall / 2, p.nameW / 2 / cs, tall / 2
+    local free = x - hw > 0 and x + hw < w and y + hh < floor
     for _, b in ipairs(taken) do
       if not free then break end
       if math.abs(x - b[1]) < hw + b[3] and math.abs(y - b[2]) < (hh + b[4]) * 0.9 then free = false end
     end
     if free then
       p.label:SetText(p.rare[2]); p.sub:SetText(p.level or "")
-      taken[#taken + 1] = { x, y, hw, hh }
+      p.box = { x, y, hw, hh, p.rare[2] }              -- (and the names written later, Terrain.lua, keep clear of it)
+      taken[#taken + 1] = p.box
     end
   end
 end

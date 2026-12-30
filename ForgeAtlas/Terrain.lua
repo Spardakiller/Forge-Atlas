@@ -113,6 +113,7 @@ local function placeNames(w, h, cs)
   local taken = ns.PinBoxes and ns.PinBoxes(w, h, cs) or {}      -- { across, down, half width, half height, name }
   local size = math.max(6, math.floor(PX / cs + 0.5))
   local tall = size * 0.55
+  local floor = h - (ns.BarCover and ns.BarCover(cs) or 0)
   for _, fs in ipairs(set.names) do
     if fs.size ~= size then fs.size = size; fs:SetFont(U.font, size, "OUTLINE") end
     local x, y = (e[2] - fs.wy) / (e[2] - e[4]) * w, (e[1] - fs.wx) / (e[1] - e[3]) * h
@@ -123,7 +124,7 @@ local function placeNames(w, h, cs)
     end
     if not twice then
       for _, n in ipairs(NUDGE) do
-        local cy, hit = math.max(tall, math.min(h - tall, y + n * size)), false
+        local cy, hit = math.max(tall, math.min(floor - tall, y + n * size)), false
         for _, o in ipairs(taken) do
           if math.abs(o[1] - x) < o[3] + half and math.abs(o[2] - cy) < o[4] + tall then hit = true; break end
         end
