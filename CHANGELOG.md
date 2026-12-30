@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.26.0] - 2026-12-30
+### Added
+- Herb and ore spots for 48 zones are built in, so gathering loops work without another addon (#21). They come in a second folder, `ForgeAtlas_Spots`, which loads only when you use Gathering. Keep both folders in AddOns.
+- Data from ForeverDB.net (https://foreverdb.net), GPL-3.0, partly from CMaNGOS classic-db: about 2,100 spots seen in Forever, the rest from the original game, which may differ.
+- A spot you've gathered yourself, or that GatherMate2 also holds, counts once.
+
 ## [1.25.1] - 2026-12-30
 ### Changed
 - Gathering routes (#21): a zone where nothing raises your skill yet says what the first herb or ore there is and the skill it needs, or that you've outgrown it, and a button shows your best zone's loop. It used to say no spots were known, beside a grey button.

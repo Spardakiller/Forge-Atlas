@@ -1,0 +1,24 @@
+Forge Atlas: Gathering Spots
+============================
+
+    Data from ForeverDB.net (https://foreverdb.net)
+
+This folder is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License, version 3 (COPYING.txt), with ForeverDB.net's additional attribution term (ForeverDB-LICENSE.txt). It comes
+WITHOUT ANY WARRANTY. If you copy any of it, keep the notices in the files and show the credit above.
+
+What's here
+  Spots.lua   where herbs and ore veins grow, zone by zone.
+              - Seen by players in WoW: Forever: Copyright (C) 2026 ForeverDB.net, GPL-3.0 with the attribution term.
+              - Spots of the original game: from CMaNGOS classic-db (https://github.com/cmangos/classic-db),
+                Copyright (C) the CMaNGOS project and its contributors, GPL-3.0. They may differ in Forever.
+              From ForeverDB's Data\Gather.lua (built 2026-12-19), as copied in the Forager addon by DrKlampz
+              (https://github.com/DrKlampz/forager, Spawns_Data.lua).
+              Changed for Forge Atlas on 2026-12-30: only herbs and ores kept, the kinds of one ore put together, the
+              two lists of each zone joined, names in place of numbers.
+
+The source of Spots.lua is the file itself. The script that writes it, tools/make_spots.py, is in
+https://github.com/Spardakiller/Forge-Atlas and is under the same licence as this folder.
+
+This is an addon of its own. Forge Atlas works without it and is not under this licence: see ForgeAtlas/Licenses.
+Not affiliated with or endorsed by ForeverDB.net or Blizzard Entertainment.

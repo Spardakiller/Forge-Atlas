@@ -141,6 +141,25 @@ local p=pins("stop") ok("a stop's click starts there",#p>0) p[2].enter(p[2]) p[2
 ns.Set("gatherFold",true) dump("gather_fold") local h=ForgeAtlasGathering:GetHeight() ns.Set("gatherFold",false) ok("folded is shorter",h<ForgeAtlasGathering:GetHeight()-100)
 local bar=CreateFrame("Button",nil,canvas) bar:SetSize(70,20) bar:SetPoint("BOTTOMLEFT",4,2) ns.ToggleLayers(bar) dump("gather_layers") bar:Hide() ns.ToggleLayers(bar)
 ForgeAtlasGathering.shut.onClick() ok("hidden: nothing left on the map",not ForgeAtlasGathering:IsShown() and #pins("stop")==0)
-ns.db.gatherRoute=true skill=nil ore=nil GetProfessions=function() end ns.RebuildPins() ok("no gathering profession: one line, no error",ForgeAtlasGathering:IsShown()) dump("gather_none")
+ns.db.gatherRoute=true skill=nil ore=nil local PROFS=GetProfessions GetProfessions=function() end ns.RebuildPins() ok("no gathering profession: one line, no error",ForgeAtlasGathering:IsShown()) dump("gather_none")
+-- the built-in spots: a folder of its own, loaded once and only when a route asks
+do local loads=0
+LibStub=nil C_AddOns.LoadAddOn=function(n) if n=="ForgeAtlas_Spots" then loads=loads+1 dofile(HERE.."../ForgeAtlas_Spots/Spots.lua") return true end end
+ns.StopGathering() ns.db.gatherSpots=nil ns.db.gatherLearn=nil ns.db.gatherKind="herbs" skill,max,ore=43,75,nil GetProfessions=PROFS
+assert(loadfile(D.."Gathering.lua"))("ForgeAtlas",ns) ForgeAtlasGathering:Hide() ForgeAtlasGathering=nil ns.StartGather() here,mapid=1439,1439 ok("not loaded before it's needed",loads==0)
+local t=os.clock() local z=ns.GatherZones(182) print(("  built in only: %s; %.0f ms the first time"):format(names(z),(os.clock()-t)*1000))
+ns.ForgetGatherCache() t=os.clock() ns.GatherZones(182) print(("  %.1f ms after picking one"):format((os.clock()-t)*1000))
+ok("loaded once",loads==1)
+local with=0 for _,m in ipairs{1439,1436,1429,1438,1432,1433} do t=os.clock() local p=ns.GatherLoop(182,m) if p and #p.stops>=3 then with=with+1 end
+  print(("  %s at 43: %s"):format(NAMES[m],p and ("%d stops, %d of %d spots, %d yards, %.0f ms"):format(#p.stops,p.spots,p.known,p.yards,(os.clock()-t)*1000) or "none")) end
+ok("loops at 43 with no other addon",with>=4)
+local p=ns.GatherLoop(182,1439) here,mapid=1439,1439 ns.RebuildPins() ns.PaintGathering() dump("gather_builtin")
+-- the same spots known from GatherMate2 too: no more of them than before
+local n=p.known local same={} for x,y in ForgeAtlasSpots[1439].Earthroot:gmatch("(%w%w)(%w%w)") do same[tonumber(x,36)*10*1000000+tonumber(y,36)*10*100]=403 end
+LibStub=function() return {GetAddon=function() return {GetNodesForZone=function(_,m,t) return pairs(m==1439 and t=="Herb Gathering" and same or {}) end,DecodeLoc=gm.DecodeLoc,GetNameForNode=gm.GetNameForNode} end} end
+ns.ForgetGatherCache() local q=ns.GatherLoop(182,1439) print("  known",n,"with GatherMate2 as well",q.known) ok("a spot both know counts once",math.abs(q.known-n)<=n*.05)
+for m,z in pairs(ForgeAtlasSpots) do for name in pairs(z) do if not (ns.HERB_SKILL[name] or ns.ORE_SKILL and ns.ORE_SKILL[name]) then ok("a name Atlas doesn't know: "..name,not ns.ORE_SKILL) end end end
+end
+
 ok("no errors",#WOW.errors==0) for i=1,math.min(5,#WOW.errors) do print(WOW.errors[i]) end
 if bad>0 then os.exit(1) end

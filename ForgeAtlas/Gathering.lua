@@ -4,8 +4,9 @@
 --   The loop: the spots known in a zone joined into a short round trip. Start it and the arrow leads you from
 --   stop to stop. It follows your skill: what no longer helps drops off, what you can newly gather joins in,
 --   from the next stop on and never in the middle of a leg.
--- Where the spots come from: what you gather yourself (noted here, shared by your characters) and, if you have
--- the GatherMate2 addon, the spots it holds. Those are only read while you play: none are kept or shipped here.
+-- Where the spots come from: ForgeAtlas_Spots, a folder of its own beside this one (from ForeverDB.net, GPL-3.0; never
+-- move its data in here), what you gather yourself (noted here, shared by your characters) and, if you have the
+-- GatherMate2 addon, the spots it holds. Those are only read while you play: none are kept or shipped.
 -- When something stops raising your skill: the original game's steps to start with (25, 50 and 100 points above
 -- what it needs), corrected by what your own gathering shows.
 local ADDON, ns = ...
@@ -119,6 +120,30 @@ local function gatherMate()
   if fine and gm and gm.GetNodesForZone and gm.DecodeLoc and gm.GetNameForNode then return gm end
 end
 function ns.HasGatherMate() return gatherMate() ~= nil end
+-- the built-in spots: an addon folder of its own (ForgeAtlas_Spots, with its own licence), loaded the first time a
+-- route asks for one. Each zone's text is turned into spots once.
+local pack
+local read = {}
+local function builtIn(map)
+  if pack == nil then
+    pack = false
+    local load = C_AddOns and C_AddOns.LoadAddOn or LoadAddOn
+    if load then pcall(load, "ForgeAtlas_Spots") end
+    if type(ForgeAtlasSpots) == "table" then pack = ForgeAtlasSpots end
+  end
+  if not (pack and pack[map]) then return end
+  if not read[map] then
+    local z = {}
+    for name, text in pairs(pack[map]) do
+      local list = {}
+      for x, y in text:gmatch("(%w%w)(%w%w)") do list[#list + 1] = { tonumber(x, 36) / 1000, tonumber(y, 36) / 1000, name } end
+      z[name] = list
+    end
+    read[map] = z
+  end
+  return read[map]
+end
+local function cell(x, y) return math.floor(x * 125) * 1000 + math.floor(y * 125) end      -- (0.8 of a hundredth of the map)
 local function spots(k, map)
   local key = k.key .. map
   if cache[key] then return cache[key] end
@@ -136,6 +161,23 @@ local function spots(k, map)
         if name and x and y and x > 0 and y > 0 and x < 1 and y < 1 then out[#out + 1] = { x, y, name } end
       end
     end)
+  end
+  -- the built-in ones: one that's already known from elsewhere counts once
+  local all = builtIn(map)
+  if all then
+    local near = {}
+    for _, p in ipairs(out) do
+      local n = near[p[3]] or {}
+      local c = cell(p[1], p[2])
+      near[p[3]] = n
+      for i = -1000, 1000, 1000 do n[c + i - 1], n[c + i], n[c + i + 1] = true, true, true end
+    end
+    for name, list in pairs(all) do
+      if skillOf(k)[name] then
+        local n = near[name]
+        for _, p in ipairs(list) do if not (n and n[cell(p[1], p[2])]) then out[#out + 1] = p end end
+      end
+    end
   end
   cache[key] = out
   return out

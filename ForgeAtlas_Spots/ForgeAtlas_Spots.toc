@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: |cffffd36bForge Atlas|r: Gathering Spots
+## Notes: Where herbs and ore veins grow, for Forge Atlas's gathering routes. Loads only when you use them. Data from ForeverDB.net (https://foreverdb.net), GPL-3.0.
+## Author: Spardakiller
+## Version: 1.26.0
+## Dependencies: ForgeAtlas
+## LoadOnDemand: 1
+## IconTexture: Interface\Icons\Spell_Nature_NatureTouchGrow
+## X-License: GPL-3.0 with ForeverDB.net's attribution term, see NOTICE.txt
+
+Spots.lua

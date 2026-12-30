@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.26.0", items = {
+    { tag = "NEW", title = "Herb and ore spots built in", text = "Gathering routes now know where herbs and ore veins grow in every zone, so loops work from the start with no other addon. What you gather yourself still counts. Data from ForeverDB.net (https://foreverdb.net): some spots are from the original game and may have moved." },
+  } },
   { version = "1.25.1", items = {
     { tag = "IMPROVED", title = "A zone that's no use to you says why", text = "Gathering routes used to say no spots were known in a zone whose herbs or ores are still too hard for you. It now names the first one you'll be able to gather there and the skill it needs, with a button to your best zone's loop." },
   } },

@@ -6,7 +6,7 @@ WoW: Forever addon, part of the Forge UI suite. Owner: Spardakiller. Addon folde
 - Requires **Forge Library** (repo Spardakiller/forge-library, folder `ForgeLibrary`, 1.18.0 or newer: the settings pages are in its Forge settings window). Themes, fonts, frames, What's New and the settings kit live there. Don't copy them in.
 
 ## Data
-- `ForgeAtlas/Data/*` comes from OpenMap (MIT, `Licenses/OpenMap-LICENSE.txt`). Keep the credit. `Data/Crossings.lua` is written by `tools/make_crossings.py` (Waypoint Tracker and Mapzeroth, MIT, plus spots walked in game). `Data/Terrain.lua` is written by `tools/make_terrain.py` (TerrainWorldMap, MIT). `Data/Rares.lua` is written by `tools/make_rares.py` and `Data/Trainers.lua` by `tools/make_trainers.py` (AllTheThings, MIT). Never copy from Leatrix Maps, Forever Fishing or other all-rights-reserved addons.
+- `ForgeAtlas/Data/*` comes from OpenMap (MIT, `Licenses/OpenMap-LICENSE.txt`). Keep the credit. `Data/Crossings.lua` is written by `tools/make_crossings.py` (Waypoint Tracker and Mapzeroth, MIT, plus spots walked in game). `Data/Terrain.lua` is written by `tools/make_terrain.py` (TerrainWorldMap, MIT). `Data/Rares.lua` is written by `tools/make_rares.py` and `Data/Trainers.lua` by `tools/make_trainers.py` (AllTheThings, MIT). `ForgeAtlas_Spots/` is an addon folder of its own (load on demand, GPL-3.0, from ForeverDB.net and CMaNGOS; the owner's yes, 2026-12-30), written by `tools/make_spots.py`: keep its credit line and licences, never move its data into `ForgeAtlas`, and give its two .toc files the same version. Never copy from Leatrix Maps, Forever Fishing or other all-rights-reserved addons.
 
 ## Branches
 - `dev`: all work happens here first. `main`: what's live. Only merge `dev` into `main` when the owner says so.
@@ -21,7 +21,7 @@ WoW: Forever addon, part of the Forge UI suite. Owner: Spardakiller. Addon folde
 ## "Push live" routine (when the owner says "push live")
 1. On `dev`: `tools/build.sh` (builds `dist/ForgeAtlas-<version>.zip`).
 2. Merge `dev` into `main` (fast-forward) and push both.
-3. Install on the owner's PC: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\ForgeAtlas` with device_commit_files. New files need a full game restart.
+3. Install on the owner's PC: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\ForgeAtlas` and `...\AddOns\ForgeAtlas_Spots` beside it, both with device_commit_files. New files need a full game restart.
 4. Remind the owner to publish the GitHub release (tag `vX.Y.Z` on `main`, attach the zip) and upload the zip to CurseForge with `curseforge/changelog-<version>.md`.
 
 ## CurseForge

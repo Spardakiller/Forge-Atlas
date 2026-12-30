@@ -13,7 +13,7 @@ Blizzard's own map, quest log and icons are kept. Forge Atlas adds:
 
 ## Install
 
-Copy the `ForgeAtlas` folder into `World of Warcraft\_forever_\Interface\AddOns\`.
+Copy the `ForgeAtlas` and `ForgeAtlas_Spots` folders into `World of Warcraft\_forever_\Interface\AddOns\`.
 
 ## Commands
 
@@ -21,7 +21,7 @@ Copy the `ForgeAtlas` folder into `World of Warcraft\_forever_\Interface\AddOns\
 
 ## Credits
 
-Zone, flight, dungeon and fishing data comes from the [OpenMap](https://github.com/openmap-world/openmap) project (MIT licence, see `ForgeAtlas/Licenses/OpenMap-LICENSE.txt`). Most built-in zone crossings come from [Waypoint Tracker](https://github.com/sanjaygbhat/wowforever-waypoint-tracker) by sanjaygbhat, whose crossings come from [Mapzeroth](https://github.com/tr0tsky0/Mapzeroth) by tr0tsky0 (both MIT, licences in the same folder). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT). Rares, treasures and profession trainers come from [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings) (MIT, licence in the same folder). Everything that draws it is Forge Atlas's own. Map art is Blizzard's and is not included.
+Zone, flight, dungeon and fishing data comes from the [OpenMap](https://github.com/openmap-world/openmap) project (MIT licence, see `ForgeAtlas/Licenses/OpenMap-LICENSE.txt`). Most built-in zone crossings come from [Waypoint Tracker](https://github.com/sanjaygbhat/wowforever-waypoint-tracker) by sanjaygbhat, whose crossings come from [Mapzeroth](https://github.com/tr0tsky0/Mapzeroth) by tr0tsky0 (both MIT, licences in the same folder). The numbers of the game's ground pictures come from TerrainWorldMap by Dramacydal (MIT). Rares, treasures and profession trainers come from [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings) (MIT, licence in the same folder). Herb and ore spots are in a separate addon folder, `ForgeAtlas_Spots`, under its own licence (GPL-3.0 with an attribution term, see `ForgeAtlas_Spots/NOTICE.txt`): Data from [ForeverDB.net](https://foreverdb.net), partly from [CMaNGOS classic-db](https://github.com/cmangos/classic-db). Everything that draws it is Forge Atlas's own. Map art is Blizzard's and is not included.
 
 ## Branches
 
