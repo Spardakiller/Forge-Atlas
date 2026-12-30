@@ -50,6 +50,9 @@ local DEFAULTS = {
   treasures = true,     -- chests, books and other finds
   gather = true,        -- herbs and ores on the zone card, for the gathering professions you have
   gatherAll = false,    -- ...and for the ones you don't
+  gatherRoute = false,  -- gathering routes: the best zones for your skill, and a loop round each (#21)
+  gatherEvery = false,  -- ...past everything you can gather, not only what raises your skill
+  gatherNote = true,    -- remember where you gather
   card = true,          -- the zone card
   cardCorner = "BOTTOMLEFT",
   cardBeside = true,    -- on the windowed map, dock the card beside the window when there's room
@@ -71,7 +74,7 @@ local DEFAULTS = {
   questLine = 0.07,     -- how thick the outline is (1 = the game's own blob edge)
   hideBlizzFlights = false,   -- take the game's own flight icons off the map (ours replace them)
 }
-ns.SETTING_KEYS = { "skin", "reveal", "tint", "terrain", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "trainers", "trainersAll", "rares", "treasures", "gather", "gatherAll", "scale", "hideBlizzFlights", "questTracked", "questSpread", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize", "arrowSize", "arrowLook", "iconSize" }
+ns.SETTING_KEYS = { "skin", "reveal", "tint", "terrain", "coords", "flights", "dungeons", "transports", "fishing", "card", "cardCorner", "cardBeside", "levelGlow", "markersOn", "books", "trainers", "trainersAll", "rares", "treasures", "gather", "gatherAll", "gatherRoute", "gatherEvery", "gatherNote", "gatherKind", "gatherFold", "scale", "hideBlizzFlights", "questTracked", "questSpread", "questAreas", "questRings", "questCard", "questCompass", "corpseArrow", "exits", "questIcons", "questLog", "logSize", "arrowSize", "arrowLook", "iconSize" }
 
 function ns.InitDB()
   ForgeAtlasDB = type(ForgeAtlasDB) == "table" and ForgeAtlasDB or {}
@@ -122,6 +125,7 @@ f:SetScript("OnEvent", function(self, event, name)
     if ns.StartPins then ns.StartPins() end
     if ns.StartRares then ns.StartRares() end
     if ns.StartMap then ns.StartMap() end
+    if ns.StartGather then ns.StartGather() end
     if ns.StartMarkers then ns.StartMarkers() end
     if ns.StartQuests then ns.StartQuests() end
     if ns.StartExits then ns.StartExits() end

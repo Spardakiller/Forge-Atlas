@@ -406,7 +406,8 @@ local function build()
     local dx, dy = target.x - wx, target.y - wy
     local yards = math.sqrt(dx * dx + dy * dy)
     -- at a rare's spot the arrow stays, so you can click it to target
-    if yards <= ARRIVE and not target.mob then ns.Say("you've reached " .. target.name .. "."); ns.GuideTo(nil); return end
+    if target.step then if target.step(cont, wx, wy) then return end      -- a loop with a next stop (Gathering.lua)
+    elseif yards <= ARRIVE and not target.mob then ns.Say("you've reached " .. target.name .. "."); ns.GuideTo(nil); return end
     local facing = GetPlayerFacing and GetPlayerFacing()
     if facing and not ns.IsSecret(facing) then
       local turn = math.atan2(dy, dx) - facing
@@ -434,6 +435,7 @@ end
 -- the look picked in the settings, on an arrow that's already up
 function ns.ArrowLook() if arrow then lookArrow(); paintArrow(); ns.PlaceArrow(); placeHit() end end
 function ns.WhereAmI() return whereAmI() end
+function ns.ArrowTarget() return target end
 
 -- When you die: the arrow points to your corpse while you're a ghost, and goes back to whatever
 -- it was pointing at before once you're alive again.

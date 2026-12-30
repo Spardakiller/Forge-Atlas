@@ -823,6 +823,8 @@ function ns.Apply(key)
   if ns.RefreshQuests then ns.RefreshQuests() end
   if (key == nil or key == "questLog") and ns.RefreshQuestLog then ns.RefreshQuestLog(); ns.RefreshQuestPage() end
   ns.Redraw()
+  if ns.PaintLayers then ns.PaintLayers() end
+  if ns.PaintGathering then pcall(ns.PaintGathering) end
   if ns.RefreshOptions then ns.RefreshOptions() end
 end
 

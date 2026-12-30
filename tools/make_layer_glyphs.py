@@ -57,6 +57,16 @@ def treasure(d, P):                     # a chest: domed lid, band and lock
     d.rounded_rectangle([v * N / 100 for v in (38, 38, 62, 68)], radius=4 * N / 100, fill=C)
     d.rounded_rectangle([v * N / 100 for v in (42, 42, 58, 64)], radius=3 * N / 100, fill=W)
     d.ellipse(P((47, 48), (53, 54)), fill=C); d.rectangle(P((48.6, 52), (51.4, 60)), fill=C)
+def gather(d, P):                       # a sprig: a stem with leaves in pairs
+    d.line(P(*curve((50, 94), (47, 60), (50, 26))), fill=W, width=int(5 * N / 100))
+    d.polygon(P(*curve((50, 34), (34, 20), (50, 4)), *curve((50, 4), (66, 20), (50, 34))), fill=W)
+    for y, r in ((52, 34), (76, 40)):
+        for m in (1, -1):
+            d.polygon(P(*curve((50 + m * 2, y), (50 + m * r * .35, y - 30), (50 + m * r, y - 26)), *curve((50 + m * r, y - 26), (50 + m * r * .95, y + 2), (50 + m * 2, y))), fill=W)
+            d.line(P((50 + m * 6, y - 3), (50 + m * r * .72, y - 19)), fill=C, width=int(2.4 * N / 100))
+here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ForgeAtlas", "Media")
+one = Image.new("L", (64, 64), 0); one.paste(cell(gather).resize((56, 56), Image.LANCZOS), (4, 4))
+Image.merge("RGBA", (Image.new("L", one.size, 255),) * 3 + (one,)).save(os.path.join(here, "GatherGlyph.tga"))
 sheet = Image.new("L", (512, 64), 0)
 for i, fn in enumerate((flight, dungeon, boat, way, book, marker, rare, treasure)):
     sheet.paste(cell(fn).resize((56, 56), Image.LANCZOS), (i * 64 + 4, 4))

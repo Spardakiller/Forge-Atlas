@@ -50,6 +50,9 @@ U.AddPage({ app = "atlas", key = "atlas", cat = "map", tab = "World map", glyph 
     toggle(p, "...for every profession", "trainersAll", nil, { needs = on("trainers") })
     toggle(p, "Rare monsters", "rares", "A silver skull for each. Point at it for what it drops and where it's known; click it for the arrow. Its level shows once you've met it.")
     toggle(p, "Treasures", "treasures", "Chests, books and other finds with a known spot. Click one for the arrow.")
+    toggle(p, "Gathering routes", "gatherRoute", "The best zones for your Herbalism or Mining, and a loop round each with the arrow leading you. It follows your skill as it grows.", { words = "herb herbs herbalism mining ore vein node farm farming route loop gathermate level up" })
+    toggle(p, "...past everything, not just skill-ups", "gatherEvery", nil, { needs = on("gatherRoute"), words = "gathering sell every herb" })
+    toggle(p, "Remember where I gather", "gatherNote", "Spots you pick or mine join the loops, for all your characters.", { words = "herb ore gathering spots" })
     toggle(p, "My markers", "markersOn", "Alt + click the map to drop one. Click it to follow it again; right-click to name, colour, share or remove it.")
     p:Look()
     toggle(p, "Forge frame round the map", "skin", nil, { reload = true })
@@ -99,11 +102,12 @@ U.AddPage({ app = "atlas", key = "travel", cat = "map", tab = "Getting there", g
     p:Buttons({ { "Use built-in ways", function() ns.UseBuiltIn() end, "Puts the zone arrows you placed by hand aside wherever there's a built-in one. Arrows you walked stay." }, { "Bring my arrows back", function() ns.UseMine() end } })
     p:Buttons({ { "Remove all markers", function() ns.ClearMarkers() end, "Every marker you've dropped on any map.", confirm = true }, { "Forget flight masters", function() ns.ForgetFlights(); ns.Say("flight masters forgotten for this character: talk to a flight master to learn them again.") end, "For this character. Open any flight master's map once on each continent and they're learned again.", confirm = true } })
   end })
-local trg, trs = sw("trainers"); local rg, rs = sw("rares"); local tg, ts = sw("treasures"); local cg, cs = sw("corpseArrow"); local eg, es = sw("exits"); local kg, ks = sw("skin"); local qg, qs = sw("questTracked"); local dg, ds = sw("dungeons")
+local gag, gas = sw("gatherRoute"); local trg, trs = sw("trainers"); local rg, rs = sw("rares"); local tg, ts = sw("treasures"); local cg, cs = sw("corpseArrow"); local eg, es = sw("exits"); local kg, ks = sw("skin"); local qg, qs = sw("questTracked"); local dg, ds = sw("dungeons")
 U.AddGuide("atlas", { screen = { { "World map", kg, ks, help = "The Forge frame round the map", reload = true } },
   extras = { { "Rare monsters on the map", rg, rs, help = "What they drop and where" }, { "Treasures on the map", tg, ts, help = "Chests and books" }, { "Arrow to your corpse", cg, cs, help = "While you're a ghost" },
     { "Dragon compass arrow", function() return (ns.db.arrowLook or "dragon") == "dragon" end, function(v) ns.Set("arrowLook", v and "dragon" or "theme") end, help = "Off: the arrow in your theme's colours", new = 2 },
-    { "Profession trainers", trg, trs, help = "On the map, for your professions", new = 2 } },
+    { "Profession trainers", trg, trs, help = "On the map, for your professions", new = 2 },
+    { "Gathering routes", gag, gas, help = "Best zones and a loop for herbs and ores", new = 3 } },
   play = { { "Ways to the next zone", eg, es, quest = true, both = true }, { "Dungeon entrances", dg, ds, group = true, both = true } } })
 end
 function ns.RefreshOptions() if U and U.RefreshStudio then U.RefreshStudio() end end
@@ -113,7 +117,7 @@ function ns.ToggleMap()
   if ToggleWorldMap then ToggleWorldMap() elseif WorldMapFrame and ToggleFrame then ToggleFrame(WorldMapFrame) end
 end
 
-local WORDS = { books = "books", trainers = "trainers", alltrainers = "trainersAll", rares = "rares", treasures = "treasures", gather = "gather", markers = "markersOn", fade = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
+local WORDS = { books = "books", trainers = "trainers", routes = "gatherRoute", alltrainers = "trainersAll", rares = "rares", treasures = "treasures", gather = "gather", markers = "markersOn", fade = "levelGlow", card = "card", fishing = "fishing", reveal = "reveal", tint = "tint", terrain = "terrain", ground = "terrain", coords = "coords", flights = "flights", dungeons = "dungeons", boats = "transports", tracked = "questTracked", spread = "questSpread", areas = "questAreas", rings = "questRings", popup = "questCard", questarrow = "questCompass", corpse = "corpseArrow", exits = "exits", icons = "questIcons", log = "questLog" }
 SLASH_FORGEATLAS1, SLASH_FORGEATLAS2 = "/fatlas", "/forgeatlas"
 SlashCmdList.FORGEATLAS = function(msg)
   local cmd = (msg or ""):lower():match("^(%S*)")

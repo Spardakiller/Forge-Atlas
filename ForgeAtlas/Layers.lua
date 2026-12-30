@@ -9,8 +9,8 @@ local U = ns.U
 
 local MEDIA = "Interface\\AddOns\\" .. (ns.ADDON or "ForgeAtlas") .. "\\Media\\"
 local SERIF = (U.media or "Interface\\AddOns\\ForgeLibrary\\Media\\") .. "Cardo-Bold.ttf"
-local W, H, PAD, GAP = 616, 330, 22, 8
-local LEFT = 334                                      -- the left column's width
+local W, H, PAD, GAP = 682, 330, 22, 8
+local LEFT = 400                                      -- the left column's width
 local TOP = 78                                        -- where the two columns start
 local MUTED = U.MUTED or { 0.74, 0.71, 0.66 }
 local TEXT = { 0.96, 0.94, 0.90 }
@@ -27,6 +27,7 @@ local ICONS = {
   end, with = "books", right = "trainersAll" },
   { "rares", "Rares", 7, "Rare monsters. Point at one for its drops and every known spot." },
   { "treasures", "Treasures", 8, "Chests, books and other finds with a known spot." },
+  { "gatherRoute", "Gathering", "GatherGlyph", "The best zones for your herbs or ores, and a loop round each." },
   { "markersOn", "My markers", 6, "Your own markers. Alt + click the map to drop one." },
 }
 local MAP = {
@@ -74,7 +75,8 @@ local function tile(d, x, y, w, h)
   b.bg = U.Solid(b, "BACKGROUND", 3); b.bg:SetAllPoints()
   b.rim = U.Outline(b, "ARTWORK")
   b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetSize(30, 30); b.icon:SetPoint("TOP", 0, -6)
-  b.icon:SetTexture(MEDIA .. "LayerGlyphs"); b.icon:SetTexCoord((d[3] - 1) / 8, d[3] / 8, 0, 1)
+  if type(d[3]) == "string" then b.icon:SetTexture(MEDIA .. d[3])
+  else b.icon:SetTexture(MEDIA .. "LayerGlyphs"); b.icon:SetTexCoord((d[3] - 1) / 8, d[3] / 8, 0, 1) end
   b.fs = U.Text(b, 12, "CENTER"); b.fs:SetPoint("BOTTOM", 0, 6); b.fs:SetText(d[2])
   function b:paint()
     local on, r, g, bl = isOn(d), accent()
@@ -186,9 +188,9 @@ local function build()
 
   local right, rw = PAD + LEFT + 24, W - 2 * PAD - LEFT - 24
   heading("Icons", PAD, TOP, LEFT)
-  local tw, th = (LEFT - 3 * GAP) / 4, 58
+  local tw, th = (LEFT - 4 * GAP) / 5, 58
   for i, d in ipairs(ICONS) do
-    tile(d, PAD + ((i - 1) % 4) * (tw + GAP), TOP + 20 + math.floor((i - 1) / 4) * (th + GAP), tw, th)
+    tile(d, PAD + ((i - 1) % 5) * (tw + GAP), TOP + 20 + math.floor((i - 1) / 5) * (th + GAP), tw, th)
   end
   heading("The map", right, TOP, rw)
   for i, d in ipairs(MAP) do switch(d, right, TOP + 19 + (i - 1) * 32, rw) end

@@ -165,6 +165,7 @@ local function takePin(x, y)
   if not p then p = newPin(); pins[used] = p end
   p.x, p.y, p.enter, p.leave, p.node, p.click, p.hover, p.target, p.book = x, y, nil, nil, nil, nil, nil, nil, nil
   p.label:SetText(""); p.sub:SetText(""); p:SetAlpha(1); p.marker = nil; p.exit = nil; p.rare = nil; p.trainers = nil
+  p.gather, p.stop, p.zoneMark, p.number, p.map = nil, nil, nil, nil, nil
   if p.icon.SetRotation then p.icon:SetRotation(0) end
   fitFont(p); p.label:ClearAllPoints(); p.label:SetPoint("TOP", p, "BOTTOM", 0, -1); p.label:Show(); p.sub:Show(); p.box = nil
   p:Show()
@@ -289,7 +290,7 @@ end
 -- Names never run into each other or under an icon. One with no room under its icon goes above
 -- or beside it, or waits until you zoom in (its tooltip still has it): dungeons first, then ways out, then the rest.
 local SEATS = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }                  -- under, above, right, left
-local function rank(p) return p.list and 1 or p.exit and 2 or 3 end
+local function rank(p) return (p.list or p.gather) and 1 or p.exit and 2 or 3 end
 local function fitNames(w, h, cs)
   local c, line, named = cs / ns.IconScale(), ns.NameLine(), {}
   for i = 1, used do
@@ -565,6 +566,8 @@ function ns.RebuildPins()
   local mapID = ns.MapID()
   local info = mapID and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
   if ns.DrawRares then ns.DrawRares() end                         -- (last map's forgotten)
+  if ns.DrawGathering then ns.DrawGathering() end
+  if ns.PaintGathering then pcall(ns.PaintGathering) end
   -- only on continent and zone maps: the whole-world map is too small for them, and a dungeon's
   -- own map isn't part of the outdoor world
   local kind = info and info.mapType
@@ -667,6 +670,7 @@ function ns.RebuildPins()
       end
     end
   end
+  if ns.DrawGathering then pcall(ns.DrawGathering, mapID, kind) end   -- the best zones, or the loop round this one (Gathering.lua)
   if ns.DrawTrainers then pcall(ns.DrawTrainers, mapID, kind) end -- profession trainers (Trainers.lua)
   if ns.DrawExits then pcall(ns.DrawExits, mapID, kind) end       -- ways to the next zone (Exits.lua)
   if ns.DrawMarkers then pcall(ns.DrawMarkers, mapID, kind) end   -- your own markers (Markers.lua)

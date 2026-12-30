@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.25.0] - 2026-12-30
+### Added
+- Gathering routes (#21), off until you switch them on under Layers. The best zones for your Herbalism or Mining at your level and side, numbered on the continent map and listed in a panel on the map; on a zone map, a short loop round its known spots, with the arrow leading from stop to stop.
+- The loop follows your skill: it stops only for what still raises it, and changes at the next stop as you gain points. It says what unlocks next, when a better zone opens and when you're at your cap, with the arrow to a trainer. "Every herb" loops past everything instead.
+- Spots come from what you gather yourself, shared by your characters, and from the GatherMate2 addon if it's installed (read while you play, never copied).
+- When something stops raising your skill starts from the original game's steps and is corrected by your own gathering.
+### Fixed
+- Tiles and switches in the Layers panel show their new state as soon as they're clicked.
+
 ## [1.24.1] - 2026-12-30
 ### Changed
 - The setup guide (Forge Library 1.23.0) offers the dragon compass and profession trainers.
