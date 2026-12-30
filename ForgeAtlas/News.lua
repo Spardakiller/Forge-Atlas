@@ -3,6 +3,9 @@
 local ADDON, ns = ...
 
 local CHANGES = {
+  { version = "1.23.0", items = {
+    { tag = "NEW", title = "Dungeons open in Forge Journal", text = "With the new Forge Journal addon, click a dungeon on the map for its bosses, loot, quests and the gear you need from it. Its Show the way button opens this map and points the arrow at the entrance." },
+  } },
   { version = "1.22.1", items = {
     { tag = "FIXED", title = "Room for other addons' markers", text = "Markers from other addons, such as a levelling guide's steps, are no longer hidden under quest icons or Forge icons. Ours move aside for them." },
     { tag = "FIXED", title = "Names that ran together", text = "Place names no longer run into the names of rares or lie over quest icons, and names at the bottom of the map aren't cut off by the bar." },

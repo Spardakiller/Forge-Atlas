@@ -483,6 +483,16 @@ end
 local function placeClick(self, button)
   if button == "RightButton" and self.target and ns.GuideTo then ns.GuideTo(self.target) end
 end
+-- a dungeon: click for its page in Forge Journal, when that's installed; right-click for the arrow
+local function journal(list) local j = ns.U and ns.U.Get and ns.U.Get("journal"); if j and j.Has then for _, inst in ipairs(list) do if j.Has(inst[1]) then return j end end end end
+local function dungeonClick(self, button)
+  local j = journal(self.list)
+  if button ~= "RightButton" and j then
+    local pick, lvl = self.list[1], UnitLevel and UnitLevel("player")
+    if lvl and not ns.IsSecret(lvl) then for _, inst in ipairs(self.list) do if inst[4] and lvl >= inst[4] and lvl <= inst[5] then pick = inst; break end end end   -- several share a door: the one for your level
+    j.Open(pick[1], pick[2])
+  else placeClick(self, button) end
+end
 local function levelColour(lo)
   local c = lo and GetQuestDifficultyColor and GetQuestDifficultyColor(lo)
   if c and c.r then return c.r, c.g, c.b end
@@ -500,6 +510,7 @@ local function dungeonEnter(self)
     GameTooltip:AddDoubleLine(inst[2], levels(inst) or "", 1, 0.82, 0, r, g, b)
     GameTooltip:AddLine(inst[3] and "Raid" or "Dungeon", 0.74, 0.71, 0.66)
   end
+  if journal(self.list) then GameTooltip:AddLine("Click: bosses, loot and what you need", 0.6, 0.85, 1) end
   if self.target then GameTooltip:AddLine("Right-click: point me here with the arrow", 0.6, 0.85, 1) end
   GameTooltip:Show()
 end
@@ -603,7 +614,7 @@ function ns.RebuildPins()
           if inst[5] and (not hi or inst[5] > hi) then hi = inst[5] end
         end
         local p = addPin(x, y, plain and 18 or 28, raid and "raid" or "dungeon", "Interface\\Icons\\INV_Misc_Key_03", plain)
-        p.list, p.enter, p.click = list, dungeonEnter, placeClick
+        p.list, p.enter, p.click = list, dungeonEnter, dungeonClick
         -- where the arrow would lead: the entrance in world yards (asked of the game for one given on its zone's map)
         if e[1] then p.target = { name = entranceName(list), cont = e[1], x = e[2], y = e[3] }
         elseif e.map then

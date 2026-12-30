@@ -43,5 +43,13 @@ end
 ns.db.iconSize=1 ns.RebuildPins() ok("back to standard: the same names again",named()==n1)
 ns.db.iconSize="x" canvas:SetScale(4) ns.LayoutPins() ok("zoomed right in: every name",named()==7) canvas:SetScale(1)
 ok("a bad saved value is standard",ns.IconScale()==1)
+-- Forge Journal (1.23.0): a click opens the dungeon's page there, but only for one it knows
+local pin for _,k in ipairs(kids()) do if k.list and k.list[1][1]==1 then pin=k end end
+local opened GameTooltip.AddDoubleLine=GameTooltip.AddDoubleLine or function(t,l) t:AddLine(l) end
+pin.click(pin,"LeftButton") pin.enter(pin) ok("without Forge Journal nothing is offered",not opened and not table.concat(GameTooltip.lines," "):find("bosses"))
+ForgeUI.apps.journal={Has=function(id) return id==1 end,Open=function(id,name) opened=id..name end}
+pin.enter(pin) ok("with it the tooltip says so",table.concat(GameTooltip.lines," "):find("Click: bosses")) pin.click(pin,"LeftButton") ok("a click opens the dungeon's page",opened=="1The Drowned City")
+opened=nil pin.click(pin,"RightButton") ok("a right-click is still the arrow",not opened)
+for _,k in ipairs(kids()) do if k.list and k.list[1][1]==2 then k.enter(k) ok("a raid it doesn't have isn't offered",not table.concat(GameTooltip.lines," "):find("bosses")) end end
 ok("no errors",#WOW.errors==0) if WOW.errors[1] then print(WOW.errors[1]) end
 if bad>0 then os.exit(1) end

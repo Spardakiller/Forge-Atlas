@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.23.0] - 2026-12-30
+### Added
+- With Forge Journal installed, a click on a dungeon opens its page there (the one for your level, where several share a door). Its tooltip says so.
+- `ForgeUI.Get("atlas").GoTo(spot)`: opens the map at a spot and points the arrow at it. Forge Journal's "Show the way" uses it.
+
 ## [1.22.1] - 2026-12-30
 ### Fixed
 - Markers that other addons put on the map are no longer covered (#30). Quest icons and Forge Atlas's own icons move aside for them, and move again as markers come and go. Works for addons that use the shared HereBeDragons library.

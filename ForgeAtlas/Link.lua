@@ -10,6 +10,8 @@ U.Register("atlas", {
   Show = function() if WorldMapFrame and not WorldMapFrame:IsShown() then ns.ToggleMap() end end,
   Toggle = function() ns.ToggleMap() end,
   IsShown = function() return WorldMapFrame and WorldMapFrame:IsShown() end,
+  -- open the map at a spot and point the arrow at it: { name, map, x, y } or { name, cont, wx, wy } (Search.lua)
+  GoTo = function(spot) ns.GoTo(spot) end,
   -- the nearest person who raises a profession to a rank (1 to 4), and the arrow to them (Trainers.lua)
   NextTrainer = function(line, rank) return ns.NextTrainer(line, rank) end,
   GuideToTrainer = function(line, rank) return ns.GuideToTrainer(line, rank) end,
